@@ -1,6 +1,6 @@
-import * as TimeEngine from './time-engine.js?v=20261128-3';
-import { parseQuickTask as parseQuickTaskText } from './quick-add-parser.js?v=20261128-3';
-import { createSerializedStateWriter } from './state-write-queue.js?v=20261128-3';
+import * as TimeEngine from '../time-engine.js?v=20261128-3';
+import { parseQuickTask as parseQuickTaskText } from '../quick-add-parser.js?v=20261128-3';
+import { createSerializedStateWriter } from '../state-write-queue.js?v=20261128-3';
 import { readLocalState, writeLocalState } from './storage/indexed-db.js?v=20261202-1';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0'), key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 let today=new Date();let selected=new Date(today.getFullYear(),today.getMonth(),today.getDate());let editing=null;let movingTask=null;let deletingTask=null;let tab='day';let theme='light';try{theme=localStorage.getItem('ritm_theme')||'light'}catch(error){console.warn('Не удалось прочитать настройку темы:',error)}
