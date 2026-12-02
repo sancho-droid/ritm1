@@ -147,10 +147,20 @@ $('#childSetGoal').onclick=()=>{const name=prompt('На что копим?');if(
 
 let daySwipeStart=null;const daySwipeHost=$('#dayView'),daySwipeEl=$('#dayContent');
 const daySwipeExcluded='.planner-date-sticky,button,input,textarea,select,.task,.taskbody,.drag-ghost,.unscheduled-list,.tasktools,.free-time-action,.task-action-menu';
-daySwipeHost.addEventListener('pointerdown',e=>{if(e.target.closest(daySwipeExcluded))return;daySwipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};daySwipeEl.classList.add('swipe-preview')});
-daySwipeHost.addEventListener('pointermove',e=>{if(!daySwipeStart||daySwipeStart.id!==e.pointerId)return;const dx=e.clientX-daySwipeStart.x,dy=e.clientY-daySwipeStart.y;if(Math.abs(dx)>Math.abs(dy)*1.15)daySwipeEl.style.transform='translateX('+dx+'px)'});
-daySwipeHost.addEventListener('pointerup',e=>{if(!daySwipeStart||daySwipeStart.id!==e.pointerId)return;const dx=e.clientX-daySwipeStart.x,dy=e.clientY-daySwipeStart.y;daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform='';if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){selected=addDays(selected,dx<0?1:-1);render()}});
-daySwipeHost.addEventListener('pointercancel',()=>{daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform=''});
+function resetDaySwipe(){daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform=''}
+function startDaySwipe(x,y,id,target){if(target?.closest?.(daySwipeExcluded))return;daySwipeStart={x,y,id};daySwipeEl.classList.add('swipe-preview')}
+function moveDaySwipe(x,y,id){if(!daySwipeStart||daySwipeStart.id!==id)return;const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;if(Math.abs(dx)>Math.abs(dy)*1.15)daySwipeEl.style.transform='translateX('+dx+'px)'}
+function finishDaySwipe(x,y,id){if(!daySwipeStart||daySwipeStart.id!==id)return;const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;resetDaySwipe();if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){selected=addDays(selected,dx<0?1:-1);render()}}
+function cancelDaySwipe(id){if(daySwipeStart&& (id===undefined||daySwipeStart.id===id))resetDaySwipe()}
+// Pointer events cover mouse/stylus; iOS and other touch browsers use native touch events.
+daySwipeHost.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;startDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId,e.target)});
+daySwipeHost.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;moveDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId)});
+daySwipeHost.addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;finishDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId)});
+daySwipeHost.addEventListener('pointercancel',e=>{if(e.pointerType==='touch')return;cancelDaySwipe('pointer:'+e.pointerId)});
+daySwipeHost.addEventListener('touchstart',e=>{if(e.touches.length!==1){cancelDaySwipe();return}const t=e.touches[0];startDaySwipe(t.clientX,t.clientY,'touch:'+t.identifier,e.target)},{passive:true});
+daySwipeHost.addEventListener('touchmove',e=>{if(e.touches.length!==1){cancelDaySwipe();return}const t=e.touches[0];moveDaySwipe(t.clientX,t.clientY,'touch:'+t.identifier)},{passive:true});
+daySwipeHost.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(x=>'touch:'+x.identifier===daySwipeStart?.id);if(t)finishDaySwipe(t.clientX,t.clientY,'touch:'+t.identifier)},{passive:true});
+daySwipeHost.addEventListener('touchcancel',()=>cancelDaySwipe(),{passive:true});
 function render(){screenRouter.render()}
 function occurrenceFields(task){return {name:task.name,time:task.time||'',endTime:task.endTime||'',duration:Number(task.duration)||0,scheduleMode:task.scheduleMode||'fixed',category:task.category||'Личное',icon:task.icon||'',note:task.note||''}}
 function preservePastOccurrences(task,until){if(!task?.repeat||task.repeat.type==='none')return;for(let d=dateObj(task.date),k=key(d);k<=until;d=addDays(d,1),k=key(d)){if(!occursOn(task,k))continue;const id=occurrenceKey(task.id,k),existing=db.occurrences[id]||{};if(existing.skipped)continue;db.occurrences[id]={...occurrenceFields(task),...existing,preserved:true,done:existing.done??false}}}
