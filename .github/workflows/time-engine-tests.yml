@@ -32,7 +32,20 @@ jobs:
           ! grep -q '<script type="module">' index.html
       - name: Check app module imports resolve
         run: |
-          node --input-type=module -e 'import fs from "node:fs"; import path from "node:path"; const entry="js/app.js"; const source=fs.readFileSync(entry,"utf8"); const imports=[...source.matchAll(/from\\s+["\\x27]([^"\\x27]+)["\\x27]/g)].map(([,value])=>value.split("?")[0]); const missing=imports.filter(value=>value.startsWith(".")&&!fs.existsSync(path.resolve(path.dirname(entry),value))); if(missing.length){console.error("Unresolved app imports:",missing);process.exit(1)}'
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const entry = 'js/app.js';
+          const source = fs.readFileSync(entry, 'utf8');
+          const imports = [...source.matchAll(/from\s+['"]([^'"]+)['"]/g)]
+            .map(([, specifier]) => specifier.split('?')[0]);
+          const missing = imports.filter(specifier => specifier.startsWith('.') &&
+            !fs.existsSync(path.resolve(path.dirname(entry), specifier)));
+          if (missing.length) {
+            console.error('Unresolved app imports:', missing);
+            process.exit(1);
+          }
+          NODE
       - name: Check IndexedDB module syntax
         run: node --input-type=module --check < js/storage/indexed-db.js
       - name: Check service worker syntax
