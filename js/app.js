@@ -145,11 +145,12 @@ function addChildMoney(kind){const amount=Number(prompt(kind==='in'?'Сколь�
 $('#childAddMoney').onclick=()=>addChildMoney('in');$('#childSpendMoney').onclick=()=>addChildMoney('out');
 $('#childSetGoal').onclick=()=>{const name=prompt('На что копим?');if(!name?.trim())return;const amount=Number(prompt('Сколько нужно накопить?'));if(!Number.isFinite(amount)||amount<=0)return;db.childGoal={name:name.trim(),amount};persist()};
 
-let daySwipeStart=null;const daySwipeEl=$('#dayContent');
-daySwipeEl.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,textarea,select,.task,.taskbody,.drag-ghost,.unscheduled-list,.tasktools,.free-time-action,.task-action-menu'))return;daySwipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};daySwipeEl.classList.add('swipe-preview')});
-daySwipeEl.addEventListener('pointermove',e=>{if(!daySwipeStart||daySwipeStart.id!==e.pointerId)return;const dx=e.clientX-daySwipeStart.x,dy=e.clientY-daySwipeStart.y;if(Math.abs(dx)>Math.abs(dy)*1.15)daySwipeEl.style.transform='translateX('+dx+'px)'});
-daySwipeEl.addEventListener('pointerup',e=>{if(!daySwipeStart||daySwipeStart.id!==e.pointerId)return;const dx=e.clientX-daySwipeStart.x,dy=e.clientY-daySwipeStart.y;daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform='';if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){selected=addDays(selected,dx<0?1:-1);render()}});
-daySwipeEl.addEventListener('pointercancel',()=>{daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform=''});
+let daySwipeStart=null;const daySwipeHost=$('#dayView'),daySwipeEl=$('#dayContent');
+const daySwipeExcluded=' .planner-date-sticky,button,input,textarea,select,.task,.taskbody,.drag-ghost,.unscheduled-list,.tasktools,.free-time-action,.task-action-menu';
+daySwipeHost.addEventListener('pointerdown',e=>{if(e.target.closest(daySwipeExcluded))return;daySwipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};daySwipeEl.classList.add('swipe-preview')});
+daySwipeHost.addEventListener('pointermove',e=>{if(!daySwipeStart||daySwipeStart.id!==e.pointerId)return;const dx=e.clientX-daySwipeStart.x,dy=e.clientY-daySwipeStart.y;if(Math.abs(dx)>Math.abs(dy)*1.15)daySwipeEl.style.transform='translateX('+dx+'px)'});
+daySwipeHost.addEventListener('pointerup',e=>{if(!daySwipeStart||daySwipeStart.id!==e.pointerId)return;const dx=e.clientX-daySwipeStart.x,dy=e.clientY-daySwipeStart.y;daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform='';if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){selected=addDays(selected,dx<0?1:-1);render()}});
+daySwipeHost.addEventListener('pointercancel',()=>{daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform=''});
 function render(){screenRouter.render()}
 function occurrenceFields(task){return {name:task.name,time:task.time||'',endTime:task.endTime||'',duration:Number(task.duration)||0,scheduleMode:task.scheduleMode||'fixed',category:task.category||'Личное',icon:task.icon||'',note:task.note||''}}
 function preservePastOccurrences(task,until){if(!task?.repeat||task.repeat.type==='none')return;for(let d=dateObj(task.date),k=key(d);k<=until;d=addDays(d,1),k=key(d)){if(!occursOn(task,k))continue;const id=occurrenceKey(task.id,k),existing=db.occurrences[id]||{};if(existing.skipped)continue;db.occurrences[id]={...occurrenceFields(task),...existing,preserved:true,done:existing.done??false}}}
