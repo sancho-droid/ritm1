@@ -19,7 +19,14 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const beadColon = beadRange.getBoundingClientRect(), beadRect = bead.getBoundingClientRect();
     const beadColonOffset = (beadColon.left + beadColon.right) / 2 - (beadRect.left + beadRect.right) / 2;
     const targetColon = (railColon.left + railColon.right) / 2;
-    bead.style.left = (targetColon - beadColonOffset - root.getBoundingClientRect().left) + 'px';
+    const rootRect = root.getBoundingClientRect();
+    const beadHalfWidth = beadRect.width / 2;
+    const rootWidth = root.clientWidth || rootRect.width;
+    const desiredCenter = targetColon - beadColonOffset - rootRect.left;
+    const minCenter = beadHalfWidth;
+    const maxCenter = Math.max(minCenter, rootWidth - beadHalfWidth);
+    const safeCenter = Math.min(maxCenter, Math.max(minCenter, desiredCenter));
+    bead.style.left = safeCenter + 'px';
   }
 
   function update() {
