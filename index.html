@@ -34,4 +34,109 @@
 <button id="quickFab" class="quick-fab" type="button" aria-label="Быстро добавить задачу">＋</button>
 <div class="modalback" id="quickAddModal"><div class="modal quick-add-modal"><div class="quick-add-head"><h3>Быстрое добавление</h3><button type="button" class="quick-add-expand quick-add-expand-head" id="quickAddExpand" aria-label="Развернуть форму" title="Развернуть форму">Развернуть</button></div><form id="quickAddForm"><div class="field"><label for="quickAddText">Напиши задачу обычными словами</label><input id="quickAddText" type="text" maxlength="180" autocomplete="off" placeholder="Например: завтра в 18:30 купить продукты" required></div><div id="quickAddPreview" class="quick-preview"><span class="muted">Дата, время и продолжительность появятся здесь</span></div><div class="modalfoot"><button type="button" class="btn" data-close="quickAddModal">Отмена</button><button type="submit" class="primary">Добавить</button></div></form></div></div>
 <nav class="mobile-dock" id="mobileDock"><button class="active" data-tab="day"><span>⌂</span>День</button><button data-tab="family"><span>♡</span>Семья</button><button data-tab="lists"><span>☷</span>Списки</button><button data-tab="diary"><span>▤</span>Дневник</button><button data-tab="habits"><span>✓</span>Привычки</button><button data-tab="child"><span>☆</span>Ребёнок</button></nav>
+<!-- runtime diagnostics: begin -->
+<script>
+(function installRuntimeDiagnostics() {
+  'use strict';
+  function safeText(value) {
+    return String(value == null ? '' : value)
+      .replace(/https?:\/\/[^\s"'<>]+/g, function (rawUrl) {
+        try {
+          var parsed = new URL(rawUrl);
+          parsed.search = '';
+          parsed.hash = '';
+          return parsed.href;
+        } catch (error) {
+          return '[адрес скрыт]';
+        }
+      })
+      .slice(0, 1400);
+  }
+
+  var panel = null;
+  var reportNode = null;
+  var report = '';
+
+  function showDiagnostic(type, message, source, line, column, stack) {
+    var details = [
+      'Тип: ' + safeText(type),
+      'Сообщение: ' + safeText(message || 'Подробности не предоставлены браузером'),
+      source ? 'Файл: ' + safeText(source) + (line ? ':' + line + (column ? ':' + column : '') : '') : '',
+      'Время: ' + new Date().toISOString(),
+      stack ? 'Стек:\n' + safeText(stack).split('\n').slice(0, 8).join('\n') : ''
+    ].filter(Boolean);
+    report = details.join('\n');
+
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'ritm-runtime-diagnostics';
+      panel.setAttribute('role', 'alert');
+      panel.setAttribute('aria-live', 'assertive');
+      panel.style.cssText = 'position:fixed;inset:0;z-index:2147483647;overflow:auto;background:rgba(12,16,24,.96);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));font:15px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;box-sizing:border-box;';
+      var card = document.createElement('div');
+      card.style.cssText = 'max-width:680px;margin:8vh auto 0;background:#202632;border:1px solid #596273;border-radius:16px;padding:20px;box-sizing:border-box;';
+      var heading = document.createElement('h2');
+      heading.textContent = 'Ритм не смог запуститься';
+      heading.style.cssText = 'font-size:21px;margin:0 0 8px;';
+      var intro = document.createElement('p');
+      intro.textContent = 'Браузер сообщил об ошибке. Данные планировщика не затрагивались. Скопируй технические сведения и пришли их в чат.';
+      intro.style.cssText = 'margin:0 0 14px;color:#d4d9e2;';
+      reportNode = document.createElement('pre');
+      reportNode.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;background:#111720;border-radius:10px;padding:12px;font:12px/1.45 ui-monospace,SFMono-Regular,monospace;color:#f1f3f6;';
+      var actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;';
+      var copy = document.createElement('button');
+      copy.type = 'button';
+      copy.textContent = 'Скопировать диагностику';
+      copy.style.cssText = 'border:0;border-radius:10px;padding:12px 16px;background:#dce7ff;color:#15223b;font-weight:700;';
+      copy.addEventListener('click', function () {
+        var value = report;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).then(function () {
+            copy.textContent = 'Скопировано';
+          }).catch(function () {
+            reportNode.focus();
+            copy.textContent = 'Выдели текст диагностики вручную';
+          });
+        } else {
+          reportNode.focus();
+          copy.textContent = 'Выдели текст диагностики вручную';
+        }
+      });
+      var hide = document.createElement('button');
+      hide.type = 'button';
+      hide.textContent = 'Скрыть';
+      hide.style.cssText = 'border:1px solid #8993a3;border-radius:10px;padding:12px 16px;background:transparent;color:#fff;';
+      hide.addEventListener('click', function () {
+        panel.style.display = 'none';
+      });
+      actions.append(copy, hide);
+      card.append(heading, intro, reportNode, actions);
+      panel.append(card);
+      document.body.append(panel);
+    }
+    reportNode.textContent = report;
+    panel.style.display = 'block';
+  }
+
+  window.addEventListener('error', function (event) {
+    if (event.target && event.target !== window) {
+      var resource = event.target.src || event.target.href || event.target.tagName || 'неизвестный ресурс';
+      showDiagnostic('Ошибка загрузки ресурса', 'Не удалось загрузить: ' + resource, resource);
+      return;
+    }
+    showDiagnostic('JavaScript error', event.message, event.filename, event.lineno, event.colno, event.error && event.error.stack);
+  }, true);
+
+  window.addEventListener('unhandledrejection', function (event) {
+    var reason = event.reason;
+    showDiagnostic('Необработанная ошибка Promise', reason && (reason.message || String(reason)), '', 0, 0, reason && reason.stack);
+  });
+
+  window.addEventListener('securitypolicyviolation', function (event) {
+    showDiagnostic('Блокировка политики безопасности', event.violatedDirective || event.effectiveDirective, event.blockedURI);
+  });
+})();
+</script>
+<!-- runtime diagnostics: end -->
 <script type="module" src="./js/app.js?v=20261202-45"></script></body></html>
