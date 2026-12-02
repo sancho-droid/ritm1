@@ -98,6 +98,8 @@ $('#dragTimeCancel').onclick=()=>{closeModal('dragTimeModal');if(pendingDragMove
 function isImportantTask(t){return String(t?.category||'').trim().toLocaleLowerCase('ru-RU')==='важное'}function hasImportantTaskOnDate(d){return tasksForDate(d).some(isImportantTask)}function countForDate(d){return tasksForDate(d).length+db.family.filter(x=>x.state==='active'&&!x.hidden&&!x.sourceTaskId&&x.date===key(d)).length}
 function renderCalendar(){$('#dayContent').classList.remove('hidden');}
 
+const {showModal,closeModal,chooseRepeatScope,chooseDeleteScope}=createModalController({getElement:id=>$('#'+id)});
+
 const {openDatePicker,renderWeekStrip}=createCalendarUI({
   $,
   getDb:()=>db,
@@ -149,8 +151,6 @@ daySwipeEl.addEventListener('pointermove',e=>{if(!daySwipeStart||daySwipeStart.i
 daySwipeEl.addEventListener('pointerup',e=>{if(!daySwipeStart||daySwipeStart.id!==e.pointerId)return;const dx=e.clientX-daySwipeStart.x,dy=e.clientY-daySwipeStart.y;daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform='';if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){selected=addDays(selected,dx<0?1:-1);render()}});
 daySwipeEl.addEventListener('pointercancel',()=>{daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform=''});
 function render(){screenRouter.render()}
-const {showModal,closeModal,chooseRepeatScope,chooseDeleteScope}=createModalController({getElement:id=>$('#'+id)});
-
 function occurrenceFields(task){return {name:task.name,time:task.time||'',endTime:task.endTime||'',duration:Number(task.duration)||0,scheduleMode:task.scheduleMode||'fixed',category:task.category||'Личное',icon:task.icon||'',note:task.note||''}}
 function preservePastOccurrences(task,until){if(!task?.repeat||task.repeat.type==='none')return;for(let d=dateObj(task.date),k=key(d);k<=until;d=addDays(d,1),k=key(d)){if(!occursOn(task,k))continue;const id=occurrenceKey(task.id,k),existing=db.occurrences[id]||{};if(existing.skipped)continue;db.occurrences[id]={...occurrenceFields(task),...existing,preserved:true,done:existing.done??false}}}
 const taskDeletion=createTaskDeletionController({getDb:()=>db,key,dateObj,addDays,weekBounds,occursOn,occurrenceKey,getNow:()=>new Date(),chooseDeleteScope,preservePastOccurrences,setDeletingTask:value=>{deletingTask=value},closeModal,persist});
