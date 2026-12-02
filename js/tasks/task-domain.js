@@ -1,0 +1,87 @@
+// Task occurrence projection over the existing persisted state shape.
+export function createTaskDomain({getDb,key,dateObj}){
+  function occurrenceKey(taskId,date){return taskId+'@'+date}
+  function occursOn(task,date){
+    if(date<task.date)return false;
+    const repeat=task.repeat;
+    if(!repeat||repeat.type==='none')return date===task.date;
+    if(repeat.end&&date>repeat.end)return false;
+    const start=dateObj(task.date),current=dateObj(date),days=Math.round((current-start)/86400000);
+    if(days<0)return false;
+    if(repeat.type==='daily')return true;
+    if(repeat.type==='weekly')return (repeat.weekdays||[]).includes(current.getDay());
+    if(repeat.type==='monthly'){const last=new Date(current.getFullYear(),current.getMonth()+1,0).getDate();return current.getDate()===Math.min(start.getDate(),last)}
+    if(repeat.type==='yearly'){const last=new Date(current.getFullYear(),start.getMonth()+1,0).getDate();return current.getMonth()===start.getMonth()&&current.getDate()===Math.min(start.getDate(),last)}
+    if(repeat.type==='interval')return days%(repeat.every||2)===0;
+    return date===task.date;
+  }
+  function tasksForDate(date){
+    const db=getDb(),dateString=key(date),out=[],taskById=new Map();
+    db.tasks.forEach(task=>{if(!taskById.has(task.id))taskById.set(task.id,task)});
+    db.tasks.forEach(task=>{
+      const occurrence=db.occurrences[occurrenceKey(task.id,dateString)];
+      if(occurrence?.skipped)return;
+      if(occursOn(task,dateString)||occurrence?.movedFrom||occurrence?.preserved){
+        if(occurrence?.movedTo&&occurrence.movedTo!==dateString)return;
+        out.push({...task,...(occurrence?.name?{name:occurrence.name}:{}),...(occurrence?.category?{category:occurrence.category}:{}),...(occurrence?.note?{note:occurrence.note}:{}),...(occurrence?.icon?{icon:occurrence.icon}:{}),id:task.id+'@'+dateString,seriesId:task.id,occurrenceDate:dateString,displayDate:dateString,done:occurrence?.done??(!task.repeat||task.repeat.type==='none'?!!task.done:false),doneAt:occurrence?.doneAt??task.doneAt,actualTime:occurrence?.actualTime??task.actualTime,completionKind:occurrence?.completionKind??task.completionKind,freeOrder:occurrence?.freeOrder??task.freeOrder,plannedTime:occurrence?.plannedTime??task.plannedTime,plannedEndTime:occurrence?.plannedEndTime??task.plannedEndTime,plannedDuration:occurrence?.plannedDuration??task.plannedDuration,time:occurrence?.time??task.time,endTime:occurrence?.endTime??task.endTime,duration:occurrence?.duration??task.duration,scheduleMode:occurrence?.scheduleMode??task.scheduleMode??'fixed'});
+      }
+    });
+    const projectedOccurrences=new Set(out.map(item=>item.seriesId+'@'+item.occurrenceDate));
+    Object.entries(db.occurrences||{}).forEach(([id,occurrence])=>{
+      if(occurrence.movedTo===dateString){
+        const split=id.lastIndexOf('@'),taskId=id.slice(0,split),sourceDate=id.slice(split+1),task=taskById.get(taskId);
+        const occurrenceId=taskId+'@'+sourceDate;
+        if(task&&!projectedOccurrences.has(occurrenceId)){
+          projectedOccurrences.add(occurrenceId);
+          out.push({...task,id:taskId+'@'+sourceDate,seriesId:taskId,occurrenceDate:sourceDate,displayDate:dateString,done:!!occurrence.done,doneAt:occurrence.doneAt??task.doneAt,actualTime:occurrence.actualTime??task.actualTime,completionKind:occurrence.completionKind??task.completionKind,freeOrder:occurrence.freeOrder??task.freeOrder,plannedTime:occurrence.plannedTime??task.plannedTime,plannedEndTime:occurrence.plannedEndTime??task.plannedEndTime,plannedDuration:occurrence.plannedDuration??task.plannedDuration,time:occurrence.time??task.time,endTime:occurrence.endTime??task.endTime,duration:occurrence.duration??task.duration,...(occurrence.name?{name:occurrence.name}:{}),...(occurrence.category?{category:occurrence.category}:{}),...(occurrence.icon?{icon:occurrence.icon}:{}),...(occurrence.note?{note:occurrence.note}:{})});
+        }
+      }
+    });
+    return out;
+  }
+  return {occurrenceKey,occursOn,tasksForDate};
+}
+
+
+// Time-overlap detection for planned tasks. Calendar/state access is injected so the
+// interval rules can be tested without loading the application UI.
+export function createTaskConflictDomain({key,dateObj,addDays,tasksForMoveDate,conflictInterval}){
+  function taskSegments(task){
+    const interval=conflictInterval(task);
+    if(!interval)return[];
+    let cursor=interval.start,remaining=interval.end-interval.start,offset=0,segments=[];
+    while(remaining>0&&offset<5){
+      const dayEnd=(offset+1)*1440,length=Math.min(remaining,dayEnd-cursor),dayStart=offset*1440;
+      segments.push({dayOffset:offset,start:cursor-dayStart,end:cursor-dayStart+length});
+      remaining-=length;offset++;cursor=dayEnd;
+    }
+    return segments;
+  }
+  function sameTaskOccurrence(a,b){
+    const aId=a.seriesId||a.id,bId=b.seriesId||b.id;
+    if(!aId||aId!==bId)return false;
+    const aDate=a.occurrenceDate||a.displayDate||a.date,bDate=b.occurrenceDate||b.displayDate||b.date;
+    return !aDate||!bDate||aDate===bDate;
+  }
+  function findTaskConflicts(task,date,time){
+    if(!time||task?.scheduleMode==='parallel')return[];
+    const candidate={...task,date,time},candidateSegments=taskSegments(candidate);
+    if(!candidateSegments.length)return[];
+    const base=dateObj(date),maxOffset=Math.max(...candidateSegments.map(x=>x.dayOffset)),found=new Map();
+    for(let sourceOffset=-1;sourceOffset<=maxOffset;sourceOffset++){
+      const sourceDate=addDays(base,sourceOffset);
+      for(const other of tasksForMoveDate(sourceDate)){
+        if(other.done||sameTaskOccurrence(candidate,other)||other?.scheduleMode==='parallel')continue;
+        for(const a of candidateSegments)for(const b of taskSegments(other)){
+          if(a.dayOffset===sourceOffset+b.dayOffset&&a.start<b.end&&b.start<a.end){
+            const conflictDate=key(addDays(base,a.dayOffset)),id=(other.seriesId||other.id)+'@'+(other.occurrenceDate||other.displayDate||other.date||conflictDate);
+            found.set(id,{task:other,date:conflictDate});
+          }
+        }
+      }
+    }
+    return [...found.values()];
+  }
+  function findTaskConflict(task,date,time){return findTaskConflicts(task,date,time)[0]||null}
+  return {taskSegments,sameTaskOccurrence,findTaskConflicts,findTaskConflict};
+}

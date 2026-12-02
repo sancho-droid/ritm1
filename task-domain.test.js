@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { createDateUtils } from './js/calendar/date-utils.js';
+import { createTaskDomain } from './js/tasks/task-domain.js';
+const today=new Date(2026,11,2),{dateObj,addDays}=createDateUtils(()=>today);
+const db={
+  tasks:[
+    {id:'once',name:'Обычная',date:'2026-12-02',time:'09:00'},
+    {id:'daily',name:'Ежедневная',date:'2026-12-01',repeat:{type:'daily'}},
+    {id:'weekly',name:'По дням',date:'2026-11-30',repeat:{type:'weekly',weekdays:[1,3]}},
+    {id:'moved',name:'Переносимая',date:'2026-12-01',repeat:{type:'daily'}},
+    {id:'monthly',name:'Месячная',date:'2026-01-31',repeat:{type:'monthly'}},
+    {id:'yearly',name:'Годовая',date:'2024-02-29',repeat:{type:'yearly'}},
+    {id:'interval',name:'Интервал',date:'2026-12-01',repeat:{type:'interval',every:3}},
+    {id:'bounded',name:'До даты',date:'2026-12-01',repeat:{type:'daily',end:'2026-12-02'}}
+  ],
+  occurrences:{
+    'once@2026-12-02':{done:true,name:'Изменённая'},
+    'daily@2026-12-02':{skipped:true},
+    'moved@2026-12-01':{movedTo:'2026-12-02',movedFrom:true,time:'11:30'}
+  }
+};
+const domain=createTaskDomain({getDb:()=>db,key:d=>typeof d==='string'?d:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,dateObj});
+assert.equal(domain.occursOn(db.tasks[1],'2026-12-02'),true);
+assert.equal(domain.occursOn(db.tasks[2],'2026-12-02'),true);
+assert.equal(domain.occursOn(db.tasks[2],'2026-12-03'),false);
+assert.equal(domain.occursOn(db.tasks[4],'2026-02-28'),true,'monthly recurrence clamps to the last day of shorter months');
+assert.equal(domain.occursOn(db.tasks[4],'2026-03-30'),false);
+assert.equal(domain.occursOn(db.tasks[5],'2025-02-28'),true,'yearly leap-day recurrence clamps to February end');
+assert.equal(domain.occursOn(db.tasks[5],'2025-02-27'),false);
+assert.equal(domain.occursOn(db.tasks[6],'2026-12-04'),true,'day interval recurrence uses the configured interval');
+assert.equal(domain.occursOn(db.tasks[6],'2026-12-03'),false);
+assert.equal(domain.occursOn(db.tasks[7],'2026-12-03'),false,'repeat end date is exclusive after its configured date');
+const items=domain.tasksForDate('2026-12-02');
+assert.equal(items.some(item=>item.seriesId==='daily'),false,'skipped occurrence is hidden');
+const once=items.find(item=>item.seriesId==='once');
+assert.equal(once.name,'Изменённая');
+assert.equal(once.done,true);
+const moved=items.find(item=>item.seriesId==='moved'&&item.occurrenceDate==='2026-12-01');
+assert.equal(moved.displayDate,'2026-12-02');
+assert.equal(moved.occurrenceDate,'2026-12-01');
+assert.equal(moved.time,'11:30');
+assert.equal(domain.tasksForDate('2026-12-01').some(item=>item.seriesId==='moved'),false,'moved occurrence is not duplicated on source date');
+console.log('task domain: occurrence and transfer assertions passed');
+
+// A large set of moved occurrences is projected without repeatedly scanning the
+// full task list or the already-projected result list for each occurrence.
+const bulkDb={tasks:[],occurrences:{}};
+for(let i=0;i<300;i++){
+  const id='bulk-'+i;
+  bulkDb.tasks.push({id,name:'Задача '+i,date:'2026-12-01'});
+  bulkDb.occurrences[id+'@2026-12-01']={movedTo:'2026-12-02',time:'10:00'};
+}
+const bulkDomain=createTaskDomain({getDb:()=>bulkDb,key:d=>typeof d==='string'?d:'2026-12-02',dateObj});
+const bulkItems=bulkDomain.tasksForDate('2026-12-02');
+assert.equal(bulkItems.length,300,'all moved occurrences are projected exactly once');
+assert.equal(new Set(bulkItems.map(item=>item.seriesId+'@'+item.occurrenceDate)).size,300,'moved occurrence identity remains unique');
+assert.equal(bulkItems[299].seriesId,'bulk-299','the original occurrence iteration order is preserved');
+console.log('task domain: bulk moved-occurrence projection passed');

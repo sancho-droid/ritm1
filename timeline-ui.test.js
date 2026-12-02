@@ -24,12 +24,10 @@ assert.equal(TimeEngine.conflictInterval({ time: '23:59', duration: 2 }).end, 24
   'an interval crossing midnight retains its original end boundary');
 console.log('hidden one-second conflict interval: assertions passed');
 
-const html = [
-  readFileSync(new URL('./index.html', import.meta.url), 'utf8'),
-  readFileSync(new URL('./css/app.css', import.meta.url), 'utf8'),
-  readFileSync(new URL('./js/app.js', import.meta.url), 'utf8'),
-  readFileSync(new URL('./js/storage/indexed-db.js', import.meta.url), 'utf8')
-].join('\n');
+const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8') + readFileSync(new URL('./css/app.css', import.meta.url), 'utf8') + readFileSync(new URL('./js/app.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/tasks/task-card.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/tasks/task-drag.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/storage.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/storage/indexed-db.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/tasks/task-domain.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/calendar/date-utils.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/calendar/calendar-ui.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/ui/mobile-keyboard.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/timeline/timeline-model.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/timeline/timeline-geometry.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/timeline/current-time-bead.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/screens/day-screen.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/screens/quick-add-preview.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/screens/quick-add-controller.js', import.meta.url), 'utf8') + readFileSync(new URL('./js/tasks/task-deletion.js', import.meta.url), 'utf8');
+const dayScreen = readFileSync(new URL('./js/screens/day-screen.js', import.meta.url), 'utf8');
+const dragController = readFileSync(new URL('./js/tasks/task-drag.js', import.meta.url), 'utf8');
+const taskDeletion = readFileSync(new URL('./js/tasks/task-deletion.js', import.meta.url), 'utf8');
 const serviceWorker = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
 assert.match(html, /const seed=\{tasks:\[\],family:\[\],lists:\[\]\}/, 'a fresh install starts with empty personal and family lists, not demo records');
 assert.match(html, /import \* as TimeEngine from '\.\.\/time-engine\.js\?v=20261202-2'/);
@@ -45,17 +43,18 @@ assert.match(html, /range\.className='task-time-range'/, 'task card still render
 assert.match(html, /range\.textContent=end&&end!==t\.time\?t\.time\+' – '\+end:t\.time/, 'task card shows start and end for timed tasks with a range');
 assert.match(html, /rail\.className='task-time-rail'/);
 assert.match(html, /TimeEngine\.timelineTimeForTask\(t,new Date\(\)\)/);
-assert.match(html, /TimeEngine\.timeScaleBounds\(timed,now\)/, 'the visible timeline bounds use one consistent render timestamp');
+assert.match(html, /TimeEngine\.timeScaleBounds\(timed, now\)/, 'the visible timeline bounds use one consistent render timestamp');
 assert.match(html, /dayStartBoundary\.dataset\.minute=timeScale\?String\(timeScale\.start\):''/);
 assert.match(html, /dayEndBoundary\.dataset\.minute=timeScale\?String\(timeScale\.end\):''/);
-assert.match(html, /completionKind:r\?\.completionKind\?\?t\.completionKind/);
-assert.match(html, /completionKind:r\.completionKind\?\?t\.completionKind/);
+assert.match(html, /completionKind:occurrence\?\.completionKind\?\?task\.completionKind/);
+assert.match(html, /completionKind:occurrence\.completionKind\?\?task\.completionKind/);
 assert.match(html, /\.current-time-bead\{position:absolute/);
-assert.match(html, /TimeEngine\.timeScalePosition\(anchors,minute\)/, 'bead position follows actual schedule anchors');
-assert.match(html, /if\(!task\.done&&task\.scheduleMode!=='parallel'\)/, 'a standalone parallel task is a point event for the current-time bead');
-assert.match(html, /if\(!list\.querySelector\('\.task'\)\)\{bead\.style\.display='none'/, 'bead stays hidden when the timed schedule is empty');
-assert.match(html, /item\.classList\.contains\('task'\)&&item\._task/);
-assert.match(html, /TimeEngine\.timeScaleOverlapGroups\(timed,now\)/,
+assert.match(html, /TimeEngine\.prepareTimeScalePosition\(cachedAnchors\)/, 'bead interpolation is prepared when timeline geometry is refreshed');
+assert.match(html, /cachedPositionForMinute\(minute\)/, 'bead position follows actual schedule anchors using the prepared interpolation function');
+assert.match(html, /if \(!task\.done && task\.scheduleMode !== 'parallel'\)/, 'a standalone parallel task is a point event for the current-time bead');
+assert.match(html, /if \(!list\.querySelector\('\.task'\)\) \{ cachedList = list; cachedAnchors = \[\]; cachedPositionForMinute = null; bead\.style\.display = 'none'/, 'bead stays hidden when the timed schedule is empty');
+assert.match(html, /item\.classList\.contains\('task'\) && item\._task/);
+assert.match(html, /TimeEngine\.timeScaleOverlapGroups\(timed, now\)/,
   'overlapping tasks are grouped before they are rendered');
 assert.match(html, /groupEl\.className='overlap-task-group'/,
   'overlapping tasks are rendered in a shared visual group');
@@ -63,7 +62,7 @@ assert.match(html, /groupEl\.style\.setProperty\('--overlap-count',String\(group
   'the shared start-time rail spans every naturally stacked overlap card');
 assert.match(html, /card\.style\.removeProperty\('height'\)/,
   'overlap cards retain their intrinsic compact height');
-assert.doesNotMatch(html.slice(html.indexOf('const appendOverlapGroup='),html.indexOf('};timed\.forEach')),
+assert.doesNotMatch(dayScreen.slice(dayScreen.indexOf('const appendOverlapGroup='),dayScreen.indexOf('timed.forEach')),
   /item\.card\.style\.gridColumn|marginTop|style\.height|gridTemplateRows|baseHeight|groupHeight/,
   'overlap rendering never creates empty duration-sized card areas or side-by-side lanes');
 assert.match(html, /item\.classList\.contains\('overlap-task-group'\)/,
@@ -71,13 +70,14 @@ assert.match(html, /item\.classList\.contains\('overlap-task-group'\)/,
 assert.match(html, /state\.source\.closest\('\.overlap-task-group'\)/,
   'drag displacement treats an overlap group as one timeline row');
 assert.match(html, /item\.dataset\.startMinute/);
-assert.match(html, /const card=item\.querySelector\('\.taskbody'\)\|\|item/);
-assert.match(html, /TimeEngine\.timeScaleTaskAnchors\(display,duration,cardRect\.top-rootRect\.top,cardRect\.bottom-rootRect\.top\)/, 'task anchors use the visible bordered card, not the outer task row');
-assert.match(html, /new ResizeObserver\(updateCurrentTimeBead\)/, 'bead recalculates after card or boundary geometry changes');
-assert.match(html, /setInterval\(\(\)=>\{updateCurrentTimeBead\(\)/, 'bead follows the live clock');
-assert.match(html, /position===null\)\{bead\.style\.display='none'/, 'bead hides outside available schedule anchors and on other dates');
-assert.match(html, /bead\.style\.top=position\+'px'/, 'bead overlays the interpolated schedule position without changing card layout');
-assert.match(html, /const initialPosition=bead\.dataset\.positioned!==\'true\';if\(initialPosition\)bead\.style\.transition=\'none\';bead\.style\.top=position\+'px';bead\.style\.display=\'flex\';if\(initialPosition\)\{bead\.getBoundingClientRect\(\);bead\.style\.removeProperty\(\'transition\'\);bead\.dataset\.positioned=\'true\'\}/, 'first measured position is applied without animation; transitions are enabled only for later clock updates');
+assert.match(html, /const card = item\.querySelector\('\.taskbody'\) \|\| item/);
+assert.match(html, /TimeEngine\.timeScaleTaskAnchors\(display, duration, cardRect\.top - rootTop, cardRect\.bottom - rootTop\)/, 'task anchors use the visible bordered card, not the outer task row');
+assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculates after card or boundary geometry changes');
+assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
+assert.match(html, /position === null\) \{ bead\.style\.display = 'none'/, 'bead hides outside available schedule anchors and on other dates');
+assert.match(html, /bead\.style\.top = position \+ 'px'/, 'bead overlays the interpolated schedule position without changing card layout');
+assert.match(html, /const initialPosition = bead\.dataset\.positioned !== 'true'/, 'first measured position is applied without animation');
+assert.match(html, /bead\.dataset\.positioned = 'true'/, 'later clock updates retain the existing marker transition');
 console.log('left time rail UI integration: assertions passed');
 
 const desktopRailRule = html.indexOf('.timed-schedule-list .task{grid-template-columns:52px');
@@ -86,22 +86,18 @@ const legacyMobileGrid = html.indexOf('.schedule-list .task,.unscheduled-list .s
 assert.ok(desktopRailRule > 0 && desktopRailRule > legacyMobileGrid, 'rail grid overrides legacy mobile grid');
 assert.ok(mobileRailRule > legacyMobileGrid, 'mobile rail grid overrides legacy mobile grid');
 
-assert.match(html, /TimeEngine\.timeScaleTaskAnchors\(display,duration,cardRect\.top-rootRect\.top,cardRect\.bottom-rootRect\.top\)/,
+assert.match(html, /TimeEngine\.timeScaleTaskAnchors\(display, duration, cardRect\.top - rootTop, cardRect\.bottom - rootTop\)/,
   'bead uses each visible bordered card top and bottom as its interval anchors');
-assert.match(html, /now\.getSeconds\(\)\/60/,
-  'bead interpolates continuously between minute ticks');
+assert.match(html, /now\.getSeconds\(\) \/ 60/, 'bead interpolates continuously between minute ticks');
 assert.match(html, /},1000\);/,
   'bead geometry refreshes every second');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;[^}]*transform:translate\(-50%,-50%\)[^}]*transition:top \.9s linear/,
   'bead uses measured horizontal position and smooth vertical transition');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
-assert.match(html, /const railColon=railRange\.getBoundingClientRect\(\)/,
-  'bead alignment measures the actual colon glyph in the task time rail');
-assert.match(html, /const beadColonOffset=\(beadColon\.left\+beadColon\.right\)\/2-\(beadRect\.left\+beadRect\.right\)\/2/,
-  'bead alignment compensates for its own colon glyph offset');
-assert.match(html, /bead\.style\.left=\(targetColon-beadColonOffset-rootRect\.left\)\+'px'/,
-  'the two colon glyph centers share the same vertical axis');
+assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
+assert.match(html, /const beadColonOffset = \(beadColon\.left \+ beadColon\.right\) \/ 2 - \(beadRect\.left \+ beadRect\.right\) \/ 2/, 'bead alignment compensates for its own colon glyph offset');
+assert.match(html, /bead\.style\.left = \(targetColon - beadColonOffset - root\.getBoundingClientRect\(\)\.left\) \+ 'px'/, 'the two colon glyph centers share the same vertical axis');
 assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{width:41px;/,
   'mobile bead is centered on the 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');
@@ -110,49 +106,54 @@ assert.match(html,/dragSurface\.addEventListener\('pointerdown'/, 'the full task
 assert.match(html,/\.schedule-list \.taskbody\{touch-action:none;cursor:grab\}/, 'the full card surface supports pointer drag on touch devices');
 assert.match(html,/e\.target\.closest\('button,input,select,textarea,a,\[data-no-drag\]'\)/, 'task actions remain interactive and do not start a drag');
 assert.doesNotMatch(html,/\.task\.drag-source\{[^}]*outline:1px dashed/, 'the old card position has no dashed outline');
-assert.match(html,/else if\(list\)render\(\);/, 'an abandoned unscheduled reorder restores the original rendered order');
-assert.match(html,/if\(list\)render\(\);\s*\}\);/, 'pointer cancellation restores an unscheduled list after live DOM reordering');
-assert.match(html,/function dragTimeScaleAnchors\(state,list\)/, 'drag uses one fixed full-day ruler rather than card-derived anchors');
-assert.match(html,/return \[\{minute:0,y:state\.dragScaleTop\},\{minute:1439,y:state\.dragScaleBottom\}\]/, 'the drag ruler always maps 00:00 to 23:59 across the captured available height');
-assert.match(html,/state\.dragScaleTop=\(startRect\?\.top\?\?listRect\?\.top\?\?NaN\)\+window\.scrollY/, 'the upper boundary is captured once when drag starts');
-assert.match(html,/state\.dragScaleBottom=\(endRect\?\.top\?\?listRect\?\.bottom\?\?NaN\)\+window\.scrollY/, 'the lower boundary is captured once when drag starts');
-assert.doesNotMatch(html.slice(html.indexOf('function dragTimeScaleAnchors'),html.indexOf('function startTaskDrag')), /getBoundingClientRect|_task|timeScaleTaskAnchors/, 'card geometry and task durations cannot resize or bend the drag ruler');
-assert.match(html,/const topY=e\.clientY-state\.grabOffsetY,centerY=topY\+state\.ghostHeight\/2/, 'drag time is measured from the dragged card center');
-assert.match(html,/if\(state\.source\.closest\('\.unscheduled-list'\)\)\{\s*const reference=\$\('#scheduledTasks \.timed-schedule-list \.taskbody'\)/, 'undated drag ghost aligns horizontally with timed cards, leaving the time rail unobstructed');
-assert.match(html,/state\.ghostLeft=referenceRect\.left;state\.ghostWidth=referenceRect\.width;/, 'undated drag ghost uses the same horizontal left edge and width as scheduled task cards');
-assert.match(html,/ghost\.style\.height=state\.ghostHeight\+'px'/, 'undated drag ghost preserves the original card height');
-assert.match(html,/TimeEngine\.timeScaleMinuteAtPosition\(anchors,centerDocumentY\)/, 'drag converts the card center against the fixed document-space ruler');
-assert.ok(html.includes('centerDocumentY=centerY+window.scrollY'), 'scrolling does not move the ruler relative to the page content');
-assert.match(html,/const minY=anchors\[0\]\.y,maxY=anchors\[1\]\.y/, 'drag range is bounded by the fixed top and bottom edges');
-assert.match(html,/const markerY=centerY/, 'drag preview bead stays attached to the dragged card center across every crossed card');
-assert.doesNotMatch(html,/taskDuration===0&&centerY>=cardRect\.top&&centerY<=cardRect\.bottom/, 'crossed cards cannot take control of the preview bead position');
-assert.match(html,/marker\.style\.transition='none'/, 'drag preview bead has no easing delay and remains attached to the dragged card');
-assert.doesNotMatch(html,/TimeEngine\.timeScaleMinuteAtPosition\(anchors,topY\)/, 'drag no longer maps the card top edge to a time');
-assert.match(html,/marker\.style\.top=\(markerY-rootRect\.top\)\+'px'/, 'drag bead follows the dragged card center without switching to a crossed card boundary');
-assert.match(html,/Math\.round\(minute\/5\)\*5/, 'drag preview snaps to five-minute increments');
-assert.doesNotMatch(html,/TimeEngine\.timeScalePosition\(anchors,snapped\)/, 'preview time snapping does not reposition the bead away from the dragged card');
-assert.match(html,/function dragItemRect\(item\)/, 'drag geometry can ignore temporary visual transforms');
-assert.match(html,/while\(node&&node!==list\)/, 'drag geometry removes transforms from the full ancestor chain');
-assert.match(html,/function updateDragDisplacement\(state,e\)/, 'neighboring schedule cards receive temporary visual displacement');
-assert.match(html,/item\.style\.transform='translateY\('\+shift\+'px\)'/, 'neighboring cards move visually without changing their layout data');
-assert.match(html,/item\.style\.removeProperty\('transform'\)/, 'temporary visual displacement can be removed');
-assert.match(html,/state\.reorder=false;updateDragDisplacement\(state,e\);updateTimedDragPreview\(state,e\)/, 'schedule displacement updates during pointer movement');
-assert.match(html,/clearTimeout\(state\.timer\);clearDragDisplacement\(\);state\.ghost\?\.remove\(\)/, 'all displaced cards return to their original visual positions when dragging ends');
-assert.match(html,/now\.getSeconds\(\)\/60/, 'live current-time bead retains second-level precision independently of drag snapping');
-assert.doesNotMatch(html,/Math\.round\(minute\)\)/, 'drag preview no longer uses one-minute precision');
-assert.match(html,/marker\.textContent=state\.task\.time\|\|'00:00'/, 'undated tasks start with a measurable clock-shaped bead so its colon can align to the live time axis');
+assert.match(html,/onCancel:\(\)=>render\(\)/, 'an abandoned unscheduled reorder restores the original rendered order');
+assert.match(dragController,/else if \(list\) onCancel\?\.\(list\)/, 'pointer cancellation restores an unscheduled list after live DOM reordering');
+assert.match(dragController,/export function dragRulerMinuteAtPosition\(top, bottom, y\)/, 'drag uses a direct fixed full-day ruler rather than card-derived anchors');
+assert.match(dragController,/return \(y - top\) \* 1439 \/ \(bottom - top\)/, 'the drag ruler maps 00:00 to 23:59 across the captured available height');
+assert.match(dragController,/state\.dragScaleTop = \(startRect\?\.top \?\? listRect\?\.top \?\? NaN\) \+ window\.scrollY/, 'the upper boundary is captured once when drag starts');
+assert.match(dragController,/state\.dragScaleBottom = \(endRect\?\.top \?\? listRect\?\.bottom \?\? NaN\) \+ window\.scrollY/, 'the lower boundary is captured once when drag starts');
+assert.doesNotMatch(dragController,/function dragTimeScaleAnchors/, 'drag no longer allocates a temporary anchor array for each pointer update');
+assert.match(dragController,/const topY = event\.clientY - state\.grabOffsetY/, 'drag time is measured from the dragged card center');
+assert.match(dragController,/query\('\.timed-schedule-list \.taskbody', query\('#scheduledTasks'\)\)/, 'undated drag ghost aligns horizontally with timed cards, leaving the time rail unobstructed');
+assert.match(dragController,/state\.ghostLeft = referenceRect\.left;\s*state\.ghostWidth = referenceRect\.width/, 'undated drag ghost uses the same horizontal left edge and width as scheduled task cards');
+assert.match(dragController,/height: `\$\{state\.ghostHeight\}px`/, 'undated drag ghost preserves the original card height');
+assert.match(dragController,/dragRulerMinuteAtPosition\(minY, maxY, centerDocumentY\)/, 'drag converts the card center against the fixed document-space ruler');
+assert.match(dragController,/centerDocumentY = centerY \+ window\.scrollY/, 'scrolling does not move the ruler relative to the page content');
+assert.match(dragController,/const minY = state\.dragScaleTop, maxY = state\.dragScaleBottom/, 'drag range is bounded by the fixed top and bottom edges');
+assert.match(dragController,/const centerY = topY \+ state\.ghostHeight \/ 2/, 'drag preview bead stays attached to the dragged card center across every crossed card');
+assert.doesNotMatch(dragController,/taskDuration===0&&centerY>=cardRect\.top&&centerY<=cardRect\.bottom/, 'crossed cards cannot take control of the preview bead position');
+assert.match(dragController,/marker\.style\.transition = 'none'/, 'drag preview bead has no easing delay and remains attached to the dragged card');
+assert.doesNotMatch(dragController,/TimeEngine\.timeScaleMinuteAtPosition\(anchors, topY\)/, 'drag no longer maps the card top edge to a time');
+assert.match(dragController,/marker\.style\.top = `\$\{centerY - rootRect\.top\}px`/, 'drag bead follows the dragged card center without switching to a crossed card boundary');
+assert.match(dragController,/Math\.round\(minute \/ 5\) \* 5/, 'drag preview snaps to five-minute increments');
+assert.match(dragController,/dragRulerMinuteAtPosition\(minY, maxY, centerDocumentY\)/,'drag preview uses direct interpolation over its fixed ruler');
+assert.doesNotMatch(dragController,/TimeEngine\.timeScaleMinuteAtPosition/,'drag preview no longer sorts a two-point ruler on every pointer movement');
+assert.doesNotMatch(dragController,/TimeEngine\.timeScalePosition\(anchors, snapped\)/, 'preview time snapping does not reposition the bead away from the dragged card');
+assert.match(dragController,/function dragItemRect\(item\)/, 'drag geometry can ignore temporary visual transforms');
+assert.match(dragController,/while \(node && node !== list\)/, 'drag geometry removes transforms from the full ancestor chain');
+assert.match(dragController,/function updateDragDisplacement\(state, event\)/, 'neighboring schedule cards receive temporary visual displacement');
+assert.match(dragController,/findDragInsertionIndex\(items, centerY, dragItemRect\)/,'drag insertion reuses one measured rectangle per visited row');
+assert.match(dragController,/indexDragItems\(all, sourceContainer\)/,'drag displacement pre-indexes original row positions');
+assert.doesNotMatch(dragController,/all\.indexOf\(item\)/,'drag displacement avoids repeated linear index searches');
+assert.match(dragController,/item\.style\.transform = `translateY\(\$\{shift\}px\)`/, 'neighboring cards move visually without changing their layout data');
+assert.match(dragController,/item\.style\.removeProperty\('transform'\)/, 'temporary visual displacement can be removed');
+assert.match(dragController,/updateDragDisplacement\(state, event\);\s*updateTimedDragPreview\(state, event\)/, 'schedule displacement updates during pointer movement');
+assert.match(dragController,/function clearTaskDrag\(state\)/, 'all displaced cards return to their original visual positions when dragging ends');
+assert.match(html,/now\.getSeconds\(\) \/ 60/, 'live current-time bead retains second-level precision independently of drag snapping');
+assert.doesNotMatch(dragController,/Math\.round\(minute\)\)/, 'drag preview no longer uses one-minute precision');
+assert.match(dragController,/marker\.textContent = state\.task\.time \|\| '00:00'/, 'undated tasks start with a measurable clock-shaped bead so its colon can align to the live time axis');
 assert.match(html,/function commitDraggedTaskWithoutTime\(task\)/, 'timed tasks have a dedicated path back to the undated list');
 assert.match(html,/original\.time='';original\.endTime=''/, 'returning a task to the undated list clears its start and end while retaining its duration');
-assert.match(html,/state\.dropToUnscheduled=true/, 'dragging a timed task over the undated list activates the return drop target');
-assert.match(html,/if\(state\.dropToUnscheduled\)\{moveDraggedTaskToUnscheduled\(state\.task\);\}/, 'dropping a timed task in the undated list clears its scheduled time');
-assert.match(html,/className='unscheduled-list unscheduled-drop-zone'/, 'an empty undated list receives a temporary visible drop target during drag');
-assert.match(html,/if\(!t\.isFamily&&!\(t\.time&&t\.done\)\)dragSurface\.addEventListener/, 'family and completed timed cards are not draggable');
-assert.match(html,/const root=\$\('#scheduledTasks'\),list=root\?\.querySelector\('\.timed-schedule-list'\),bead=root\?\.querySelector\('\.current-time-bead'\)/, 'all task drags create a timeline preview target');
-assert.match(html,/if\(state\.previewTime\)\{moveDraggedTaskToTime\(state\.task,state\.previewTime\);\}/, 'dropping a dated or undated card on the schedule commits its assigned time');
-assert.match(html,/state\.reorder=e\.clientX>=rect\.left&&e\.clientX<=rect\.right&&e\.clientY>=rect\.top&&e\.clientY<=rect\.bottom/, 'undated cards distinguish list sorting from dropping into the schedule');
-assert.match(html,/if\(state\.reorder\)\{[\s\S]*?return;\s*\}\s*\}\s*const unscheduledRoot=/, 'leaving the unscheduled list exits its sorting branch before evaluating drop targets');
-assert.match(html,/state\.reorder=false;updateDragDisplacement\(state,e\);updateTimedDragPreview\(state,e\)/, 'outside the unscheduled list, drag returns to timeline placement and visual slot preview');
-assert.match(html,/if\(state\.reorder&&list\)\{/, 'sorting within the unscheduled list remains supported');
+assert.match(dragController,/state\.dropToUnscheduled = true/, 'dragging a timed task over the undated list activates the return drop target');
+assert.match(dragController,/onDropToUnscheduled\?\.\(state\.task\)/, 'dropping a timed task in the undated list clears its scheduled time');
+assert.match(dragController,/zone\.className = 'unscheduled-list unscheduled-drop-zone'/, 'an empty undated list receives a temporary visible drop target during drag');
+assert.match(html,/if\(t\.isFamily\|\| \(t\.time&&t\.done\)\)return;[\s\S]*?dragSurface\.addEventListener/, 'family and completed timed cards are not draggable');
+assert.match(dragController,/const root = query\('#scheduledTasks'\), list = query\('\.timed-schedule-list', root\)/, 'all task drags create a timeline preview target');
+assert.match(dragController,/onDropToTime\?\.\(state\.task, drop\.time\)/, 'dropping a dated or undated card on the schedule commits its assigned time');
+assert.match(dragController,/state\.reorder = event\.clientX >= rect\.left && event\.clientX <= rect\.right && event\.clientY >= rect\.top && event\.clientY <= rect\.bottom/, 'undated cards distinguish list sorting from dropping into the schedule');
+assert.match(dragController,/if \(state\.reorder\) \{[\s\S]*?return;\s*\}\s*\}/, 'leaving the unscheduled list exits its sorting branch before evaluating drop targets');
+assert.match(dragController,/state\.reorder = false;\s*updateDragDisplacement\(state, event\);\s*updateTimedDragPreview\(state, event\)/, 'outside the unscheduled list, drag returns to timeline placement and visual slot preview');
+assert.match(dragController,/drop\.type === 'reorder' && list/, 'sorting within the unscheduled list remains supported');
 assert.match(html,/function moveDraggedTaskToTime\(task,time,\{allowOverlap=false\}=\{\}\)/, 'successful drag has a dedicated persistence path with explicit overlap choice');
 assert.match(html,/conflicts=findTaskConflicts\(task,date,time\)/, 'drag gathers every overlapping blocking task before committing');
 assert.match(html,/function showDragConflict\(task,date,time,conflicts\)/, 'drag opens a conflict decision dialog');
@@ -218,9 +219,9 @@ assert.doesNotMatch(html, /id="quickInlineForm"/, 'top inline quick-add form is 
 assert.match(html, /id="quickFab"[^>]*aria-label="Быстро добавить задачу"/, 'bottom plus opens quick-add');
 assert.match(html, /id="quickAddExpand"[^>]*>Развернуть</, 'compact quick-add provides a labeled header expansion control');
 assert.match(html, /\$\('#quickFab'\)\.onclick=\(\)=>openQuickAdd\(/, 'plus consistently opens the compact quick-add flow');
-assert.match(html, /\$\('#quickAddExpand'\)\.onclick=\(\)=>\{\s*const raw=\$\('#quickAddText'\)\.value\.trim\(\);/, 'expand action handles the quick-add text as optional input');
-assert.match(html, /const parsed=raw\?parseQuickTask\(raw,quickAddDate\|\|selected\):null;/, 'empty quick-add input skips parsing instead of blocking expansion');
-assert.match(html, /if\(!parsed\?\.name\)\{\s*\$\('#taskDate'\)\.value=key\(quickAddDate\|\|selected\);\s*setTimeout\(\(\)=>\$\('#taskName'\)\.focus\(\),80\);\s*return;/, 'empty expansion opens a clean task form focused on its name');
+assert.match(html, /\$\('#quickAddExpand'\)\.onclick=quickAddController\.expandQuickAdd/, 'expand action is delegated to the quick-add controller');
+assert.match(html, /const parsed=raw\?parseQuickTask\(raw,getQuickAddDate\(\)\|\|getSelected\(\)\):null;/, 'empty quick-add input skips parsing instead of blocking expansion');
+assert.match(html, /if\(!parsed\?\.name\)\{\s*\$\('#taskDate'\)\.value=key\(getQuickAddDate\(\)\|\|getSelected\(\)\);\s*setTimeout\(\(\)=>\$\('#taskName'\)\.focus\(\),80\);\s*return;/, 'empty expansion opens a clean task form focused on its name');
 assert.match(html, /\$\('#taskName'\)\.value=parsed\.name;/, 'non-empty quick-add text is still transferred into the full task form');
 assert.match(html, /\.quick-add-expand-head\{min-height:0;min-width:0;[^}]*border:0;[^}]*background:transparent/,
   'the expand action is styled as plain text without a button frame or fill');
@@ -232,7 +233,7 @@ assert.match(html, /\.overlap-task-group\{grid-template-columns:43px minmax\(0,1
   'mobile overlap groups preserve the time rail without squeezing cards into side-by-side lanes');
 assert.match(html, /groupEl\.style\.setProperty\('--overlap-count',String\(group\.indices\.length\)\)/,
   'the shared start-time rail spans the naturally stacked overlap cards');
-assert.doesNotMatch(html.slice(html.indexOf('const appendOverlapGroup='),html.indexOf('};timed\.forEach')),
+assert.doesNotMatch(dayScreen.slice(dayScreen.indexOf('const appendOverlapGroup='),dayScreen.indexOf('timed.forEach')),
   /baseHeight|groupHeight|marginTop|style\.height|gridTemplateRows|overlap-lanes/,
   'overlap rendering never scales card height or positions cards in empty duration-sized lanes');
 console.log('bottom quick-add interface: assertions passed');
@@ -262,13 +263,13 @@ console.log('overlap group UI integration: assertions passed');
 
 
 // Delete scope is offered only when the referenced parent task is genuinely recurring.
-assert.match(html, /function askDelete\(t\)\{deletingTask=t;const series=t\.seriesId\?db\.tasks\.find\(x=>x\.id===t\.seriesId\):null;if\(series\?\.repeat&&series\.repeat\.type!=='none'\)/,
+assert.match(taskDeletion, /function askDelete\(item\)\{\s*setDeletingTask\(item\);\s*const db=getDb\(\),series=item\.seriesId\?db\.tasks\.find\(task=>task\.id===item\.seriesId\):null;\s*if\(series\?\.repeat&&series\.repeat\.type!=='none'\)/,
   'delete period chooser is restricted to tasks with an actual repeat rule');
-assert.doesNotMatch(html, /if\(t\.seriesId&&db\.tasks\.find\(x=>x\.id===t\.seriesId\)\?\.repeat\?\.type!=='none'\)/,
+assert.doesNotMatch(taskDeletion, /if\(item\.seriesId&&getDb\(\)\.tasks\.find\(task=>task\.id===item\.seriesId\)\?\.repeat\?\.type!=='none'\)/,
   'a seriesId alone never triggers the recurring delete scope chooser');
-assert.match(html, /function deleteSingleTask\(item\)\{[^}]*db\.tasks=db\.tasks\.filter\(x=>x\.id!==id\)/,
+assert.match(taskDeletion, /else deleteSingleTask\(item\)/,
   'a non-recurring task is deleted immediately without opening a confirmation dialog');
 assert.doesNotMatch(html, /id="deleteConfirmModal"|\$\('#confirmDeleteBtn'\)/,
   'the obsolete single-task delete confirmation UI is removed');
-assert.match(html, /function deleteRepeatScope\(item,scope\)\{[^]*?if\(item\.fromEditor\)closeModal\('taskModal'\);persist\(\)\}/,
+assert.match(taskDeletion, /function deleteRepeatScope\(item,scope\)\{[^]*?if\(item\.fromEditor\)closeModal\('taskModal'\);\s*persist\(\);/,
   'deleting a recurring occurrence from the editor closes the editor after the scope is applied');

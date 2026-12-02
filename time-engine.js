@@ -99,6 +99,18 @@ export function timeScaleTaskAnchors(startMinute,duration,top,bottom){
  * back to its rendered cards. Completed tasks are point events at their
  * effective display time; parallel tasks remain visible and join visual groups.
  */
+function heapPush(heap,value,compare){
+  let index=heap.length;heap.push(value);
+  while(index>0){const parent=(index-1)>>1;if(compare(heap[parent],value)<=0)break;heap[index]=heap[parent];index=parent;}
+  heap[index]=value;
+}
+function heapPop(heap,compare){
+  if(!heap.length)return undefined;
+  const first=heap[0],last=heap.pop();
+  if(heap.length){let index=0;while(true){const left=index*2+1,right=left+1;if(left>=heap.length)break;let child=left;if(right<heap.length&&compare(heap[right],heap[left])<0)child=right;if(compare(last,heap[child])<=0)break;heap[index]=heap[child];index=child;}heap[index]=last;}
+  return first;
+}
+
 export function timeScaleOverlapGroups(tasks,now=new Date()){
   const entries=[];
   (tasks||[]).forEach((task,index)=>{
@@ -110,20 +122,30 @@ export function timeScaleOverlapGroups(tasks,now=new Date()){
   // A task completed early can be moved in the display list. Grouping must
   // follow effective clock time, not the order in which cards were rendered.
   entries.sort((a,b)=>a.start-b.start||a.index-b.index);
-  const groups=[];
+  const groups=[],activeLaneHeap=[],availableLaneHeap=[];
+  const compareActive=(a,b)=>a.end-b.end||a.lane-b.lane,compareLane=(a,b)=>a-b;
   for(const entry of entries){
     const {index,start,end}=entry;
     const last=groups[groups.length-1];
     if(last&&start<last.end){
-      let lane=last.laneEnds.findIndex(laneEnd=>laneEnd<=start);
-      if(lane<0){lane=last.laneEnds.length;last.laneEnds.push(end);}
+      while(activeLaneHeap.length&&activeLaneHeap[0].end<=start){
+        const released=heapPop(activeLaneHeap,compareActive);
+        heapPush(availableLaneHeap,released.lane,compareLane);
+      }
+      const lane=availableLaneHeap.length?heapPop(availableLaneHeap,compareLane):last.laneEnds.length;
+      if(lane===last.laneEnds.length)last.laneEnds.push(end);
       else last.laneEnds[lane]=end;
+      heapPush(activeLaneHeap,{end,lane},compareActive);
       last.start=Math.min(last.start,start);
       last.end=Math.max(last.end,end);
       last.indices.push(index);
       last.lanes.push(lane);
       last.laneCount=last.laneEnds.length;
-    }else groups.push({start,end,indices:[index],lanes:[0],laneCount:1,laneEnds:[end]});
+    }else{
+      activeLaneHeap.length=0;availableLaneHeap.length=0;
+      groups.push({start,end,indices:[index],lanes:[0],laneCount:1,laneEnds:[end]});
+      heapPush(activeLaneHeap,{end,lane:0},compareActive);
+    }
   }
   return groups.map(({laneEnds,...group})=>group);
 }
@@ -134,18 +156,18 @@ export function timeScaleOverlapGroups(tasks,now=new Date()){
  * visual gap. At the exact shared minute, use the first edge (previous bottom);
  * immediately after it, continue from the last edge (next top).
  */
-export function timeScalePosition(anchors,minute){
-  if(!Array.isArray(anchors)||!Number.isFinite(minute))return null;
+export function prepareTimeScalePosition(anchors){
+  if(!Array.isArray(anchors))return ()=>null;
   const sorted=anchors.filter(point=>Number.isFinite(point?.minute)&&Number.isFinite(point?.y))
     .sort((a,b)=>a.minute-b.minute||a.y-b.y);
-  if(sorted.length<2||minute<sorted[0].minute||minute>sorted[sorted.length-1].minute)return null;
+  if(sorted.length<2)return ()=>null;
   const groups=[];
   for(const point of sorted){
     const last=groups[groups.length-1];
     if(last&&point.minute===last.minute){last.lastY=point.y;continue;}
     groups.push({minute:point.minute,firstY:point.y,lastY:point.y});
   }
-  if(groups.length<2||minute<groups[0].minute||minute>groups[groups.length-1].minute)return null;
+  if(groups.length<2)return ()=>null;
   // Preserve forward-only geometry for overlapping/out-of-order visual anchors,
   // while retaining the distinct top/bottom edges inside an equal-time group.
   for(let i=1;i<groups.length;i++){
@@ -153,16 +175,22 @@ export function timeScalePosition(anchors,minute){
     current.firstY=Math.max(previous.lastY,current.firstY);
     current.lastY=Math.max(current.firstY,current.lastY);
   }
-  for(let i=0;i<groups.length;i++){
-    const current=groups[i];
-    if(minute===current.minute)return current.firstY;
-    const next=groups[i+1];
-    if(next&&minute<next.minute){
-      const ratio=(minute-current.minute)/(next.minute-current.minute);
-      return current.lastY+ratio*(next.firstY-current.lastY);
+  return minute=>{
+    if(!Number.isFinite(minute)||minute<groups[0].minute||minute>groups[groups.length-1].minute)return null;
+    let low=0,high=groups.length-1;
+    while(low<=high){
+      const middle=(low+high)>>1,current=groups[middle];
+      if(minute===current.minute)return current.firstY;
+      if(minute<current.minute)high=middle-1;else low=middle+1;
     }
-  }
-  return groups[groups.length-1].firstY;
+    const current=groups[high],next=groups[low];
+    if(!current||!next)return null;
+    const ratio=(minute-current.minute)/(next.minute-current.minute);
+    return current.lastY+ratio*(next.firstY-current.lastY);
+  };
+}
+export function timeScalePosition(anchors,minute){
+  return prepareTimeScalePosition(anchors)(minute);
 }
 /** Invert the rendered timeline geometry. Vertical space between two edges
  * that share a minute belongs to that same minute; gaps between distinct
@@ -254,10 +282,12 @@ export function freeGapsForDay(tasks,dateKey,{todayKey,nowMinutes=0,previousDayT
   const current=Array.isArray(tasks)?tasks:[],prior=Array.isArray(previousDayTasks)?previousDayTasks:[];
   const occupied=[];
   const localKey=d=>String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const dateOffset=(key,days)=>{const [y,m,d]=key.split('-').map(Number);const date=new Date(y,m-1,d,12);date.setDate(date.getDate()+days);return localKey(date)};
-  const prevKey=dateOffset(dateKey,-1);
   const crosses=(t)=>{const start=parseClock(t?.time);return start!==null&&start+durationOf(t)>DAY_MINUTES;};
-  for(const task of [...current,...prior.filter(t=>crosses(t)).map(t=>({...t,_priorDate:true}))]){
+  const firstIndexByTask=new Map();
+  current.forEach((task,index)=>{if(!firstIndexByTask.has(task))firstIndexByTask.set(task,index)});
+  const entries=current.map(task=>({task,index:firstIndexByTask.get(task)}));
+  for(const task of prior){if(crosses(task))entries.push({task:{...task,_priorDate:true},index:-1});}
+  for(const {task,index} of entries){
     if(!task?.time||task.scheduleMode==='parallel')continue;
     const s=parseClock(task.time);if(s===null)continue;
     let start=s,duration=durationOf(task);
@@ -270,12 +300,12 @@ export function freeGapsForDay(tasks,dateKey,{todayKey,nowMinutes=0,previousDayT
       if(task.done){const stamp=Date.parse(task.doneAt||'');if(Number.isFinite(stamp)){const completed=new Date(stamp),completedKey=localKey(completed),minute=completed.getHours()*60+completed.getMinutes();if(completedKey<dateKey)duration=0;else if(completedKey===dateKey)duration=Math.max(0,Math.min(duration,minute-s));}
         else {const actual=parseClock(task.actualTime);if(actual!==null){const elapsed=crossesMidnight&&actual<12*60?actual+DAY_MINUTES-s:actual-s;duration=Math.max(0,Math.min(crossesMidnight?DAY_MINUTES-s:duration,elapsed));}}}
     }
-    if(duration>0)occupied.push({start,end:Math.min(DAY_MINUTES,start+duration),index:task._priorDate?-1:current.indexOf(task)});
+    if(duration>0)occupied.push({start,end:Math.min(DAY_MINUTES,start+duration),index});
   }
   occupied.sort((a,b)=>a.start-b.start||a.end-b.end);
   const merged=[];for(const x of occupied){const last=merged.at(-1);if(last&&x.start<=last.end){last.end=Math.max(last.end,x.end);last.indices.push(x.index);}else merged.push({...x,indices:[x.index]});}
   let cursor=dayStart,afterIndex=dateKey===todayKey?freeTimeAnchorIndex(current,dateKey,dayStart):-1;const gaps=[];
   const add=(s,e)=>{if(e-s>=minGap)gaps.push({start:s===1440?'24:00':formatClock(s),end:e===1440?'24:00':formatClock(e),duration:e-s,date:dateKey,afterIndex,id:dateKey+'-gap-'+gaps.length});};
-  for(const block of merged){if(block.end<=cursor){afterIndex=Math.max(afterIndex,...block.indices);continue;}if(block.start>=boundedEnd)break;if(block.start>cursor)add(cursor,Math.min(block.start,boundedEnd));cursor=Math.max(cursor,block.end);afterIndex=Math.max(afterIndex,...block.indices);if(cursor>=boundedEnd)break;}
+  for(const block of merged){if(block.end<=cursor){for(const index of block.indices)afterIndex=Math.max(afterIndex,index);continue;}if(block.start>=boundedEnd)break;if(block.start>cursor)add(cursor,Math.min(block.start,boundedEnd));cursor=Math.max(cursor,block.end);for(const index of block.indices)afterIndex=Math.max(afterIndex,index);if(cursor>=boundedEnd)break;}
   if(cursor<boundedEnd)add(cursor,boundedEnd);return gaps;
 }

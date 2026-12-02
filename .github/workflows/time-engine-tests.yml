@@ -12,51 +12,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --experimental-default-type=module time-engine.test.js
-      - name: Check serialized state writes
-        run: node --experimental-default-type=module state-write-queue.test.js
-      - name: Check time rail UI integration
-        run: node timeline-ui.test.js
-      - name: Check quick-add parser
-        run: node --experimental-default-type=module quick-add-parser.test.js
-      - name: Check planner module syntax
-        run: node --input-type=module --check < js/app.js
-      - name: Check modular app shell
+      - name: Run complete test inventory
         run: |
-          grep -Fq 'href="./css/app.css?v=20261202-1"' index.html
-          grep -Fq 'src="./js/app.js?v=20261202-2"' index.html
-          test -s css/app.css
-          test -s js/app.js
-          test -s js/storage/indexed-db.js
-          ! grep -q '<style>' index.html
-          ! grep -q '<script type="module">' index.html
-      - name: Check app module imports resolve
+          set -e
+          for test_file in *.test.js; do
+            echo "=== $test_file"
+            node --experimental-default-type=module "$test_file"
+          done
+      - name: Check all JavaScript syntax
         run: |
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import path from 'node:path';
-          const entry = 'js/app.js';
-          const source = fs.readFileSync(entry, 'utf8');
-          const imports = [...source.matchAll(/from\s+['"]([^'"]+)['"]/g)]
-            .map(([, specifier]) => specifier.split('?')[0]);
-          const missing = imports.filter(specifier => specifier.startsWith('.') &&
-            !fs.existsSync(path.resolve(path.dirname(entry), specifier)));
-          if (missing.length) {
-            console.error('Unresolved app imports:', missing);
-            process.exit(1);
-          }
-          NODE
-      - name: Check IndexedDB module syntax
-        run: node --input-type=module --check < js/storage/indexed-db.js
-      - name: Check service worker syntax
-        run: node --check sw.js
-      - name: Check PWA manifest JSON
-        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
-      - name: Verify offline module precache
+          set -e
+          while IFS= read -r -d '' source_file; do
+            if [ "$source_file" = "./sw.js" ]; then
+              node --check "$source_file"
+            else
+              node --input-type=module --check < "$source_file"
+            fi
+          done < <(find . -type f -name '*.js' -print0)
+      - name: Check service worker and PWA manifest
         run: |
-          grep -Fq "'./time-engine.js?v=20261202-2'" sw.js
-          grep -Fq "'./quick-add-parser.js?v=20261128-3'" sw.js
-          grep -Fq "'./state-write-queue.js?v=20261128-3'" sw.js
-          grep -Fq "'./css/app.css?v=20261202-1'" sw.js
-          grep -Fq "'./js/app.js?v=20261202-2'" sw.js
-          grep -Fq "'./js/storage/indexed-db.js?v=20261202-1'" sw.js
+          node --check sw.js
+          node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
+      - name: Check module graph and offline precache
+        run: node --experimental-default-type=module module-graph.test.js
+      - name: Check project integrity
+        run: node --experimental-default-type=module project-integrity.test.js
