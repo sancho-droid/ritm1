@@ -21,6 +21,9 @@ assert.match(app,/function persist\(/,'serialized persistence coordinator remain
 assert.match(app,/function openTask\(/,'task editor remains in the protected coordination layer');
 assert.match(app,/function deleteRepeatScope\(/,'repeat deletion scope logic remains protected');
 assert.match(app,/function openMove\(/,'task move entry remains in the protected coordination layer');
+const taskOrderSetup=app.indexOf('const persistUnscheduledOrder=createTaskOrderController(');
+const taskDragSetup=app.indexOf('const taskDrag=createTaskDragController(');
+assert.ok(taskOrderSetup>=0&&taskOrderSetup<taskDragSetup,'task order controller is initialized before drag controller captures its callback');
 assert.doesNotMatch(app,/syncSleepWakePair|inferDayBoundary|assignDayBoundaryRoles/,'sleep/wake boundary automation is excluded from task persistence');
 assert.match(storage,/DB_NAME='ritm-local',DB_VERSION=1,STORE='app'/);
 assert.match(storageFacade,/from '\.\/storage\/indexed-db\.js\?v=20261202-1'/,'storage facade reuses the existing IndexedDB adapter');
