@@ -658,3 +658,6 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   #dayContent,.panel{scrollbar-width:none!important;-ms-overflow-style:none!important}
   #dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 }
+
+/* Day navigation gestures cover the full day workspace, while vertical scrolling remains native. */
+#dayView{touch-action:pan-y}
