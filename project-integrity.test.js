@@ -14,9 +14,9 @@ const appEntry = html.match(/<script\s+type="module"\s+src="([^"]*js\/app\.js\?v
 assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
-assert.match(sw, /const CACHE = 'ritm-v1094-bead-axis-anchor'/, 'current-time axis fix increments the Service Worker cache generation');
-assert.ok(html.includes('./css/app.css?v=20261202-5'), 'HTML loads the current stylesheet version');
-assert.ok(sw.includes("'./css/app.css?v=20261202-5'"), 'Service Worker precaches the current stylesheet URL');
+assert.match(sw, /const CACHE = 'ritm-v1095-full-area-day-swipe'/, 'current-time axis fix increments the Service Worker cache generation');
+assert.ok(html.includes('./css/app.css?v=20261202-6'), 'HTML loads the current stylesheet version');
+assert.ok(sw.includes("'./css/app.css?v=20261202-6'"), 'Service Worker precaches the current stylesheet URL');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261202-6'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
 assert.ok(css.includes('body{padding-bottom:0!important}'), 'fixed mobile dock does not create document overflow');
@@ -27,7 +27,10 @@ assert.ok(css.includes('#dayContent,.panel{scrollbar-width:none!important;-ms-ov
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
 assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset - rootRect.left') && !timeBead.includes('safeLeft'), 'current-time bead center stays anchored to the timeline colon without edge clamping');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
-assert.match(app, /e\.target\.closest\('button,input,textarea,select,\.task,\.taskbody,\.drag-ghost,\.unscheduled-list/, 'touching a task cannot start the day-level horizontal swipe gesture');
+assert.match(app, /const daySwipeHost=\$\('#dayView'\),daySwipeEl=\$\('#dayContent'\)/, 'day swipe gesture is delegated from the full day workspace');
+assert.match(app, /daySwipeHost\.addEventListener\('pointerdown'/, 'day swipe can begin outside the scrolling content pane');
+assert.match(app, /daySwipeExcluded='\.planner-date-sticky,button,input,textarea,select,\.task,\.taskbody,\.drag-ghost,\.unscheduled-list/, 'fixed date/week controls and task drag surfaces remain excluded from day swipe');
+assert.match(css, /#dayView\{touch-action:pan-y\}/, 'the full day workspace preserves native vertical scrolling while accepting horizontal gestures');
 
 assert.match(storage, /DB_NAME='ritm-local',DB_VERSION=1,STORE='app'/, 'existing IndexedDB identity and version remain stable');
 assert.match(storage, /\.get\('state'\)/, 'existing persisted state key remains stable');
