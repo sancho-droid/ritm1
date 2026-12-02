@@ -11,7 +11,7 @@ const moduleEntry = html.indexOf('<script type="module" src="./js/app.js?');
 assert.ok(diagnosticsStart >= 0 && diagnosticsEnd > diagnosticsStart, 'early runtime diagnostics block exists');
 assert.ok(moduleEntry > diagnosticsEnd, 'diagnostics listeners are installed before the application module');
 const diagnostics = html.slice(diagnosticsStart, diagnosticsEnd);
-const inlineScript = diagnostics.match(/<script>([\\s\\S]*?)<\\/script>/);
+const inlineScript = diagnostics.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(inlineScript, 'diagnostic bootstrap is a standalone classic script');
 assert.doesNotThrow(() => new Function(inlineScript[1]), 'diagnostic bootstrap has valid JavaScript syntax');
 assert.match(diagnostics, /addEventListener\('error'/, 'global error listener captures startup and resource errors');
