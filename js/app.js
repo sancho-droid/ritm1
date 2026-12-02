@@ -54,6 +54,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.datase
 
 const taskVisuals=createTaskVisuals({getDb:()=>db});
 const {renderTaskIcon,categoryColor}=taskVisuals;
+const persistUnscheduledOrder=createTaskOrderController({getDb:()=>db,occurrenceKey,persist});
 const openTaskActionMenu=createTaskActionMenu({document,setTimeout,openTask,openMove,askDelete});
 const {applyTaskCompletion}=createTaskCompletionDomain({parseClock:TimeEngine.parseClock,dateObj});
 const taskDrag=createTaskDragController({
@@ -68,7 +69,6 @@ const taskCard=createTaskCardRenderer({
   getSelected:()=>selected,getDb:()=>db,applyTaskCompletion,persist,openTaskActionMenu,startTaskDrag:taskDrag.startTaskDrag,
   getTouchDragState:taskDrag.getTouchDragState,setTouchDragState:taskDrag.setTouchDragState,window,clearTimeout
 });
-const persistUnscheduledOrder=createTaskOrderController({getDb:()=>db,occurrenceKey,persist});
 let pendingDragMove=null;
 function showDragConflict(task,date,time,conflicts){pendingDragMove={task,date,time};const list=$('#dragConflictList');list.replaceChildren();conflicts.forEach(({task:other,date:conflictDate})=>{const row=document.createElement('div');row.className='drag-conflict-item';const name=document.createElement('strong');name.textContent=other.name||'Без названия';const meta=document.createElement('span');meta.textContent=(other.time||'Без времени')+(other.endTime&&other.endTime!==other.time?' – '+other.endTime:'')+' · '+labelDate(dateObj(conflictDate));row.append(name,meta);list.append(row)});$('#dragConflictTitle').textContent='Пересечение по времени';$('#dragConflictIntro').textContent='«'+task.name+'» пересекается с '+conflicts.length+' '+(conflicts.length===1?'задачей':'задачами')+'. Выбери, как поступить.';showModal('dragConflictModal')}
 function commitDraggedTaskTime(task,date,time){const duration=taskDurationMinutes(task),start=TimeEngine.parseClock(time);if(start===null)return false;const hasDuration=Number(task.duration)>0||!!task.endTime,newEnd=hasDuration?minutesToClock((start+duration)%1440):'';if(task.seriesId){const original=db.tasks.find(x=>x.id===task.seriesId);if(original?.repeat&&original.repeat.type!=='none'){const k=occurrenceKey(task.seriesId,task.occurrenceDate);db.occurrences[k]={...(db.occurrences[k]||{}),time,endTime:newEnd}}else if(original){original.time=time;original.endTime=newEnd}}else{const original=db.tasks.find(x=>x.id===task.id);if(original){original.time=time;original.endTime=newEnd}}pendingDragMove=null;closeModal('dragConflictModal');closeModal('dragTimeModal');persist();return true}
