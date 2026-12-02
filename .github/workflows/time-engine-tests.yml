@@ -27,8 +27,11 @@ jobs:
           grep -Fq 'src="./js/app.js?v=20261202-1"' index.html
           test -s css/app.css
           test -s js/app.js
+          test -s js/storage/indexed-db.js
           ! grep -q '<style>' index.html
           ! grep -q '<script type="module">' index.html
+      - name: Check IndexedDB module syntax
+        run: node --input-type=module --check < js/storage/indexed-db.js
       - name: Check service worker syntax
         run: node --check sw.js
       - name: Check PWA manifest JSON
@@ -40,3 +43,4 @@ jobs:
           grep -Fq "'./state-write-queue.js?v=20261128-3'" sw.js
           grep -Fq "'./css/app.css?v=20261202-1'" sw.js
           grep -Fq "'./js/app.js?v=20261202-1'" sw.js
+          grep -Fq "'./js/storage/indexed-db.js?v=20261202-1'" sw.js
