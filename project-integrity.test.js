@@ -14,7 +14,7 @@ const appEntry = html.match(/<script\s+type="module"\s+src="([^"]*js\/app\.js\?v
 assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
-assert.match(sw, /const CACHE = 'ritm-v1095-full-area-day-swipe'/, 'current-time axis fix increments the Service Worker cache generation');
+assert.match(sw, /const CACHE = 'ritm-v1096-ios-touch-day-swipe'/, 'current-time axis fix increments the Service Worker cache generation');
 assert.ok(html.includes('./css/app.css?v=20261202-6'), 'HTML loads the current stylesheet version');
 assert.ok(sw.includes("'./css/app.css?v=20261202-6'"), 'Service Worker precaches the current stylesheet URL');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261202-6'"), 'Service Worker precaches the current-time marker module');
@@ -27,8 +27,10 @@ assert.ok(css.includes('#dayContent,.panel{scrollbar-width:none!important;-ms-ov
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
 assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset - rootRect.left') && !timeBead.includes('safeLeft'), 'current-time bead center stays anchored to the timeline colon without edge clamping');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
-assert.match(app, /const daySwipeHost=\$\('#dayView'\),daySwipeEl=\$\('#dayContent'\)/, 'day swipe gesture is delegated from the full day workspace');
-assert.match(app, /daySwipeHost\.addEventListener\('pointerdown'/, 'day swipe can begin outside the scrolling content pane');
+assert.match(app, /daySwipeHost\.addEventListener\('touchstart'/, 'day swipe has a native touch-event path for iOS Safari');
+assert.match(app, /daySwipeHost\.addEventListener\('touchmove'/, 'touch movement updates the day swipe preview');
+assert.match(app, /daySwipeHost\.addEventListener\('touchend'/, 'touch end commits a horizontal day change');
+assert.match(app, /daySwipeHost\.addEventListener\('pointerdown',e=>\{if\(e\.pointerType==='touch'\)return/, 'touch input is handled once through native touch events, not duplicate pointer events');
 assert.match(app, /daySwipeExcluded='\.planner-date-sticky,button,input,textarea,select,\.task,\.taskbody,\.drag-ghost,\.unscheduled-list/, 'fixed date/week controls and task drag surfaces remain excluded from day swipe');
 assert.match(css, /#dayView\{touch-action:pan-y\}/, 'the full day workspace preserves native vertical scrolling while accepting horizontal gestures');
 
