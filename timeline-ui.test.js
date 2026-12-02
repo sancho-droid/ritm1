@@ -24,7 +24,11 @@ assert.equal(TimeEngine.conflictInterval({ time: '23:59', duration: 2 }).end, 24
   'an interval crossing midnight retains its original end boundary');
 console.log('hidden one-second conflict interval: assertions passed');
 
-const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+const html = [
+  readFileSync(new URL('./index.html', import.meta.url), 'utf8'),
+  readFileSync(new URL('./css/app.css', import.meta.url), 'utf8'),
+  readFileSync(new URL('./js/app.js', import.meta.url), 'utf8')
+].join('\n');
 const serviceWorker = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
 assert.match(html, /const seed=\{tasks:\[\],family:\[\],lists:\[\]\}/, 'a fresh install starts with empty personal and family lists, not demo records');
 assert.match(html, /import \* as TimeEngine from '\.\/time-engine\.js\?v=20261128-3'/);
