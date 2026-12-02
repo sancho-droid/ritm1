@@ -40,7 +40,7 @@
   'use strict';
   function safeText(value) {
     return String(value == null ? '' : value)
-      .replace(/https?:\\/\\/[^\\s"'<>]+/g, function (rawUrl) {
+      .replace(/https?:\/\/[^\s"'<>]+/g, function (rawUrl) {
         try {
           var parsed = new URL(rawUrl);
           parsed.search = '';
@@ -63,9 +63,9 @@
       'Сообщение: ' + safeText(message || 'Подробности не предоставлены браузером'),
       source ? 'Файл: ' + safeText(source) + (line ? ':' + line + (column ? ':' + column : '') : '') : '',
       'Время: ' + new Date().toISOString(),
-      stack ? 'Стек:\\n' + safeText(stack).split('\\n').slice(0, 8).join('\\n') : ''
+      stack ? 'Стек:\n' + safeText(stack).split('\n').slice(0, 8).join('\n') : ''
     ].filter(Boolean);
-    report = details.join('\\n');
+    report = details.join('\n');
 
     if (!panel) {
       panel = document.createElement('section');
