@@ -20,16 +20,10 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const beadColonOffset = (beadColon.left + beadColon.right) / 2 - (beadRect.left + beadRect.right) / 2;
     const targetColon = (railColon.left + railColon.right) / 2;
     const rootRect = root.getBoundingClientRect();
-    // Position by the bead's left edge instead of translating its center.
-    // This avoids fractional translateX clipping at the scroll viewport edge on iOS Safari.
-    const beadWidth = beadRect.width;
-    const rootWidth = root.clientWidth || rootRect.width;
-    const desiredLeft = targetColon - beadColonOffset - beadWidth / 2 - rootRect.left;
-    const edgeInset = 4;
-    const minLeft = edgeInset;
-    const maxLeft = Math.max(minLeft, rootWidth - beadWidth - edgeInset);
-    const safeLeft = Math.min(maxLeft, Math.max(minLeft, desiredLeft));
-    bead.style.left = safeLeft + 'px';
+    // The marker's geometric center must stay on the time-rail colon.
+    // Never clamp this coordinate: clamping moves the current time off the timeline.
+    const desiredCenter = targetColon - beadColonOffset - rootRect.left;
+    bead.style.left = desiredCenter + 'px';
   }
 
   function update() {

@@ -97,7 +97,7 @@ assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:
   'bead horizontal position is measured from the real grid track rather than hardcoded');
 assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
 assert.match(html, /const beadColonOffset = \(beadColon\.left \+ beadColon\.right\) \/ 2 - \(beadRect\.left \+ beadRect\.right\) \/ 2/, 'bead alignment compensates for its own colon glyph offset');
-assert.match(html, /const safeCenter = Math\.min\(maxCenter, Math\.max\(minCenter, desiredCenter\)\)/, 'bead stays fully inside schedule bounds while preserving time-rail alignment');
+assert.match(html, /const desiredCenter = targetColon - beadColonOffset - rootRect\.left/, 'bead geometric center remains aligned with the actual time-rail colon without edge clamping');
 assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{width:41px;/,
   'mobile bead is centered on the 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');
