@@ -25,7 +25,7 @@ assert.ok(css.includes('.layout{flex:1 1 auto;min-height:0;overflow:hidden}'), '
 assert.ok(css.includes('#dayContent{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;}'), 'day schedule retains its single inner vertical scroll surface');
 assert.ok(css.includes('#dayContent,.panel{scrollbar-width:none!important;-ms-overflow-style:none!important}'), 'mobile scrollbars are visually hidden without disabling scrolling');
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
-assert.match(timeBead, /const safeCenter = Math\\.min\\(maxCenter, Math\\.max\\(minCenter, desiredCenter\\)\\)/, 'current-time bead stays fully inside the schedule width');
+assert.ok(timeBead.includes('const safeCenter = Math.min(maxCenter, Math.max(minCenter, desiredCenter))'), 'current-time bead stays fully inside the schedule width');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
 assert.match(app, /e\.target\.closest\('button,input,textarea,select,\.task,\.taskbody,\.drag-ghost,\.unscheduled-list/, 'touching a task cannot start the day-level horizontal swipe gesture');
 
