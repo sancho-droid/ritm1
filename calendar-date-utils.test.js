@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { createDateUtils, dateKey } from './js/calendar/date-utils.js';
+const fallback=new Date(2026,11,2);
+const {dateObj,addDays,weekBounds}=createDateUtils(()=>fallback);
+assert.equal(dateKey(new Date(2026,11,2)),'2026-12-02');
+assert.equal(dateKey(dateObj('2026-12-02')),'2026-12-02');
+assert.equal(dateKey(addDays(dateObj('2026-12-31'),1)),'2027-01-01');
+assert.deepEqual(weekBounds('2026-12-02'),{start:'2026-11-30',end:'2026-12-06'});
+assert.equal(dateKey(dateObj('not-a-date')),'2026-12-02');
+console.log('calendar date utilities: assertions passed');

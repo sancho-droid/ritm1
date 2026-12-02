@@ -12,21 +12,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --experimental-default-type=module time-engine.test.js
-      - name: Check serialized state writes
-        run: node --experimental-default-type=module state-write-queue.test.js
-      - name: Check time rail UI integration
-        run: node timeline-ui.test.js
-      - name: Check quick-add parser
-        run: node --experimental-default-type=module quick-add-parser.test.js
-      - name: Check planner module syntax
-        run: sed -n '/<script type="module">/,/<\/script>/p' index.html | sed '1d;$d' | node --input-type=module --check
-      - name: Check service worker syntax
-        run: node --check sw.js
-      - name: Check PWA manifest JSON
-        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
-      - name: Verify offline module precache
+      - name: Run complete test inventory
         run: |
-          grep -Fq "'./time-engine.js?v=20261128-3'" sw.js
-          grep -Fq "'./quick-add-parser.js?v=20261128-3'" sw.js
-          grep -Fq "'./state-write-queue.js?v=20261128-3'" sw.js
+          set -e
+          for test_file in *.test.js; do
+            echo "=== $test_file"
+            node --experimental-default-type=module "$test_file"
+          done
+      - name: Check all JavaScript syntax
+        run: |
+          set -e
+          while IFS= read -r -d '' source_file; do
+            if [ "$source_file" = "./sw.js" ]; then
+              node --check "$source_file"
+            else
+              node --input-type=module --check < "$source_file"
+            fi
+          done < <(find . -type f -name '*.js' -print0)
+      - name: Check service worker and PWA manifest
+        run: |
+          node --check sw.js
+          node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
+      - name: Check module graph and offline precache
+        run: node --experimental-default-type=module module-graph.test.js
+      - name: Check project integrity
+        run: node --experimental-default-type=module project-integrity.test.js

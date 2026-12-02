@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { createTaskConflictDomain } from './js/tasks/task-domain.js';
+import { conflictInterval } from './time-engine.js';
+import { dateKey, createDateUtils } from './js/calendar/date-utils.js';
+
+const today = new Date(2026, 11, 2);
+const {dateObj,addDays} = createDateUtils(()=>today);
+const data = new Map();
+const tasksForMoveDate = date => data.get(dateKey(date)) || [];
+const domain = createTaskConflictDomain({key:dateKey,dateObj,addDays,tasksForMoveDate,conflictInterval});
+const put = (date,...tasks) => data.set(date,tasks);
+const day='2026-12-02',next='2026-12-03',prev='2026-12-01';
+
+put(day,{id:'existing',name:'Existing',date:day,time:'10:00',duration:60});
+assert.equal(domain.findTaskConflicts({id:'candidate',date:day,duration:30},day,'10:30').length,1,'overlapping intervals are detected');
+assert.equal(domain.findTaskConflicts({id:'candidate',date:day,duration:30},day,'11:00').length,0,'touching interval boundaries do not conflict');
+assert.equal(domain.findTaskConflicts({id:'candidate',date:day,duration:30,scheduleMode:'parallel'},day,'10:30').length,0,'parallel candidate ignores conflicts');
+put(day,{id:'done',date:day,time:'10:00',duration:60,done:true},{id:'parallel',date:day,time:'10:00',duration:60,scheduleMode:'parallel'});
+assert.equal(domain.findTaskConflicts({id:'candidate',date:day,duration:30},day,'10:30').length,0,'completed and parallel tasks are ignored');
+put(prev,{id:'overnight',name:'Overnight',date:prev,time:'23:30',duration:120});
+assert.equal(domain.findTaskConflicts({id:'candidate',date:day,duration:30},day,'00:15').length,1,'previous-day overnight task is detected');
+put(day,{id:'series',seriesId:'series',occurrenceDate:day,date:day,time:'10:00',duration:60});
+assert.equal(domain.findTaskConflicts({id:'series@'+day,seriesId:'series',occurrenceDate:day,date:day,duration:30},day,'10:30').length,0,'same occurrence is excluded from its own conflict set');
+put(day,{id:'series@'+prev,seriesId:'series',occurrenceDate:prev,displayDate:day,date:prev,time:'10:00',duration:60});
+assert.equal(domain.findTaskConflicts({id:'candidate',date:day,duration:30},day,'10:30').length,1,'a different moved occurrence remains a conflict');
+const overnightSegments=domain.taskSegments({time:'23:30',duration:120});
+assert.equal(overnightSegments.length,2,'overnight duration creates two day segments');
+assert.ok(Math.abs(overnightSegments[0].start-1410-1/60)<1e-9,'existing one-second boundary offset is preserved');
+assert.deepEqual(overnightSegments[1],{dayOffset:1,start:0,end:90},'remaining duration continues after local midnight');
+console.log('task conflict domain: overlap, boundary, parallel, completion, overnight and occurrence assertions passed');

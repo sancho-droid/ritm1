@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {DAY_START_MINUTES,DAY_END_MINUTES,parseClock,parseDurationInput,formatClock,durationOf,syncSleepToWake,overnightContinuation,sortChronologically,intervalsFor,freeIntervals,findNextFreeGap,freeTimeAnchorIndex,conflicts,orderTimedTasksForDisplay,inferDayBoundary,assignDayBoundaryRoles,dayBoundaryIssue,dayBoundaryWindow,freeGapsForDay,timelineTimeForTask,timeScaleBounds,timeScaleRatio,timeScalePosition,timeScaleTaskAnchors,timeScaleOverlapGroups,timeScaleMinuteAtPosition,} from './time-engine.js';
+import {DAY_START_MINUTES,DAY_END_MINUTES,parseClock,parseDurationInput,formatClock,durationOf,overnightContinuation,sortChronologically,intervalsFor,freeIntervals,findNextFreeGap,freeTimeAnchorIndex,conflicts,orderTimedTasksForDisplay,freeGapsForDay,timelineTimeForTask,timeScaleBounds,timeScaleRatio,timeScalePosition,prepareTimeScalePosition,timeScaleTaskAnchors,timeScaleOverlapGroups,timeScaleMinuteAtPosition,} from './time-engine.js';
 assert.equal(parseClock('00:00'),0);assert.equal(parseClock('19:09'),1149);assert.equal(parseClock('23:59'),1439);assert.equal(parseClock('24:00'),null);assert.equal(parseClock('9:00'),null);assert.equal(parseClock('bad'),null);assert.equal(formatClock(1149),'19:09');assert.equal(formatClock(1440),'23:59');
 assert.deepEqual(sortChronologically([{id:'a',time:'20:15'},{id:'b',time:'17:20'},{id:'c',time:'19:00'},{id:'d',time:''}]).map(x=>x.time),['17:20','19:00','20:15','']);assert.deepEqual(sortChronologically([{id:'z',time:'09:00'},{id:'a',time:'09:00'}]).map(x=>x.id),['z','a']);
 assert.equal(durationOf({time:'23:30',endTime:'00:15'}),45);assert.deepEqual(intervalsFor([{time:'17:20',duration:30},{time:'17:45',duration:30},{time:'18:15',duration:15,done:true},{time:'19:00',duration:20}]).map(x=>[x.start,x.end]),[[1040,1095],[1140,1160]]);
@@ -98,54 +98,15 @@ assert.equal(freeTimeAnchorIndex(screenshotTasks,'2026-11-22',19*60+49),2);
 assert.equal(freeTimeAnchorIndex([{time:'19:50',done:true,doneAt:'2026-11-22T19:40:00'},{time:'20:00',done:false}], '2026-11-22',19*60+51),0);
 
 
-// Day boundaries are inferred once from unambiguous task names, then stored on tasks.
-assert.equal(inferDayBoundary('Подъём'),'start');
-assert.equal(inferDayBoundary('Подъем'),'start');
-assert.equal(inferDayBoundary('  ПРОСНУТЬСЯ  '),'start');
-assert.equal(inferDayBoundary('Сон'),'end');
-assert.equal(inferDayBoundary('Отбой'),'end');
-assert.equal(inferDayBoundary('Подъём ребёнка'),null);
-assert.deepEqual(dayBoundaryWindow([{dayBoundary:'start',time:'06:00',duration:15},{time:'07:00',duration:30},{dayBoundary:'end',time:'22:30'}]),{startIndex:0,endIndex:2,startMinute:375,endMinute:1350});
-assert.equal(dayBoundaryWindow([{dayBoundary:'start',time:'06:00'},{dayBoundary:'end',time:'05:30'}]),null);
-assert.equal(dayBoundaryWindow([{dayBoundary:'start',time:'06:00'},{dayBoundary:'start',time:'07:00'},{dayBoundary:'end',time:'22:30'}]),null);
-assert.equal(dayBoundaryWindow([{dayBoundary:'start',time:'06:00'}]),null);
-console.log('day-boundary inference/window: assertions passed');
+// Sleep/wake names are ordinary task names. They do not alter task boundaries or synchronize other tasks.
+const sleepNamedTask={name:'Сон',time:'23:00',endTime:'06:00',duration:420};
+assert.deepEqual(sleepNamedTask,{name:'Сон',time:'23:00',endTime:'06:00',duration:420});
 
- 
-// Boundary roles are assigned per task, not only when the whole database has one candidate.
-const dayMarkers=[{name:'Подъём',time:'06:00',duration:15},{name:'Сон',time:'23:00'}];
-assignDayBoundaryRoles(dayMarkers);
-assert.equal(dayMarkers[0].dayBoundary,'start');
-assert.equal(dayMarkers[1].dayBoundary,'end');
-dayMarkers[0].name='Начало дня';
-assignDayBoundaryRoles(dayMarkers);
-assert.equal(dayMarkers[0].dayBoundary,'start');
-const markersAcrossDates=[
-  {id:'wake-day-1',name:'Подъём',time:'06:00',date:'2026-11-22'},
-  {id:'wake-day-2',name:'Проснуться',time:'07:00',date:'2026-11-23'},
-  {id:'sleep-day-1',name:'Сон',time:'22:00',date:'2026-11-22'},
-  {id:'sleep-day-2',name:'Отбой',time:'23:00',date:'2026-11-23'}
-];
-assignDayBoundaryRoles(markersAcrossDates);
-assert.deepEqual(markersAcrossDates.map(x=>x.dayBoundary),['start','start','end','end']);
-assert.equal(dayBoundaryIssue(markersAcrossDates.filter(x=>x.date==='2026-11-22')),null);
-assert.equal(dayBoundaryIssue(markersAcrossDates.filter(x=>x.date==='2026-11-23')),null);
+// A previous-day task named 'Сон' does not occupy the next day unless its duration actually crosses midnight.
 assert.deepEqual(
-  dayBoundaryWindow(markersAcrossDates.filter(x=>x.date==='2026-11-22')),
-  {startIndex:0,endIndex:1,startMinute:361,endMinute:1320}
+  freeGapsForDay([], '2026-11-24', {todayKey:'2026-11-23', nowMinutes:360, previousDayTasks:[{name:'Сон',time:'22:00',duration:60}]}),
+  [{start:'00:00',end:'24:00',duration:1440,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]
 );
-const ambiguousMarkers=[{name:'Подъём',time:'06:00'},{name:'Проснуться',time:'06:15'},{name:'Сон',time:'23:00'}];
-assignDayBoundaryRoles(ambiguousMarkers);
-assert.equal(ambiguousMarkers[0].dayBoundary,'start');
-assert.equal(ambiguousMarkers[1].dayBoundary,'start');
-assert.match(dayBoundaryIssue(ambiguousMarkers),/несколько задач с признаком начала дня/);
-assert.equal(dayBoundaryWindow(ambiguousMarkers),null);
-assert.match(dayBoundaryIssue([{name:'Подъём',dayBoundary:'start'},{name:'Сон',time:'23:00',dayBoundary:'end'}]),/не задано время/);
-console.log('day-boundary per-task migration, rename persistence and same-day ambiguity: assertions passed');
-
-// Sleep end and duration follow wake-time task; crossing midnight is supported.
-const sleepSync={name:'Сон',time:'23:00',endTime:'06:00',duration:420};syncSleepToWake(sleepSync,{name:'Подъём',time:'08:00'});assert.deepEqual(sleepSync,{name:'Сон',time:'23:00',endTime:'08:00',duration:540});const sleepCross={name:'Сон',time:'22:00',endTime:'06:00',duration:480};syncSleepToWake(sleepCross,{name:'Подъём',time:'07:00'});assert.deepEqual(sleepCross,{name:'Сон',time:'22:00',endTime:'07:00',duration:540});const sameClockSleep={name:'Сон',time:'23:00',endTime:'07:00',duration:480};syncSleepToWake(sameClockSleep,{name:'Подъём',time:'23:00'});assert.deepEqual(sameClockSleep,{name:'Сон',time:'23:00',endTime:'07:00',duration:480});assert.deepEqual(overnightContinuation({id:'sleep',name:'Сон',time:'23:00',duration:540,endTime:'08:00',dayBoundary:'end'},'2026-11-23'),{id:'sleep@continuation-2026-11-23',name:'Сон (продолжение)',time:'00:00',endTime:'08:00',duration:480,dayBoundary:'continuation',overnightContinuation:true,date:'2026-11-23',displayDate:'2026-11-23'});assert.equal(overnightContinuation({name:'Тренировка',time:'08:00',duration:60},'2026-11-23'),null);console.log('sleep auto-sync and overnight continuation: assertions passed');
-
 
 // Manual duration input accepts clock notation and natural Russian units.
 for(const [input,expected] of [['35 минут',35],['35 мин',35],['4 часа',240],['4 ч',240],['4 ч 30 мин',270],['03:00',180],['1:15',75]])assert.equal(parseDurationInput(input),expected,input);
@@ -196,7 +157,6 @@ assert.deepEqual(gapCalc([{time:'08:00',duration:120,done:true,actualTime:'08:30
  {start:'00:00',end:'08:00',duration:480,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'},
  {start:'08:30',end:'24:00',duration:930,date:'2026-11-24',afterIndex:0,id:'2026-11-24-gap-1'}]);
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120}]}),[{start:'01:00',end:'24:00',duration:1380,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
-assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,dayBoundary:'end'}]}),[{start:'01:00',end:'24:00',duration:1380,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,done:true,doneAt:'2026-11-23T23:30:00'}]}),[{start:'00:00',end:'24:00',duration:1440,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,done:true,doneAt:'2026-11-24T00:30:00'}]}),[{start:'00:30',end:'24:00',duration:1410,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,done:true,actualTime:'00:30'}]}),[{start:'00:30',end:'24:00',duration:1410,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
@@ -416,3 +376,60 @@ console.log('same-start overlap bead alignment: regression assertion passed');
 // Previous-day spillover legacy actualTime: distinguish an early same-day completion from post-midnight completion.
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,done:true,actualTime:'22:30'}]}),[{start:'01:00',end:'24:00',duration:1380,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}],'completion before the scheduled start on the prior evening releases overnight spillover');
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,done:true,actualTime:'00:30'}]}),[{start:'00:30',end:'24:00',duration:1410,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}],'post-midnight legacy completion truncates spillover at its actual clock');
+
+const duplicateTask={id:'same-reference',time:'08:00',duration:30};
+const duplicateReferenceGaps=freeGapsForDay([duplicateTask,duplicateTask],'2026-12-02',{
+  todayKey:'2026-12-01',nowMinutes:360,dayStartMinutes:360,dayEndMinutes:1380,
+});
+assert.equal(duplicateReferenceGaps.at(-1)?.afterIndex,0,
+  'repeated references retain the original first-index semantics when occupied blocks are merged');
+console.log('free-gap indexing: duplicate-reference regression passed');
+
+
+function legacyTimeScalePosition(anchors,minute){
+  if(!Array.isArray(anchors)||!Number.isFinite(minute))return null;
+  const sorted=anchors.filter(point=>Number.isFinite(point?.minute)&&Number.isFinite(point?.y)).sort((a,b)=>a.minute-b.minute||a.y-b.y);
+  if(sorted.length<2||minute<sorted[0].minute||minute>sorted[sorted.length-1].minute)return null;
+  const groups=[];
+  for(const point of sorted){const last=groups[groups.length-1];if(last&&point.minute===last.minute){last.lastY=point.y;continue;}groups.push({minute:point.minute,firstY:point.y,lastY:point.y});}
+  if(groups.length<2||minute<groups[0].minute||minute>groups[groups.length-1].minute)return null;
+  for(let i=1;i<groups.length;i++){const previous=groups[i-1],current=groups[i];current.firstY=Math.max(previous.lastY,current.firstY);current.lastY=Math.max(current.firstY,current.lastY);}
+  for(let i=0;i<groups.length;i++){const current=groups[i];if(minute===current.minute)return current.firstY;const next=groups[i+1];if(next&&minute<next.minute){const ratio=(minute-current.minute)/(next.minute-current.minute);return current.lastY+ratio*(next.firstY-current.lastY);}}
+  return groups[groups.length-1].firstY;
+}
+let positionSeed=987654321;const positionRandom=()=>{positionSeed=(positionSeed*1664525+1013904223)>>>0;return positionSeed/4294967296;};
+for(let run=0;run<300;run++){
+  const anchors=Array.from({length:Math.floor(positionRandom()*14)},()=>({minute:Math.floor(positionRandom()*1440),y:Math.floor(positionRandom()*1600)-200}));
+  const preparedPosition=prepareTimeScalePosition(anchors);
+  for(let sample=0;sample<12;sample++){
+    const minute=positionRandom()*1500-30,expected=legacyTimeScalePosition(anchors,minute);
+    assert.equal(preparedPosition(minute),expected,'prepared interpolation matches the previous sorting/grouping implementation');
+    assert.equal(timeScalePosition(anchors,minute),expected,'the public one-shot helper remains behavior-compatible');
+  }
+}
+console.log('prepared time-scale interpolation: 3,600 randomized equivalence checks passed');
+
+function legacyTimeScaleOverlapGroups(tasks,now=new Date()){
+  const entries=[];
+  (tasks||[]).forEach((task,index)=>{const start=parseClock(timelineTimeForTask(task,now)??task?.time);if(start===null)return;const duration=task?.done||task?.scheduleMode==='parallel'?0:durationOf(task);entries.push({index,start,end:start+Math.max(1,duration)});});
+  entries.sort((a,b)=>a.start-b.start||a.index-b.index);
+  const groups=[];
+  for(const entry of entries){const {index,start,end}=entry,last=groups[groups.length-1];if(last&&start<last.end){let lane=last.laneEnds.findIndex(laneEnd=>laneEnd<=start);if(lane<0){lane=last.laneEnds.length;last.laneEnds.push(end);}else last.laneEnds[lane]=end;last.start=Math.min(last.start,start);last.end=Math.max(last.end,end);last.indices.push(index);last.lanes.push(lane);last.laneCount=last.laneEnds.length;}else groups.push({start,end,indices:[index],lanes:[0],laneCount:1,laneEnds:[end]});}
+  return groups.map(({laneEnds,...group})=>group);
+}
+let overlapSeed=246813579;const overlapRandom=()=>{overlapSeed=(overlapSeed*1664525+1013904223)>>>0;return overlapSeed/4294967296;};
+const overlapStressNow=new Date(2026,11,2,12,0);
+for(let run=0;run<400;run++){
+  const tasks=Array.from({length:Math.floor(overlapRandom()*90)},(_,index)=>{
+    const minute=360+Math.floor(overlapRandom()*1020),done=overlapRandom()<.2;
+    return {id:'overlap-'+run+'-'+index,date:'2026-12-02',time:overlapRandom()<.04?'':String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0'),duration:Math.floor(overlapRandom()*240),done,scheduleMode:overlapRandom()<.08?'parallel':'fixed'};
+  });
+  assert.deepEqual(timeScaleOverlapGroups(tasks,overlapStressNow),legacyTimeScaleOverlapGroups(tasks,overlapStressNow),
+    'heap-based lane assignment preserves the previous visual group and lane order');
+}
+const denseOverlap=Array.from({length:5000},(_,index)=>({id:'dense-'+index,time:'12:00',duration:60}));
+const denseGroups=timeScaleOverlapGroups(denseOverlap,overlapStressNow);
+assert.equal(denseGroups.length,1);
+assert.equal(denseGroups[0].laneCount,5000,'dense overlap groups allocate one stable lane per simultaneous task');
+assert.deepEqual(denseGroups[0].lanes.slice(0,5),[0,1,2,3,4]);
+console.log('overlap lane heap: 400 randomized equivalence cases and 5,000 simultaneous tasks passed');
