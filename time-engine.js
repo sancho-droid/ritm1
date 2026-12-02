@@ -13,55 +13,6 @@ export function parseDurationInput(value){
 }
 export function parseClock(value){if(typeof value!=='string'||!/^([01]\d|2[0-3]):([0-5]\d)$/.test(value))return null;const [,h,m]=value.match(/^([01]\d|2[0-3]):([0-5]\d)$/);return Number(h)*60+Number(m)}
 export function formatClock(minutes){const n=Math.max(0,Math.min(DAY_MINUTES-1,Math.round(minutes)));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-const DAY_START_NAMES=new Set(['подъём','подъем','проснуться','встать','пробуждение','утренний подъём','утренний подъем']);
-const DAY_END_NAMES=new Set(['сон','отбой','лечь спать','ко сну','ночной сон']);
-export function inferDayBoundary(name){
-  const normalized=String(name||'').normalize('NFC').trim().toLocaleLowerCase('ru-RU').replace(/[.!?]+$/,'').replace(/\s+/g,' ');
-  if(DAY_START_NAMES.has(normalized))return 'start';
-  if(DAY_END_NAMES.has(normalized))return 'end';
-  return null;
-}
-export function dayBoundaryWindow(tasks){
-  const starts=[],ends=[];
-  (tasks||[]).forEach((task,index)=>{
-    if(task?.dayBoundary==='start')starts.push({task,index});
-    if(task?.dayBoundary==='end')ends.push({task,index});
-  });
-  if(starts.length!==1||ends.length!==1)return null;
-  const start=parseClock(starts[0].task.time),end=parseClock(ends[0].task.time);
-  if(start===null||end===null)return null;
-  const startMinute=start+durationOf(starts[0].task);
-  if(startMinute>=end)return null;
-  return {startIndex:starts[0].index,endIndex:ends[0].index,startMinute,endMinute:end};
-}
-
-export function assignDayBoundaryRoles(tasks){
-  const list=Array.isArray(tasks)?tasks:[];
-  // Boundary identity belongs to each task, not to the entire database.
-  // Multiple tasks with the same boundary name may belong to different dates;
-  // ambiguity is checked later against the selected day's occurrences.
-  for(const task of list){
-    if(task?.dayBoundary)continue;
-    const role=inferDayBoundary(task?.name);
-    if(role)task.dayBoundary=role;
-  }
-  return list;
-}
-export function dayBoundaryIssue(tasks){
-  const list=Array.isArray(tasks)?tasks:[];
-  for(const role of ['start','end']){
-    const explicit=list.filter(task=>task?.dayBoundary===role);
-    if(explicit.length>1)return role==='start'?'Найдено несколько задач с признаком начала дня':'Найдено несколько задач с признаком конца дня';
-    if(!explicit.length){
-      const candidates=list.filter(task=>!task?.dayBoundary&&inferDayBoundary(task?.name)===role);
-      if(candidates.length>1)return role==='start'?'Найдено несколько кандидатов на начало дня':'Найдено несколько кандидатов на конец дня';
-      if(!candidates.length)return role==='start'?'Не найдена задача начала дня («Подъём»)':'Не найдена задача конца дня («Сон»)'; 
-    }else if(parseClock(explicit[0]?.time)===null){
-      return role==='start'?'У задачи начала дня не задано время':'У задачи конца дня не задано время';
-    }
-  }
-  return null;
-}
 export function durationOf(task){const d=Number(task?.duration);if(Number.isFinite(d)&&d>0)return Math.round(d);const s=parseClock(task?.time),e=parseClock(task?.endTime);if(s!==null&&e!==null){let diff=e-s;if(diff<0)diff+=DAY_MINUTES;if(diff>0)return diff}return 1}
 
 /** Hidden calculation interval: starts one second after the displayed minute, while the original end stays unchanged. */
@@ -289,11 +240,8 @@ export function findNextFreeGap(occupied,nowMinutes,afterIndex=-1,{dayEnd=DAY_EN
 
 export function conflicts(candidate,tasks){const start=parseClock(candidate?.time);if(start===null||candidate?.scheduleMode==='parallel')return[];const end=start+durationOf(candidate);return(tasks||[]).filter(t=>{if(t===candidate||t?.id===candidate?.id||t?.done||t?.scheduleMode==='parallel')return false;const otherStart=parseClock(t?.time);if(otherStart===null)return false;const otherEnd=otherStart+durationOf(t);return start<otherEnd&&otherStart<end})}
 
-/** Sync a sleep task's end/duration to the selected wake-time task. */
-export function syncSleepToWake(sleep,wake){const start=parseClock(sleep?.time),end=parseClock(wake?.time);if(start===null||end===null||start===end)return sleep;let duration=end-start;if(duration<0)duration+=DAY_MINUTES;sleep.endTime=wake.time;sleep.duration=duration;return sleep;}
-
 /** Build the next-day visual/occupancy segment for a task crossing midnight. */
-export function overnightContinuation(task,dateKey){const start=parseClock(task?.time),duration=durationOf(task);if(start===null||duration<=0||start+duration<=DAY_MINUTES)return null;const remaining=start+duration-DAY_MINUTES;return {...task,id:String(task.id||'')+'@continuation-'+dateKey,name:String(task.name||'')+' (продолжение)',time:'00:00',endTime:formatClock(remaining),duration:remaining,dayBoundary:'continuation',overnightContinuation:true,date:dateKey,displayDate:dateKey};}
+export function overnightContinuation(task,dateKey){const start=parseClock(task?.time),duration=durationOf(task);if(start===null||duration<=0||start+duration<=DAY_MINUTES)return null;const remaining=start+duration-DAY_MINUTES;return {...task,id:String(task.id||'')+'@continuation-'+dateKey,name:String(task.name||'')+' (продолжение)',time:'00:00',endTime:formatClock(remaining),duration:remaining,overnightContinuation:true,date:dateKey,displayDate:dateKey};}
 
 /** Calculate date-specific free gaps, including spillover from the previous day.
  * now is injectable for deterministic tests; previousDayTasks must be occurrences for that date.
@@ -309,7 +257,7 @@ export function freeGapsForDay(tasks,dateKey,{todayKey,nowMinutes=0,previousDayT
   const dateOffset=(key,days)=>{const [y,m,d]=key.split('-').map(Number);const date=new Date(y,m-1,d,12);date.setDate(date.getDate()+days);return localKey(date)};
   const prevKey=dateOffset(dateKey,-1);
   const crosses=(t)=>{const start=parseClock(t?.time);return start!==null&&start+durationOf(t)>DAY_MINUTES;};
-  for(const task of [...current,...prior.filter(t=>crosses(t)||t?.dayBoundary==='end').map(t=>({...t,_priorDate:true}))]){
+  for(const task of [...current,...prior.filter(t=>crosses(t)).map(t=>({...t,_priorDate:true}))]){
     if(!task?.time||task.scheduleMode==='parallel')continue;
     const s=parseClock(task.time);if(s===null)continue;
     let start=s,duration=durationOf(task);
