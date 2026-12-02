@@ -20,7 +20,7 @@ assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavio
 assert.ok(css.includes('body{padding-bottom:0!important}'), 'fixed mobile dock does not create document overflow');
 assert.ok(css.includes('.app{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}'), 'mobile app shell is constrained to the viewport');
 assert.ok(css.includes('.layout{flex:1 1 auto;min-height:0;overflow:hidden}'), 'mobile layout cannot extend the document');
-assert.ok(css.includes('#dayContent{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}'), 'day schedule retains its single inner vertical scroll surface');
+assert.ok(css.includes('#dayContent{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;}'), 'day schedule retains its single inner vertical scroll surface');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
 assert.match(app, /e\.target\.closest\('button,input,textarea,select,\.task,\.taskbody,\.drag-ghost,\.unscheduled-list/, 'touching a task cannot start the day-level horizontal swipe gesture');
 
