@@ -37,7 +37,7 @@ const taskFormUi=readFileSync('js/ui/task-form-ui.js','utf8');
 const taskVisuals=readFileSync('js/ui/task-visuals.js','utf8');
 const sw=readFileSync('sw.js','utf8');
 assert.match(html,/href="\.\/css\/app\.css\?v=20261202-1"/,'HTML loads the extracted stylesheet');
-assert.match(html,/src="\.\/js\/app\.js\?v=20261202-44"/,'HTML loads the extracted app module');
+assert.match(html,/src="\.\/js\/app\.js\?v=20261202-45"/,'HTML loads the extracted app module');
 assert.doesNotMatch(html,/<style\s*>/,'HTML no longer embeds the stylesheet');
 assert.doesNotMatch(html,/<script type="module">/,'HTML no longer embeds the application script');
 assert.ok(css.length>50000,'stylesheet extraction preserves substantial styling content');
