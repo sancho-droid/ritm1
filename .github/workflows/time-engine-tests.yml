@@ -24,7 +24,7 @@ jobs:
       - name: Check modular app shell
         run: |
           grep -Fq 'href="./css/app.css?v=20261202-1"' index.html
-          grep -Fq 'src="./js/app.js?v=20261202-1"' index.html
+          grep -Fq 'src="./js/app.js?v=20261202-2"' index.html
           test -s css/app.css
           test -s js/app.js
           test -s js/storage/indexed-db.js
@@ -54,9 +54,9 @@ jobs:
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
       - name: Verify offline module precache
         run: |
-          grep -Fq "'./time-engine.js?v=20261128-3'" sw.js
+          grep -Fq "'./time-engine.js?v=20261202-2'" sw.js
           grep -Fq "'./quick-add-parser.js?v=20261128-3'" sw.js
           grep -Fq "'./state-write-queue.js?v=20261128-3'" sw.js
           grep -Fq "'./css/app.css?v=20261202-1'" sw.js
-          grep -Fq "'./js/app.js?v=20261202-1'" sw.js
+          grep -Fq "'./js/app.js?v=20261202-2'" sw.js
           grep -Fq "'./js/storage/indexed-db.js?v=20261202-1'" sw.js
