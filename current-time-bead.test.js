@@ -3,13 +3,38 @@ import { createCurrentTimeBeadController } from './js/timeline/current-time-bead
 
 let bead, observed = [], disconnected = 0, collected = 0, prepared = 0, positioned = 0, observerCallback;
 const childA = {}, childB = {};
-const list = { children: [childA, childB], querySelector: selector => selector === '.task' ? {} : null };
+const railTextNode = { nodeType: 3, textContent: '10:00' };
+const beadTextNode = { nodeType: 3, textContent: '12:34' };
+const rail = { firstChild: railTextNode };
+const list = {
+  children: [childA, childB],
+  querySelector: selector => selector === '.task' ? {} : selector === '.task-time-rail' ? rail : null,
+};
 const root = {
   style: {}, append(node) { bead = node; },
   querySelector(selector) { return selector === '.current-time-bead' ? bead : selector === '.timed-schedule-list' ? list : null; },
-  getBoundingClientRect: () => ({ top: 100 }),
+  getBoundingClientRect: () => ({ top: 100, left: 100 }),
 };
-const document = { createElement: () => ({ style: { removeProperty(name) { delete this[name]; } }, dataset: {}, setAttribute() {}, getBoundingClientRect: () => ({}) }) };
+globalThis.Node = { TEXT_NODE: 3 };
+const document = {
+  createElement: () => ({
+    style: { removeProperty(name) { delete this[name]; } },
+    dataset: {}, firstChild: beadTextNode, setAttribute() {},
+    getBoundingClientRect: () => ({ left: 0, right: 40, width: 40 }),
+  }),
+  createRange: () => {
+    let selectedNode;
+    return {
+      setStart(node) { selectedNode = node; },
+      setEnd() {},
+      getBoundingClientRect() {
+        return selectedNode === railTextNode
+          ? { left: 110, right: 112 }
+          : { left: 20, right: 22 };
+      },
+    };
+  },
+};
 class Observer {
   constructor(callback) { observerCallback = callback; }
   observe(target) { observed.push(target); }
@@ -29,6 +54,7 @@ assert.equal(root.style.position, 'relative');
 assert.equal(observed.length, 4, 'observer tracks timeline, divider and individual timeline rows');
 assert.equal(bead.style.display, 'flex', 'marker appears when a task and timeline position exist');
 assert.equal(bead.style.top, '123px');
+assert.equal(bead.style.left, '10px', 'marker center stays on the rail colon even when that means its left edge extends beyond the timeline root');
 assert.match(bead.textContent, /^\d{2}:\d{2}$/);
 assert.equal(collected, 1, 'timeline geometry is measured on initial mount');
 assert.equal(prepared, 1, 'interpolation data is prepared once when geometry is measured');
