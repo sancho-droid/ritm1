@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {DAY_START_MINUTES,DAY_END_MINUTES,parseClock,parseDurationInput,formatClock,durationOf,syncSleepToWake,overnightContinuation,sortChronologically,intervalsFor,freeIntervals,findNextFreeGap,freeTimeAnchorIndex,conflicts,orderTimedTasksForDisplay,inferDayBoundary,assignDayBoundaryRoles,dayBoundaryIssue,dayBoundaryWindow,freeGapsForDay,timelineTimeForTask,timeScaleBounds,timeScaleRatio,timeScalePosition,timeScaleTaskAnchors,timeScaleOverlapGroups,timeScaleMinuteAtPosition,} from './time-engine.js';
+import {DAY_START_MINUTES,DAY_END_MINUTES,parseClock,parseDurationInput,formatClock,durationOf,overnightContinuation,sortChronologically,intervalsFor,freeIntervals,findNextFreeGap,freeTimeAnchorIndex,conflicts,orderTimedTasksForDisplay,freeGapsForDay,timelineTimeForTask,timeScaleBounds,timeScaleRatio,timeScalePosition,timeScaleTaskAnchors,timeScaleOverlapGroups,timeScaleMinuteAtPosition,} from './time-engine.js';
 assert.equal(parseClock('00:00'),0);assert.equal(parseClock('19:09'),1149);assert.equal(parseClock('23:59'),1439);assert.equal(parseClock('24:00'),null);assert.equal(parseClock('9:00'),null);assert.equal(parseClock('bad'),null);assert.equal(formatClock(1149),'19:09');assert.equal(formatClock(1440),'23:59');
 assert.deepEqual(sortChronologically([{id:'a',time:'20:15'},{id:'b',time:'17:20'},{id:'c',time:'19:00'},{id:'d',time:''}]).map(x=>x.time),['17:20','19:00','20:15','']);assert.deepEqual(sortChronologically([{id:'z',time:'09:00'},{id:'a',time:'09:00'}]).map(x=>x.id),['z','a']);
 assert.equal(durationOf({time:'23:30',endTime:'00:15'}),45);assert.deepEqual(intervalsFor([{time:'17:20',duration:30},{time:'17:45',duration:30},{time:'18:15',duration:15,done:true},{time:'19:00',duration:20}]).map(x=>[x.start,x.end]),[[1040,1095],[1140,1160]]);
@@ -98,54 +98,14 @@ assert.equal(freeTimeAnchorIndex(screenshotTasks,'2026-11-22',19*60+49),2);
 assert.equal(freeTimeAnchorIndex([{time:'19:50',done:true,doneAt:'2026-11-22T19:40:00'},{time:'20:00',done:false}], '2026-11-22',19*60+51),0);
 
 
-// Day boundaries are inferred once from unambiguous task names, then stored on tasks.
-assert.equal(inferDayBoundary('Подъём'),'start');
-assert.equal(inferDayBoundary('Подъем'),'start');
-assert.equal(inferDayBoundary('  ПРОСНУТЬСЯ  '),'start');
-assert.equal(inferDayBoundary('Сон'),'end');
-assert.equal(inferDayBoundary('Отбой'),'end');
-assert.equal(inferDayBoundary('Подъём ребёнка'),null);
-assert.deepEqual(dayBoundaryWindow([{dayBoundary:'start',time:'06:00',duration:15},{time:'07:00',duration:30},{dayBoundary:'end',time:'22:30'}]),{startIndex:0,endIndex:2,startMinute:375,endMinute:1350});
-assert.equal(dayBoundaryWindow([{dayBoundary:'start',time:'06:00'},{dayBoundary:'end',time:'05:30'}]),null);
-assert.equal(dayBoundaryWindow([{dayBoundary:'start',time:'06:00'},{dayBoundary:'start',time:'07:00'},{dayBoundary:'end',time:'22:30'}]),null);
-assert.equal(dayBoundaryWindow([{dayBoundary:'start',time:'06:00'}]),null);
-console.log('day-boundary inference/window: assertions passed');
-
- 
-// Boundary roles are assigned per task, not only when the whole database has one candidate.
-const dayMarkers=[{name:'Подъём',time:'06:00',duration:15},{name:'Сон',time:'23:00'}];
-assignDayBoundaryRoles(dayMarkers);
-assert.equal(dayMarkers[0].dayBoundary,'start');
-assert.equal(dayMarkers[1].dayBoundary,'end');
-dayMarkers[0].name='Начало дня';
-assignDayBoundaryRoles(dayMarkers);
-assert.equal(dayMarkers[0].dayBoundary,'start');
-const markersAcrossDates=[
-  {id:'wake-day-1',name:'Подъём',time:'06:00',date:'2026-11-22'},
-  {id:'wake-day-2',name:'Проснуться',time:'07:00',date:'2026-11-23'},
-  {id:'sleep-day-1',name:'Сон',time:'22:00',date:'2026-11-22'},
-  {id:'sleep-day-2',name:'Отбой',time:'23:00',date:'2026-11-23'}
-];
-assignDayBoundaryRoles(markersAcrossDates);
-assert.deepEqual(markersAcrossDates.map(x=>x.dayBoundary),['start','start','end','end']);
-assert.equal(dayBoundaryIssue(markersAcrossDates.filter(x=>x.date==='2026-11-22')),null);
-assert.equal(dayBoundaryIssue(markersAcrossDates.filter(x=>x.date==='2026-11-23')),null);
-assert.deepEqual(
-  dayBoundaryWindow(markersAcrossDates.filter(x=>x.date==='2026-11-22')),
-  {startIndex:0,endIndex:1,startMinute:361,endMinute:1320}
-);
-const ambiguousMarkers=[{name:'Подъём',time:'06:00'},{name:'Проснуться',time:'06:15'},{name:'Сон',time:'23:00'}];
-assignDayBoundaryRoles(ambiguousMarkers);
-assert.equal(ambiguousMarkers[0].dayBoundary,'start');
-assert.equal(ambiguousMarkers[1].dayBoundary,'start');
-assert.match(dayBoundaryIssue(ambiguousMarkers),/несколько задач с признаком начала дня/);
-assert.equal(dayBoundaryWindow(ambiguousMarkers),null);
-assert.match(dayBoundaryIssue([{name:'Подъём',dayBoundary:'start'},{name:'Сон',time:'23:00',dayBoundary:'end'}]),/не задано время/);
-console.log('day-boundary per-task migration, rename persistence and same-day ambiguity: assertions passed');
-
-// Sleep end and duration follow wake-time task; crossing midnight is supported.
-const sleepSync={name:'Сон',time:'23:00',endTime:'06:00',duration:420};syncSleepToWake(sleepSync,{name:'Подъём',time:'08:00'});assert.deepEqual(sleepSync,{name:'Сон',time:'23:00',endTime:'08:00',duration:540});const sleepCross={name:'Сон',time:'22:00',endTime:'06:00',duration:480};syncSleepToWake(sleepCross,{name:'Подъём',time:'07:00'});assert.deepEqual(sleepCross,{name:'Сон',time:'22:00',endTime:'07:00',duration:540});const sameClockSleep={name:'Сон',time:'23:00',endTime:'07:00',duration:480};syncSleepToWake(sameClockSleep,{name:'Подъём',time:'23:00'});assert.deepEqual(sameClockSleep,{name:'Сон',time:'23:00',endTime:'07:00',duration:480});assert.deepEqual(overnightContinuation({id:'sleep',name:'Сон',time:'23:00',duration:540,endTime:'08:00',dayBoundary:'end'},'2026-11-23'),{id:'sleep@continuation-2026-11-23',name:'Сон (продолжение)',time:'00:00',endTime:'08:00',duration:480,dayBoundary:'continuation',overnightContinuation:true,date:'2026-11-23',displayDate:'2026-11-23'});assert.equal(overnightContinuation({name:'Тренировка',time:'08:00',duration:60},'2026-11-23'),null);console.log('sleep auto-sync and overnight continuation: assertions passed');
-
+// Sleep/wake labels are ordinary task names. They do not synchronize task times.
+const sleepTask={id:'sleep',name:'Сон',time:'23:00',duration:540,endTime:'08:00'};
+assert.deepEqual(overnightContinuation(sleepTask,'2026-11-23'),{
+  id:'sleep@continuation-2026-11-23',name:'Сон (продолжение)',time:'00:00',endTime:'08:00',
+  duration:480,overnightContinuation:true,date:'2026-11-23',displayDate:'2026-11-23'
+});
+assert.equal(overnightContinuation({name:'Тренировка',time:'08:00',duration:60},'2026-11-23'),null);
+console.log('sleep/wake labels remain ordinary tasks; generic overnight continuation: assertions passed');
 
 // Manual duration input accepts clock notation and natural Russian units.
 for(const [input,expected] of [['35 минут',35],['35 мин',35],['4 часа',240],['4 ч',240],['4 ч 30 мин',270],['03:00',180],['1:15',75]])assert.equal(parseDurationInput(input),expected,input);
@@ -196,7 +156,6 @@ assert.deepEqual(gapCalc([{time:'08:00',duration:120,done:true,actualTime:'08:30
  {start:'00:00',end:'08:00',duration:480,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'},
  {start:'08:30',end:'24:00',duration:930,date:'2026-11-24',afterIndex:0,id:'2026-11-24-gap-1'}]);
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120}]}),[{start:'01:00',end:'24:00',duration:1380,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
-assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,dayBoundary:'end'}]}),[{start:'01:00',end:'24:00',duration:1380,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,done:true,doneAt:'2026-11-23T23:30:00'}]}),[{start:'00:00',end:'24:00',duration:1440,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,done:true,doneAt:'2026-11-24T00:30:00'}]}),[{start:'00:30',end:'24:00',duration:1410,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
 assert.deepEqual(gapCalc([], '2026-11-24',{previous:[{time:'23:00',duration:120,done:true,actualTime:'00:30'}]}),[{start:'00:30',end:'24:00',duration:1410,date:'2026-11-24',afterIndex:-1,id:'2026-11-24-gap-0'}]);
