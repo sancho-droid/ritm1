@@ -75,10 +75,9 @@ assert.match(html, /TimeEngine\.timeScaleTaskAnchors\(display, duration, cardRec
 assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculates after card or boundary geometry changes');
 assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
 assert.match(html, /position === null\) \{ bead\.style\.display = 'none'/, 'bead hides outside available schedule anchors and on other dates');
-assert.match(html, /scrollHost\.append\(bead\)/, 'current-time bead is mounted inside the native scroll-content layer');
-assert.match(html, /const contentTop = rootRect\.top - hostRect\.top - \(scrollHost\.clientTop \|\| 0\) \+ \(scrollHost\.scrollTop \|\| 0\) \+ position/, 'bead position is converted into stable scroll-content coordinates');
-assert.match(html, /bead\.style\.top = contentTop \+ 'px'/, 'native scrolling moves the bead with the task cards without viewport chasing');
-assert.doesNotMatch(html, /addEventListener\('scroll', handleViewportMove/, 'bead does not depend on JavaScript scroll callbacks');
+assert.match(html, /document\.body\.append\(bead\)/, 'current-time marker is mounted in the body overlay outside clipped scroll content');
+assert.match(html, /bead\.style\.top = \(rootRect\.top \+ position\) \+ 'px'/, 'body overlay preserves the same root-relative timeline position in viewport coordinates');
+assert.match(html, /function scheduleViewportUpdate\(\)/, 'body overlay tracks scroll through a lightweight viewport-only update');
 console.log('left time rail UI integration: assertions passed');
 
 const desktopRailRule = html.indexOf('.timed-schedule-list .task{grid-template-columns:52px');
@@ -97,12 +96,14 @@ assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:
 assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
   'current-time bead position changes immediately during scrolling');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:48px;min-width:48px;height:22px;padding:0 4px\}/, 'desktop current-time bead matches the drag marker width');
-assert.match(html, /\.drag-time-bead\{z-index:10001!important\}/, 'the dragged-card bead stays above the current-time bead');
+assert.match(html, /\.drag-time-bead\{z-index:2147483001!important\}/, 'the dragged-card bead stays above the current-time bead');
+assert.match(html, /\.current-time-bead\{position:fixed!important;z-index:2147483000!important\}/, 'current-time bead is rendered in the unclipped top overlay');
+assert.match(html, /\.drag-ghost\{z-index:2147483002!important\}/, 'the dragged card remains above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
 assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
 assert.match(html, /const beadColonOffset = \(beadColon\.left \+ beadColon\.right\) \/ 2 - \(beadRect\.left \+ beadRect\.right\) \/ 2/, 'bead alignment compensates for its own colon glyph offset');
-assert.match(html, /const desiredCenter = targetColon - beadColonOffset - hostLeft/, 'bead geometric center is aligned to the centered rail colon in scroll-content coordinates');
+assert.match(html, /const desiredCenter = targetColon - beadColonOffset/, 'bead geometric center stays aligned to the rail colon in viewport coordinates');
 assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{position:absolute;z-index:10000;width:41px;min-width:41px;height:22px;padding:0 2px/,
   'mobile bead matches the centered 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');
@@ -281,6 +282,4 @@ assert.doesNotMatch(html, /id="deleteConfirmModal"|\$\('#confirmDeleteBtn'\)/,
 assert.match(taskDeletion, /function deleteRepeatScope\(item,scope\)\{[^]*?if\(item\.fromEditor\)closeModal\('taskModal'\);\s*persist\(\);/,
   'deleting a recurring occurrence from the editor closes the editor after the scope is applied');
 
-assert.match(html, /scrollHost\.append\(bead\)/, 'current-time marker is mounted in the native scroll-content layer');
-assert.doesNotMatch(html, /addEventListener\('scroll', handleViewportMove/, 'current-time marker does not chase compositor scrolling through JavaScript scroll events');
 assert.match(html, /#dayContent\{position:relative\}/, 'the scroll host establishes a stable content coordinate system for the marker');
