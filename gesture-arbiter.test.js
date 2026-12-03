@@ -21,8 +21,8 @@ assert.equal(gestures.resolve('touch-3',80,0),'drag','drag remains exclusive dur
 assert.equal(gestures.claim('touch-3','vertical'),false,'scroll cannot take ownership from an active drag');
 gestures.release('touch-3');
 gestures.begin('touch-4');
-assert.equal(gestures.resolve('touch-4',20,18),'pending','ambiguous diagonal movement remains undecided');
-assert.equal(gestures.resolve('touch-4',28,2),'horizontal','the gesture locks once its direction becomes clear');
+assert.equal(gestures.resolve('touch-4',20,18),'vertical','ambiguous diagonal movement safely defaults to vertical scrolling');
+assert.equal(gestures.resolve('touch-4',28,2),'vertical','an ambiguous gesture cannot later switch to horizontal paging');
 gestures.release('touch-4');
 gestures.begin('touch-5');
 assert.equal(gestures.release('other'),null,'a mismatched pointer cannot release another gesture');

@@ -27,6 +27,7 @@ export function createGestureArbiter({ threshold = 16, axisRatio = 1.15 } = {}) 
     const x = Math.abs(deltaX), y = Math.abs(deltaY);
     if (y > x * axisRatio) active.mode = 'vertical';
     else if (x > y * axisRatio) active.mode = 'horizontal';
+    else active.mode = 'vertical'; // Ambiguous diagonals default to the native vertical scroll axis.
     return active.mode;
   }
   function release(id) {
