@@ -16,9 +16,9 @@ const appEntry = html.match(/<script\s+type="module"\s+src="([^"]*js\/app\.js\?v
 assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
-assert.match(sw, /const CACHE = 'ritm-v1114-card-edge-time-scale'/, 'native-scroll marker update increments the Service Worker cache generation');
+assert.match(sw, /const CACHE = 'ritm-v1115-unclipped-time-beads'/, 'native-scroll marker update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
-assert.ok(html.includes('./css/app.css?v=20261203-14'), 'HTML loads the current stylesheet version');
+assert.ok(html.includes('./css/app.css?v=20261203-15'), 'HTML loads the current stylesheet version');
 assert.ok(sw.includes("'./css/app.css?v=20261203-14'"), 'Service Worker precaches the current stylesheet URL');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261203-11'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
@@ -34,14 +34,14 @@ assert.ok(css.includes('.timed-schedule-list .task-time-rail{transform:translate
 assert.doesNotMatch(timeBead,/clampedCenter|minCenter|maxCenter/, 'current-time marker follows the drag marker axis without viewport clamp displacement');
 assert.match(css,/@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41px;min-width:41px;height:22px;padding:0 2px/,'mobile current-time bead matches the drag marker width');
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
-assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset') && timeBead.includes('bead.style.left = (desiredCenter - hostRect.left - scrollHost.clientLeft + scrollHost.scrollLeft) + \'px\''), 'current-time bead aligns to the time rail in scroll-content coordinates');
+assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset') && timeBead.includes('bead.style.left = desiredCenter + \'px\''), 'current-time bead aligns to the time rail in scroll-content coordinates');
 assert.ok(timeBead.includes('document.body.append(bead)'), 'current-time bead is mounted in an unclipped overlay');
 assert.ok(timeBead.includes("scrollHost.addEventListener?.('scroll', update, { passive: true })"), 'fixed current-time bead tracks native scroll without remeasuring card geometry');
 assert.ok(timeBead.includes('const ratio = minute / TimeEngine.DAY_END_MINUTES'), 'current-time bead maps the full day onto the measured card edges');
 assert.ok(!timeBead.includes('CARD_EDGE_GAP') && !taskDrag.includes('cardEdgeGap'), 'the full-day scale has no artificial padding beyond the task-card edges');
 assert.ok(timeBead.includes('top: top - origin + scrollHost.scrollTop') && timeBead.includes('bottom: bottom - origin + scrollHost.scrollTop'), 'current-time bead scale starts and ends exactly at the outer task-card edges');
 assert.ok(taskDrag.includes('state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) : NaN') && taskDrag.includes('state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) : NaN'), 'drag-time scale uses the exact outer task-card edges without extra padding');
-assert.ok(!timeBead.includes('scheduleViewportUpdate') && !timeBead.includes("addEventListener?.('scroll'"), 'current-time bead has no competing scroll event positioning loop');
+assert.ok(!timeBead.includes('scheduleViewportUpdate') && timeBead.includes("scrollHost.addEventListener?.('scroll', update, { passive: true })"), 'current-time bead follows scroll in viewport coordinates without remeasuring geometry');
 assert.ok(taskDrag.includes('marker.style.top = `${markerViewportY}px`'), 'drag-time bead uses clamped viewport coordinates while following the dragged card');
 assert.ok(taskDrag.includes('const atTop = centerContentY <= minY') && taskDrag.includes('const atBottom = centerContentY >= maxY'), 'drag-time bead remains pinned to both time-scale endpoints outside the card area');
 assert.ok(css.includes('.drag-time-bead{position:fixed!important;z-index:2147483001!important}'), 'drag-time bead uses its own fixed viewport layer');
