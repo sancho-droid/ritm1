@@ -661,3 +661,9 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 
 /* Day navigation gestures cover the full day workspace, while vertical scrolling remains native. */
 #dayView{touch-action:pan-y}
+
+
+/* Requested schedule proportions: widen cards only; keep their height and vertical rhythm unchanged. */
+.timed-schedule-list .taskbody{width:calc(100% + 20px);margin-left:-10px}
+.current-time-bead{width:auto;min-width:54px;height:22px;padding:0 8px}
+@media(max-width:600px){.current-time-bead{width:auto;min-width:54px;height:22px;padding:0 8px;font-size:11px}}
