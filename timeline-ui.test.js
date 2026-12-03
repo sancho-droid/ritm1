@@ -76,7 +76,7 @@ assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculat
 assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
 assert.match(html, /position === null\) \{ bead\.style\.display = 'none'/, 'bead hides outside available schedule anchors and on other dates');
 assert.match(html, /scrollHost\.append\(bead\)/, 'current-time bead is mounted inside the native scroll-content layer');
-assert.match(html, /const contentTop = rootRect\.top - hostRect\.top - \(scrollHost\.clientTop \|\| 0\) \+ \(scrollHost\.scrollTop \|\| 0\) \+ position/, 'bead position is converted into stable scroll-content coordinates');
+assert.match(html, /bead\\.style\\.top = \\(rootRect\\.top \\+ position\\) \\+ 'px'/, 'body overlay preserves the same root-relative timeline position in viewport coordinates');
 assert.match(html, /bead\.style\.top = contentTop \+ 'px'/, 'native scrolling moves the bead with the task cards without viewport chasing');
 assert.doesNotMatch(html, /addEventListener\('scroll', handleViewportMove/, 'bead does not depend on JavaScript scroll callbacks');
 console.log('left time rail UI integration: assertions passed');
@@ -98,6 +98,8 @@ assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
   'current-time bead position changes immediately during scrolling');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:48px;min-width:48px;height:22px;padding:0 4px\}/, 'desktop current-time bead matches the drag marker width');
 assert.match(html, /\.drag-time-bead\{z-index:10001!important\}/, 'the dragged-card bead stays above the current-time bead');
+assert.match(html, /\\.current-time-bead\\{position:fixed!important;z-index:10000!important\\}/, 'current-time bead is rendered in the unclipped top overlay');
+assert.match(html, /\\.drag-ghost\\{z-index:10002!important\\}/, 'the dragged card remains above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
 assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
