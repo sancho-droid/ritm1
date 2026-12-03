@@ -11,15 +11,16 @@ const list = {
   querySelector: selector => selector === '.task' ? {} : selector === '.task-time-rail' ? rail : null,
 };
 const root = {
-  style: {}, append(node) { bead = node; },
+  style: {}, append() { throw new Error('current-time bead must not be mounted inside the clipped schedule root'); },
   querySelector(selector) { return selector === '.current-time-bead' ? bead : selector === '.timed-schedule-list' ? list : null; },
   getBoundingClientRect: () => ({ top: 100, left: 100 }),
 };
 globalThis.Node = { TEXT_NODE: 3 };
 const document = {
+  body: { append(node) { bead = node; } },
   createElement: () => ({
     style: { removeProperty(name) { delete this[name]; } },
-    dataset: {}, firstChild: beadTextNode, setAttribute() {},
+    dataset: {}, firstChild: beadTextNode, setAttribute() {}, remove() {},
     getBoundingClientRect: () => ({ left: 0, right: 40, width: 40 }),
   }),
   createRange: () => {
@@ -51,6 +52,7 @@ const controller = createCurrentTimeBeadController({
 });
 controller.mount(list, {});
 assert.equal(root.style.position, 'relative');
+assert.ok(bead, 'current-time bead is mounted directly under document.body outside clipped ancestors');
 assert.equal(observed.length, 4, 'observer tracks timeline, divider and individual timeline rows');
 assert.equal(bead.style.display, 'flex', 'marker appears when a task and timeline position exist');
 assert.equal(bead.style.top, '223px', 'fixed marker includes the timeline root viewport offset');
@@ -71,9 +73,9 @@ assert.equal(collected, 2, 'a resize notification refreshes the cached geometry'
 assert.equal(prepared, 2, 'a resize notification prepares the new interpolation function once');
 assert.equal(positioned, 5);
 
-controller.disconnect();
-assert.equal(disconnected, 1, 'observer can be disconnected cleanly');
 list.querySelector = () => null;
 controller.update();
 assert.equal(bead.style.display, 'none', 'marker hides when no timed task remains');
+controller.disconnect();
+assert.equal(disconnected, 1, 'observer can be disconnected cleanly');
 console.log('current-time bead: cached geometry and observer assertions passed');

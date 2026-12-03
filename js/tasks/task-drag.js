@@ -179,7 +179,7 @@ export function createTaskDragController(deps) {
         root.style.position = 'relative';
         marker.style.width = `${width}px`;
         marker.style.transition = 'none';
-        root.append(marker);
+        document.body.append(marker);
         const railNode = rail?.firstChild;
         if (railNode && railNode.nodeType === 3 && railNode.textContent.length >= 3) {
           const railRange = document.createRange();
@@ -194,8 +194,7 @@ export function createTaskDragController(deps) {
             const markerColon = markerRange.getBoundingClientRect(), markerRect = marker.getBoundingClientRect();
             const markerColonOffset = (markerColon.left + markerColon.right) / 2 - (markerRect.left + markerRect.right) / 2;
             const targetColon = (railColon.left + railColon.right) / 2;
-            const rootRect = root.getBoundingClientRect();
-            marker.style.left = `${targetColon - markerColonOffset - rootRect.left}px`;
+            marker.style.left = `${targetColon - markerColonOffset}px`;
           } else marker.style.left = '0px';
         } else marker.style.left = '0px';
         state.marker = marker;
@@ -219,7 +218,7 @@ export function createTaskDragController(deps) {
     const snapped = snapDragMinute(minute);
     state.previewTime = TimeEngine.formatClock(snapped);
     if (marker.textContent !== state.previewTime) marker.textContent = state.previewTime;
-    marker.style.top = `${centerY - rootRect.top}px`;
+    marker.style.top = `${centerY}px`;
     marker.style.display = 'flex';
   }
 

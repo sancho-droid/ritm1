@@ -75,6 +75,7 @@ assert.match(html, /TimeEngine\.timeScaleTaskAnchors\(display, duration, cardRec
 assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculates after card or boundary geometry changes');
 assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
 assert.match(html, /position === null\) \{ bead\.style\.display = 'none'/, 'bead hides outside available schedule anchors and on other dates');
+assert.match(html, /document\.body\.append\(bead\)/, 'current-time bead is mounted outside transformed and clipped schedule ancestors');
 assert.match(html, /bead\.style\.top = \(root\.getBoundingClientRect\(\)\.top \+ position\) \+ 'px'/, 'fixed bead overlays the viewport-aligned interpolated schedule position without changing card layout');
 assert.match(html, /const initialPosition = bead\.dataset\.positioned !== 'true'/, 'first measured position is applied without animation');
 assert.match(html, /bead\.dataset\.positioned = 'true'/, 'later clock updates retain the existing marker transition');
@@ -93,6 +94,8 @@ assert.match(html, /},1000\);/,
   'bead geometry refreshes every second');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;[^}]*transform:translate\(-50%,-50%\)[^}]*transition:top \.9s linear/,
   'bead uses measured horizontal position and smooth vertical transition');
+assert.match(html, /\.current-time-bead\{position:fixed;z-index:10000;width:auto;min-width:54px;height:22px;padding:0 8px\}/, 'the current-time bead retains its agreed oval dimensions in the top-level overlay');
+assert.match(html, /\.drag-time-bead\{z-index:10001!important\}/, 'the dragged-card bead stays above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
 assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
@@ -124,7 +127,9 @@ assert.match(dragController,/const centerY = topY \+ state\.ghostHeight \/ 2/, '
 assert.doesNotMatch(dragController,/taskDuration===0&&centerY>=cardRect\.top&&centerY<=cardRect\.bottom/, 'crossed cards cannot take control of the preview bead position');
 assert.match(dragController,/marker\.style\.transition = 'none'/, 'drag preview bead has no easing delay and remains attached to the dragged card');
 assert.doesNotMatch(dragController,/TimeEngine\.timeScaleMinuteAtPosition\(anchors, topY\)/, 'drag no longer maps the card top edge to a time');
-assert.match(dragController,/marker\.style\.top = `\$\{centerY - rootRect\.top\}px`/, 'drag bead follows the dragged card center without switching to a crossed card boundary');
+assert.match(dragController,/document\.body\.append\(marker\)/, 'drag-time bead is mounted in the same unclipped viewport overlay');
+assert.match(dragController,/marker\.style\.top = `\$\{centerY\}px`/, 'fixed drag bead follows the dragged card center in viewport coordinates');
+assert.match(dragController,/marker\.style\.left = `\$\{targetColon - markerColonOffset\}px`/, 'fixed drag bead stays aligned to the actual time-rail colon');
 assert.match(dragController,/Math\.round\(minute \/ 5\) \* 5/, 'drag preview snaps to five-minute increments');
 assert.match(dragController,/dragRulerMinuteAtPosition\(minY, maxY, centerDocumentY\)/,'drag preview uses direct interpolation over its fixed ruler');
 assert.doesNotMatch(dragController,/TimeEngine\.timeScaleMinuteAtPosition/,'drag preview no longer sorts a two-point ruler on every pointer movement');

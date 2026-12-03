@@ -6,6 +6,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
   let cachedPositionForMinute = null;
   let refreshScheduled = false;
   let scrollHost = null;
+  let currentBead = null;
   const handleViewportMove = () => scheduleRefresh();
 
   function alignHorizontalAxis(root, list, bead) {
@@ -30,7 +31,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
 
   function update() {
     const root = $('#scheduledTasks');
-    const bead = root?.querySelector('.current-time-bead');
+    const bead = currentBead;
     const list = root?.querySelector('.timed-schedule-list');
     if (!bead || !list) return;
     if (!list.querySelector('.task')) { cachedList = list; cachedAnchors = []; cachedPositionForMinute = null; bead.style.display = 'none'; return; }
@@ -54,7 +55,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
 
   function refreshGeometry() {
     const root = $('#scheduledTasks');
-    const bead = root?.querySelector('.current-time-bead');
+    const bead = currentBead;
     const list = root?.querySelector('.timed-schedule-list');
     if (!bead || !list) return;
     cachedList = list;
@@ -78,7 +79,10 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
 
   function mount(list, divider) {
     const root = $('#scheduledTasks'); root.style.position = 'relative';
-    const bead = document.createElement('div'); bead.className = 'current-time-bead'; bead.setAttribute('aria-hidden', 'false'); root.append(bead);
+    currentBead?.remove?.();
+    const bead = document.createElement('div'); bead.className = 'current-time-bead'; bead.setAttribute('aria-hidden', 'false');
+    currentBead = bead;
+    document.body.append(bead);
     resizeObserver?.disconnect(); resizeObserver = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null;
     if (typeof ResizeObserverImpl === 'function') {
       resizeObserver = new ResizeObserverImpl(scheduleRefresh);
@@ -92,6 +96,6 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     scheduleRefresh();
   }
 
-  function disconnect() { scrollHost?.removeEventListener('scroll', handleViewportMove); scrollHost = null; globalThis.window?.removeEventListener?.('scroll', handleViewportMove); globalThis.window?.removeEventListener?.('resize', handleViewportMove); resizeObserver?.disconnect(); resizeObserver = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null; refreshScheduled = false; }
+  function disconnect() { scrollHost?.removeEventListener('scroll', handleViewportMove); scrollHost = null; globalThis.window?.removeEventListener?.('scroll', handleViewportMove); globalThis.window?.removeEventListener?.('resize', handleViewportMove); resizeObserver?.disconnect(); resizeObserver = null; currentBead?.remove?.(); currentBead = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null; refreshScheduled = false; }
   return { mount, update, refreshGeometry, disconnect };
 }
