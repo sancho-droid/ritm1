@@ -113,8 +113,8 @@ assert.match(html,/onCancel:\(\)=>render\(\)/, 'an abandoned unscheduled reorder
 assert.match(dragController,/else if \(list\) onCancel\?\.\(list\)/, 'pointer cancellation restores an unscheduled list after live DOM reordering');
 assert.match(dragController,/export function dragRulerMinuteAtPosition\(top, bottom, y\)/, 'drag uses a direct fixed full-day ruler rather than card-derived anchors');
 assert.match(dragController,/const clampedY = Math\.max\(top, Math\.min\(bottom, y\)\)/, 'drag ruler clamps pointer movement to the full-day endpoints');
-assert.match(dragController,/state\\.dragScaleTop = cards\\.length \\? Math\\.min\\(\\.\\.\\.cards\\.map\\(rect => toContentY\\(rect\\.top\\)\\)\\) : NaN/, 'the upper scale edge is exactly the first visible task-card top');
-assert.match(dragController,/state\\.dragScaleBottom = cards\\.length \\? Math\\.max\\(\\.\\.\\.cards\\.map\\(rect => toContentY\\(rect\\.bottom\\)\\)\\) : NaN/, 'the lower scale edge is exactly the last visible task-card bottom');
+assert.ok(dragController.includes('state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) : NaN'), 'the upper scale edge is exactly the first visible task-card top');
+assert.ok(dragController.includes('state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) : NaN'), 'the lower scale edge is exactly the last visible task-card bottom');
 assert.doesNotMatch(dragController,/function dragTimeScaleAnchors/, 'drag no longer allocates a temporary anchor array for each pointer update');
 assert.match(dragController,/const topY = event\.clientY - state\.grabOffsetY/, 'drag time is measured from the dragged card center');
 assert.match(dragController,/query\('\.timed-schedule-list \.taskbody', query\('#scheduledTasks'\)\)/, 'undated drag ghost aligns horizontally with timed cards, leaving the time rail unobstructed');
