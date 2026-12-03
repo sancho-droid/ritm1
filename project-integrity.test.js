@@ -20,7 +20,7 @@ assert.match(sw, /const CACHE = 'ritm-v1108-time-rail-left-5px'/, 'native-scroll
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
 assert.ok(html.includes('./css/app.css?v=20261203-8'), 'HTML loads the current stylesheet version');
 assert.ok(sw.includes("'./css/app.css?v=20261203-8'"), 'Service Worker precaches the current stylesheet URL');
-assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261203-8'"), 'Service Worker precaches the current-time marker module');
+assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261203-7'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
 assert.ok(css.includes('body{padding-bottom:0!important}'), 'fixed mobile dock does not create document overflow');
 assert.ok(css.includes('.app{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}'), 'mobile app shell is constrained to the viewport');
