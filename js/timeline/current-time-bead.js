@@ -5,6 +5,8 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
   let cachedAnchors = null;
   let cachedPositionForMinute = null;
   let refreshScheduled = false;
+  let scrollHost = null;
+  const handleViewportMove = () => scheduleRefresh();
 
   function alignHorizontalAxis(root, list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
@@ -23,7 +25,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     // The marker's geometric center must stay on the time-rail colon.
     // Never clamp this coordinate: clamping moves the current time off the timeline.
     const desiredCenter = targetColon - beadColonOffset - rootRect.left;
-    bead.style.left = desiredCenter + 'px';
+    bead.style.left = (rootRect.left + desiredCenter) + 'px';
   }
 
   function update() {
@@ -46,7 +48,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     if (position === null) { bead.style.display = 'none'; return; }
     const initialPosition = bead.dataset.positioned !== 'true';
     if (initialPosition) bead.style.transition = 'none';
-    bead.style.top = position + 'px'; bead.style.display = 'flex';
+    bead.style.top = (root.getBoundingClientRect().top + position) + 'px'; bead.style.display = 'flex';
     if (initialPosition) { bead.getBoundingClientRect(); bead.style.removeProperty('transition'); bead.dataset.positioned = 'true'; }
   }
 
@@ -83,9 +85,13 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
       resizeObserver.observe(list); resizeObserver.observe(divider);
       for (const item of list.children) resizeObserver.observe(item);
     }
+    scrollHost = root.closest('#dayContent') || document.querySelector('#dayContent');
+    scrollHost?.addEventListener('scroll', handleViewportMove, { passive: true });
+    window.addEventListener('scroll', handleViewportMove, { passive: true });
+    window.addEventListener('resize', handleViewportMove, { passive: true });
     scheduleRefresh();
   }
 
-  function disconnect() { resizeObserver?.disconnect(); resizeObserver = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null; refreshScheduled = false; }
+  function disconnect() { scrollHost?.removeEventListener('scroll', handleViewportMove); scrollHost = null; window.removeEventListener('scroll', handleViewportMove); window.removeEventListener('resize', handleViewportMove); resizeObserver?.disconnect(); resizeObserver = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null; refreshScheduled = false; }
   return { mount, update, refreshGeometry, disconnect };
 }
