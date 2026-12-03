@@ -12,10 +12,13 @@ const list = {
   children: [childA, childB],
   querySelector: selector => selector === '.task' ? {} : selector === '.task-time-rail' ? rail : null,
 };
+const hostListeners = new Map(), windowListeners = new Map();
 const scrollHost = {
   scrollLeft: 0, clientTop: 0, clientLeft: 0, clientWidth: 320,
   get scrollTop() { return scrollTop; },
-  append(node) { bead = node; },
+  append() { throw new Error('current-time bead must not be mounted inside the clipped scroll host'); },
+  addEventListener(type, callback) { hostListeners.set(type, callback); },
+  removeEventListener(type, callback) { if (hostListeners.get(type) === callback) hostListeners.delete(type); },
   getBoundingClientRect: () => ({ top: 0, left: 0 }),
 };
 const root = {
@@ -25,8 +28,12 @@ const root = {
   getBoundingClientRect: () => ({ top: rootTop, left: 100 }),
 };
 globalThis.Node = { TEXT_NODE: 3 };
+globalThis.window = {
+  addEventListener(type, callback) { windowListeners.set(type, callback); },
+  removeEventListener(type, callback) { if (windowListeners.get(type) === callback) windowListeners.delete(type); },
+};
 const document = {
-  body: { append() { throw new Error('current-time bead must not be mounted under body as a fixed overlay'); } },
+  body: { append(node) { bead = node; } },
   querySelector: selector => selector === '#dayContent' ? scrollHost : selector === '.current-time-bead' ? bead : null,
   createElement: () => ({
     className: '',
@@ -63,10 +70,12 @@ const controller = createCurrentTimeBeadController({
 });
 controller.mount(list, {});
 assert.equal(root.style.position, 'relative');
-assert.ok(bead, 'current-time bead is mounted inside the scroll host, not under body');
+assert.ok(bead, 'current-time bead is mounted in the body overlay, outside the clipped scroll host');
+assert.ok(hostListeners.has('scroll'), 'inner scroll updates the viewport-positioned bead');
+assert.ok(windowListeners.has('scroll'), 'document scrolling updates the viewport-positioned bead');
 assert.equal(observed.length, 4, 'observer tracks timeline, divider and individual timeline rows');
 assert.equal(bead.style.display, 'flex', 'marker appears when a task and timeline position exist');
-assert.equal(bead.style.top, '223px', 'marker uses stable scroll-content coordinates');
+assert.equal(bead.style.top, '223px', 'marker uses the existing root-relative timeline position projected into viewport coordinates');
 assert.equal(bead.style.left, '114px', 'marker center stays on the time-rail colon in scroll-content coordinates with the drag marker width');
 assert.match(bead.textContent, /^\d{2}:\d{2}$/);
 assert.equal(collected, 1, 'timeline geometry is measured on initial mount');
@@ -75,9 +84,8 @@ assert.equal(positioned, 1);
 
 rootTop = 50;
 scrollTop = 50;
-controller.update();
-assert.equal(bead.style.top, '223px', 'marker keeps the same content coordinate while native scrolling moves it with its cards');
-assert.equal((Number.parseFloat(bead.style.top) - scrollTop) + 'px', '173px', 'marker viewport position follows scrollTop without a scroll event or JavaScript animation');
+hostListeners.get('scroll')();
+assert.equal(bead.style.top, '173px', 'body overlay tracks the same timeline position as the scroll host moves');
 assert.equal(collected, 1, 'scrolling does not remeasure every task');
 assert.equal(prepared, 1, 'scrolling reuses the prepared interpolation function');
 assert.equal(positioned, 2);
@@ -102,11 +110,14 @@ controller.update();
 assert.equal(bead.style.display, 'none', 'marker hides when no timed task remains');
 controller.disconnect();
 assert.equal(disconnected, 1, 'observer can be disconnected cleanly');
-assert.equal(bead, null, 'disconnect removes the marker from the scroll host');
+assert.equal(bead, null, 'disconnect removes the marker from the body overlay');
+assert.equal(hostListeners.has('scroll'), false, 'disconnect removes the inner scroll listener');
+assert.equal(windowListeners.has('scroll'), false, 'disconnect removes the window scroll listener');
 const appCss = readFileSync(new URL('./css/app.css', import.meta.url), 'utf8');
 assert.doesNotMatch(appCss, /\.current-time-bead\{[^}]*transition\s*:/, 'current-time marker must not animate its position');
-assert.match(appCss, /#dayContent\{position:relative\}/, 'the scroll host establishes the marker content coordinate system');
+assert.match(appCss, /\.current-time-bead\{position:fixed!important;z-index:10000!important\}/, 'current-time bead is in a viewport overlay above clipped schedule areas');
+assert.match(appCss, /\.drag-ghost\{z-index:10002!important\}/, 'the dragged task card remains above the current-time bead');
 assert.match(appCss, /\.current-time-bead\{[^}]*width:48px;min-width:48px;height:22px;padding:0 4px/, 'desktop current-time bead matches the drag marker width');
 assert.match(appCss, /@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41px;min-width:41px;height:22px;padding:0 2px/, 'mobile current-time bead matches the drag marker width');
 assert.doesNotMatch(readFileSync(new URL('./js/timeline/current-time-bead.js', import.meta.url), 'utf8'), /clampedCenter|minCenter|maxCenter/, 'current-time bead must not shift away from the rail at viewport edges');
-console.log('current-time bead: matches drag marker horizontal alignment and follows native scroll content');
+console.log('current-time bead: matches drag marker alignment, escapes clipping, and follows scroll in the top overlay');
