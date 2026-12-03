@@ -675,7 +675,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 /* Move the complete time axis left without changing task-card geometry. The live and drag beads anchor to this rail's measured colon. */
 .timed-schedule-list .task-time-rail{transform:translateX(-5px)}
 
-/* Live-time bead scrolls natively with the card area; only the drag bead uses viewport coordinates. */
-.current-time-bead{position:fixed!important;z-index:2147483000!important}
+/* The live-time bead is a child of #dayContent and scrolls with the task cards natively. */
+.current-time-bead{position:absolute!important;z-index:2147483000!important}
 .drag-time-bead{position:fixed!important;z-index:2147483003!important}
 .drag-ghost{z-index:2147483002!important}

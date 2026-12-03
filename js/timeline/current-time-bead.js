@@ -26,10 +26,12 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const beadColonOffset = (beadColon.left + beadColon.right) / 2 - (beadRect.left + beadRect.right) / 2;
     const targetColon = (railColon.left + railColon.right) / 2;
     const desiredCenter = targetColon - beadColonOffset;
-    const viewportWidth = document.documentElement?.clientWidth || globalThis.window?.innerWidth || desiredCenter * 2;
+    const hostRect = scrollHost.getBoundingClientRect();
+    const viewportWidth = scrollHost.clientWidth || document.documentElement?.clientWidth || globalThis.window?.innerWidth || desiredCenter * 2;
     const halfWidth = beadRect.width / 2;
-    const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenter));
-    bead.style.left = clampedCenter + 'px';
+    const desiredCenterInHost = desiredCenter - hostRect.left - scrollHost.clientLeft;
+    const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenterInHost));
+    bead.style.left = (clampedCenter + scrollHost.scrollLeft) + 'px';
   }
 
   function measureBounds(list) {
@@ -81,9 +83,9 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
     const ratio = minute / TimeEngine.DAY_END_MINUTES;
     const contentPosition = cachedBounds.top + (cachedBounds.bottom - cachedBounds.top) * ratio;
-    const hostRect = scrollHost.getBoundingClientRect();
-    const viewportPosition = hostRect.top + scrollHost.clientTop + contentPosition - scrollHost.scrollTop;
-    bead.style.top = viewportPosition + 'px';
+    // The bead lives inside the scroll content, so the browser moves it with the cards.
+    // Keeping this in content coordinates avoids fixed-overlay drift during native momentum scroll.
+    bead.style.top = contentPosition + 'px';
     bead.style.display = 'flex';
   }
 
@@ -132,7 +134,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     currentBead = bead;
     scrollHost = root.closest?.('#dayContent') || document.querySelector?.('#dayContent');
     if (!scrollHost) throw new Error('Current-time marker requires the #dayContent scroll host');
-    document.body.append(bead);
+    scrollHost.append(bead);
     cachedList = null;
     cachedBounds = null;
     if (typeof ResizeObserverImpl === 'function') {
@@ -141,8 +143,6 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
       if (divider) resizeObserver.observe(divider);
       for (const card of list.querySelectorAll('.taskbody')) resizeObserver.observe(card);
     }
-    scrollHost.removeEventListener?.('scroll', update);
-    scrollHost.addEventListener?.('scroll', update, { passive: true });
     globalThis.window?.removeEventListener?.('resize', scheduleRefresh);
     globalThis.window?.addEventListener?.('resize', scheduleRefresh, { passive: true });
     scheduleRefresh();
@@ -150,7 +150,6 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
 
   function disconnect() {
     globalThis.window?.removeEventListener?.('resize', scheduleRefresh);
-    scrollHost?.removeEventListener?.('scroll', update);
     resizeObserver?.disconnect();
     resizeObserver = null;
     currentBead?.remove?.();
