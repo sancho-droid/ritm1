@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createCurrentTimeBeadController } from './js/timeline/current-time-bead.js';
 
 let bead = null, observed = [], disconnected = 0, observerCallback, scrollHandler = null;
-let rootVisible = true, scrollTop = 0, secondCardBottom = 600;
+let rootVisible = true, scrollTop = 0, secondCardBottom = 600, railColonLeft = 110;
 const railTextNode = { nodeType: 3, textContent: '10:00' };
 const rail = { firstChild: railTextNode };
 const cardA = { getBoundingClientRect: () => ({ top: 200 - scrollTop, bottom: 260 - scrollTop, left: 20, right: 280, width: 260, height: 60 }) };
@@ -32,6 +32,7 @@ globalThis.window = {
   removeEventListener() {},
 };
 const document = {
+  documentElement: { clientWidth: 320 },
   body: { append(node) { bead = node; } },
   querySelector: selector => selector === '#dayContent' ? scrollHost : null,
   createElement: () => ({
@@ -50,7 +51,7 @@ const document = {
       setEnd() {},
       getBoundingClientRect() {
         return selectedNode === railTextNode
-          ? { left: 110, right: 112 }
+          ? { left: railColonLeft, right: railColonLeft + 2 }
           : { left: 20, right: 22 };
       },
     };
@@ -76,6 +77,11 @@ assert.ok(bead, 'current-time bead is mounted in the unclipped body overlay');
 assert.equal(observed.length, 4, 'observer tracks the list, divider and each visible task card');
 assert.equal(bead.style.display, 'flex', 'marker appears when timed cards define a measurable scale');
 assert.equal(bead.style.left, '114px', 'marker center stays aligned to the time-rail colon in viewport coordinates');
+railColonLeft = 0;
+controller.refreshGeometry();
+assert.equal(bead.style.left, '24px', 'marker is clamped fully inside the viewport when the time rail reaches the left edge');
+railColonLeft = 110;
+controller.refreshGeometry();
 const now = new Date();
 const minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
 const expectedTop = 200 + 400 * minute / 1439;
@@ -112,8 +118,8 @@ assert.equal(scrollHandler, null, 'disconnect removes the native scroll listener
 
 const appCss = readFileSync(new URL('./css/app.css', import.meta.url), 'utf8');
 assert.ok(appCss.includes('.current-time-bead{position:fixed!important;z-index:2147483000!important}'), 'current-time bead stays in an unclipped fixed overlay');
-assert.ok(appCss.includes('.drag-time-bead{position:fixed!important;z-index:2147483001!important}'), 'drag-time bead keeps its independent viewport layer');
-assert.ok(appCss.includes('.drag-ghost{z-index:2147483002!important}'), 'the dragged task card remains above both time beads');
+assert.ok(appCss.includes('.drag-time-bead{position:fixed!important;z-index:2147483003!important}'), 'drag-time bead stays above the dragged task card');
+assert.ok(appCss.includes('.drag-ghost{z-index:2147483002!important}'), 'the dragged task card remains below the drag-time bead');
 assert.ok(appCss.includes('z-index:10000!important'), 'modal overlays remain below the live-time bead layer');
 assert.ok(appCss.includes('width:48px;min-width:48px;height:22px;padding:0 4px'), 'desktop current-time bead matches the drag marker width');
 assert.ok(appCss.includes('width:41px;min-width:41px;height:22px;padding:0 2px'), 'mobile current-time bead matches the drag marker width');
