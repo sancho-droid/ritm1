@@ -75,10 +75,10 @@ assert.match(html, /TimeEngine\.timeScaleTaskAnchors\(display, duration, cardRec
 assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculates after card or boundary geometry changes');
 assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
 assert.match(html, /position === null\) \{ bead\.style\.display = 'none'/, 'bead hides outside available schedule anchors and on other dates');
-assert.match(html, /document\.body\.append\(bead\)/, 'current-time bead is mounted outside transformed and clipped schedule ancestors');
-assert.match(html, /bead\.style\.top = \(root\.getBoundingClientRect\(\)\.top \+ position\) \+ 'px'/, 'fixed bead overlays the viewport-aligned interpolated schedule position without changing card layout');
-assert.match(html, /const initialPosition = bead\.dataset\.positioned !== 'true'/, 'first measured position is applied without animation');
-assert.match(html, /bead\.dataset\.positioned = 'true'/, 'the bead records that its initial measured position has been applied');
+assert.match(html, /scrollHost\.append\(bead\)/, 'current-time bead is mounted inside the native scroll-content layer');
+assert.match(html, /const contentTop = rootRect\.top - hostRect\.top - \(scrollHost\.clientTop \|\| 0\) \+ \(scrollHost\.scrollTop \|\| 0\) \+ position/, 'bead position is converted into stable scroll-content coordinates');
+assert.match(html, /bead\.style\.top = contentTop \+ 'px'/, 'native scrolling moves the bead with the task cards without viewport chasing');
+assert.doesNotMatch(html, /addEventListener\('scroll', handleViewportMove/, 'bead does not depend on JavaScript scroll callbacks');
 console.log('left time rail UI integration: assertions passed');
 
 const desktopRailRule = html.indexOf('.timed-schedule-list .task{grid-template-columns:52px');
