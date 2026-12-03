@@ -35,6 +35,12 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const bead = currentBead;
     const list = root?.querySelector('.timed-schedule-list');
     if (!bead || !list || !scrollHost) return;
+    const rootRect = root.getBoundingClientRect();
+    if (rootRect.width === 0 && rootRect.height === 0) {
+      cachedList = null; cachedAnchors = null; cachedPositionForMinute = null;
+      bead.style.display = 'none';
+      return;
+    }
     if (!list.querySelector('.task')) { cachedList = list; cachedAnchors = []; cachedPositionForMinute = null; bead.style.display = 'none'; return; }
     const now = new Date(), minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
     if (key(getSelected()) !== key(now)) { cachedList = list; cachedAnchors = []; cachedPositionForMinute = null; bead.style.display = 'none'; return; }
@@ -50,7 +56,6 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     if (position === null) { bead.style.display = 'none'; return; }
     // The body-level fixed overlay is outside #dayContent's clipping region.
     // Keep the exact same root-relative timeline position, projected into the viewport.
-    const rootRect = root.getBoundingClientRect();
     bead.style.top = (rootRect.top + position) + 'px';
     bead.style.display = 'flex';
   }
@@ -93,6 +98,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     bead.className = 'current-time-bead';
     bead.setAttribute('aria-hidden', 'false');
     currentBead = bead;
+    scrollHost?.removeEventListener?.('scroll', scheduleViewportUpdate);
     scrollHost = root.closest?.('#dayContent') || document.querySelector?.('#dayContent');
     if (!scrollHost) throw new Error('Current-time marker requires the #dayContent scroll host');
     document.body.append(bead);
