@@ -42,7 +42,7 @@ const document = {
       getBoundingClientRect() {
         return selectedNode === railTextNode
           ? { left: railColonLeft, right: railColonLeft + 2 }
-          : { left: 25, right: 27 };
+          : { left: 20, right: 22 };
       },
     };
   },
