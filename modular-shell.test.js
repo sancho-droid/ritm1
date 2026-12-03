@@ -81,7 +81,8 @@ assert.match(sw,/\.\/js\/ui\/modal-controller\.js\?v=20261202-1/,'offline cache 
 assert.match(sw,/\.\/js\/ui\/task-form-ui\.js\?v=20261202-1/,'offline cache includes task form UI');
 assert.match(app,/createTimelineModel/,'day renderer consumes the extracted timeline model');
 assert.match(timelineModel,/export function createTimelineModel/,'timeline data derivation is isolated');
-assert.match(app,/collectTimelineAnchors/,'current-time marker consumes extracted timeline geometry');
+assert.match(currentTimeBead,/function measureBounds\(list\)/,'current-time marker measures the first and last rendered task-card edges');
+assert.doesNotMatch(app,/collectTimelineAnchors/,'current-time marker no longer mixes independent task-anchor interpolation with the full-day scale');
 assert.match(timelineGeometry,/export function collectTimelineAnchors/,'timeline geometry is independently testable');
 assert.match(app,/createCurrentTimeBeadController/,'application uses the extracted current-time marker controller');
 assert.match(currentTimeBead,/export function createCurrentTimeBeadController/,'current-time marker lifecycle and positioning are isolated');
