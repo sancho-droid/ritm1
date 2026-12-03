@@ -671,3 +671,6 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 .current-time-bead{position:absolute;z-index:10000;width:auto;min-width:52px;height:22px;padding:0 4px}
 .drag-time-bead{z-index:10001!important}
 @media(max-width:600px){.current-time-bead{position:absolute;z-index:10000;width:auto;min-width:43px;height:22px;padding:0 2px;font-size:10px}.drag-time-bead{z-index:10001!important}}
+
+/* Move the complete time axis left without changing task-card geometry. The live and drag beads anchor to this rail's measured colon. */
+.timed-schedule-list .task-time-rail{transform:translateX(-5px)}

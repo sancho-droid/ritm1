@@ -16,10 +16,10 @@ const appEntry = html.match(/<script\s+type="module"\s+src="([^"]*js\/app\.js\?v
 assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
-assert.match(sw, /const CACHE = 'ritm-v1107-time-bead-centered-rail'/, 'native-scroll marker update increments the Service Worker cache generation');
+assert.match(sw, /const CACHE = 'ritm-v1108-time-rail-left-5px'/, 'native-scroll marker update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
-assert.ok(html.includes('./css/app.css?v=20261203-7'), 'HTML loads the current stylesheet version');
-assert.ok(sw.includes("'./css/app.css?v=20261203-7'"), 'Service Worker precaches the current stylesheet URL');
+assert.ok(html.includes('./css/app.css?v=20261203-8'), 'HTML loads the current stylesheet version');
+assert.ok(sw.includes("'./css/app.css?v=20261203-8'"), 'Service Worker precaches the current stylesheet URL');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261203-7'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
 assert.ok(css.includes('body{padding-bottom:0!important}'), 'fixed mobile dock does not create document overflow');
@@ -30,6 +30,7 @@ assert.ok(css.includes('#dayContent,.panel{scrollbar-width:none!important;-ms-ov
 assert.match(css,/\.timed-schedule-list \.taskbody\{width:calc\(100% \+ 15px\);margin-left:-5px\}/,'timed task cards reduce their leftward expansion by five pixels while preserving the right-side expansion');
 assert.match(css,/\.current-time-bead\{[^}]*width:auto;min-width:52px;height:22px;padding:0 4px/,'desktop current-time bead matches the 52px time rail without shifting its anchor');
 assert.match(css,/\.timed-schedule-list \.task-time-rail\{[^}]*justify-self:stretch;[^}]*text-align:center/,'time labels are centered in the rail so the bead anchor and rail colon share a center');
+assert.ok(css.includes('.timed-schedule-list .task-time-rail{transform:translateX(-5px)}'), 'the complete time rail shifts left by exactly 5px while bead controllers continue anchoring to its measured colon');
 assert.match(css,/@media\(max-width:600px\)\{\.current-time-bead\{[^}]*min-width:43px;height:22px;padding:0 2px/,'mobile current-time bead matches the 43px time rail');
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
 assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset - hostLeft') && timeBead.includes('const clampedCenter = Math.min(maxCenter, Math.max(minCenter, desiredCenter))'), 'current-time bead stays anchored to the rail colon with an edge-safety fallback');
