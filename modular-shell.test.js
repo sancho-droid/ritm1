@@ -45,12 +45,12 @@ assert.ok(app.length+taskDrag.length+taskActionMenu.length+taskOrder.length+task
 assert.match(app,/from '\.\.\/time-engine\.js\?v=20261202-3'/,'application resolves the time engine from the new js/ directory');
 assert.match(app,/from '\.\.\/quick-add-parser\.js\?v=20261128-3'/,'application resolves the quick-add parser from the new js/ directory');
 assert.match(app,/from '\.\.\/state-write-queue\.js\?v=20261128-3'/,'application resolves the write queue from the new js/ directory');
-assert.match(app,/from '\.\/storage\.js\?v=20261202-3'/,'application imports the storage adapter');
+assert.match(app,/from '\.\/storage\.js\?v=20261202-2'/,'application imports the storage adapter');
 assert.match(app,/from '\.\/storage\/state-normalizer\.js\?v=20261202-4'/,'application imports state normalization');
 assert.match(app,/from '\.\/tasks\/task-domain\.js\?v=20261202-3'/,'application imports task domain');
 assert.match(app,/from '\.\/tasks\/task-completion\.js\?v=20261202-1'/,'application imports task completion domain');
-assert.match(app,/from '\.\/calendar\/date-utils\.js\?v=20261202-3'/,'application imports calendar date utilities');
-assert.match(app,/from '\.\/calendar\/calendar-ui\.js\?v=20261202-3'/,'application imports calendar UI');
+assert.match(app,/from '\.\/calendar\/date-utils\.js\?v=20261202-2'/,'application imports calendar date utilities');
+assert.match(app,/from '\.\/calendar\/calendar-ui\.js\?v=20261202-2'/,'application imports calendar UI');
 assert.match(app,/from '\.\/calendar\/move-calendar-ui\.js\?v=20261202-1'/,'application imports move calendar UI');
 assert.match(app,/from '\.\/ui\/mobile-keyboard\.js\?v=20261202-3'/,'application imports mobile keyboard UI');
 assert.match(keyboardUI,/export function installMobileKeyboardUi/,'mobile keyboard behavior is isolated');
