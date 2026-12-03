@@ -67,7 +67,7 @@ assert.ok(bead, 'current-time bead is mounted inside the scroll host, not under 
 assert.equal(observed.length, 4, 'observer tracks timeline, divider and individual timeline rows');
 assert.equal(bead.style.display, 'flex', 'marker appears when a task and timeline position exist');
 assert.equal(bead.style.top, '223px', 'marker uses stable scroll-content coordinates');
-assert.equal(bead.style.left, '111px', 'marker center stays on the time-rail colon in scroll-content coordinates');
+assert.equal(bead.style.left, '114px', 'marker center stays on the time-rail colon in scroll-content coordinates with the drag marker width');
 assert.match(bead.textContent, /^\d{2}:\d{2}$/);
 assert.equal(collected, 1, 'timeline geometry is measured on initial mount');
 assert.equal(prepared, 1, 'interpolation data is prepared once when geometry is measured');
