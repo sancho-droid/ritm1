@@ -677,5 +677,5 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 
 /* Live-time bead scrolls natively with the card area; only the drag bead uses viewport coordinates. */
 .current-time-bead{position:fixed!important;z-index:2147483000!important}
-.drag-time-bead{position:fixed!important;z-index:2147483001!important}
+.drag-time-bead{position:fixed!important;z-index:2147483003!important}
 .drag-ghost{z-index:2147483002!important}
