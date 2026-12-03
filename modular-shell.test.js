@@ -145,7 +145,7 @@ assert.match(sw,/\.\/js\/calendar\/calendar-ui\.js\?v=20261202-2/,'offline cache
 assert.match(sw,/\.\/js\/calendar\/move-calendar-ui\.js\?v=20261202-1/,'offline cache includes move calendar UI');
 assert.match(sw,/\.\/js\/ui\/mobile-keyboard\.js\?v=20261202-3/,'offline cache includes mobile keyboard UI');
 assert.match(sw,/\.\/js\/timeline\/timeline-model\.js\?v=20261202-2/,'offline cache includes timeline model');
-assert.match(sw,/\.\/js\/timeline\/current-time-bead\.js\?v=20261203-11/,'offline cache includes current-time marker controller');
+assert.match(sw,/\.\/js\/timeline\/current-time-bead\.js\?v=20261203-12/,'offline cache includes current-time marker controller');
 assert.match(sw,/\.\/js\/timeline\/timeline-render-index\.js\?v=20261202-1/,'offline cache includes timeline render index');
 console.log('modular shell: assertions passed');
 
