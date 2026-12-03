@@ -5,6 +5,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
   let cachedAnchors = null;
   let cachedPositionForMinute = null;
   let refreshScheduled = false;
+  let viewportUpdateScheduled = false;
   let scrollHost = null;
   let currentBead = null;
 
@@ -23,12 +24,9 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const beadColon = beadRange.getBoundingClientRect(), beadRect = bead.getBoundingClientRect();
     const beadColonOffset = (beadColon.left + beadColon.right) / 2 - (beadRect.left + beadRect.right) / 2;
     const targetColon = (railColon.left + railColon.right) / 2;
-    const hostRect = scrollHost.getBoundingClientRect();
-    // Absolute coordinates are measured in the scroll host's content space.
-    const hostLeft = hostRect.left + (scrollHost.clientLeft || 0);
-    const scrollLeft = scrollHost.scrollLeft || 0;
-    // Match the drag marker: center the pill on the measured rail colon without edge clamping.
-    const desiredCenter = targetColon - beadColonOffset - hostLeft + scrollLeft;
+    // The marker is rendered in the body overlay, so keep its center on the same
+    // measured rail colon in viewport coordinates, exactly like the drag marker.
+    const desiredCenter = targetColon - beadColonOffset;
     bead.style.left = desiredCenter + 'px';
   }
 
@@ -50,13 +48,10 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     }
     const position = cachedPositionForMinute(minute);
     if (position === null) { bead.style.display = 'none'; return; }
+    // The body-level fixed overlay is outside #dayContent's clipping region.
+    // Keep the exact same root-relative timeline position, projected into the viewport.
     const rootRect = root.getBoundingClientRect();
-    const hostRect = scrollHost.getBoundingClientRect();
-    // Convert the root-relative timeline position into scroll-content space.
-    // rootRect.top moves opposite to scrollTop, so their sum remains stable
-    // while the browser performs native momentum scrolling.
-    const contentTop = rootRect.top - hostRect.top - (scrollHost.clientTop || 0) + (scrollHost.scrollTop || 0) + position;
-    bead.style.top = contentTop + 'px';
+    bead.style.top = (rootRect.top + position) + 'px';
     bead.style.display = 'flex';
   }
 
@@ -78,6 +73,12 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     update();
   }
 
+  function scheduleViewportUpdate() {
+    if (viewportUpdateScheduled) return;
+    viewportUpdateScheduled = true;
+    raf(() => { viewportUpdateScheduled = false; update(); });
+  }
+
   function scheduleRefresh() {
     if (refreshScheduled) return;
     refreshScheduled = true;
@@ -94,7 +95,9 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     currentBead = bead;
     scrollHost = root.closest?.('#dayContent') || document.querySelector?.('#dayContent');
     if (!scrollHost) throw new Error('Current-time marker requires the #dayContent scroll host');
-    scrollHost.append(bead);
+    document.body.append(bead);
+    scrollHost.addEventListener?.('scroll', scheduleViewportUpdate, { passive: true });
+    globalThis.window?.addEventListener?.('scroll', scheduleViewportUpdate, { passive: true });
     resizeObserver?.disconnect();
     resizeObserver = null;
     cachedList = null;
@@ -112,6 +115,8 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
 
   function disconnect() {
     globalThis.window?.removeEventListener?.('resize', scheduleRefresh);
+    globalThis.window?.removeEventListener?.('scroll', scheduleViewportUpdate);
+    scrollHost?.removeEventListener?.('scroll', scheduleViewportUpdate);
     resizeObserver?.disconnect();
     resizeObserver = null;
     currentBead?.remove?.();
@@ -121,6 +126,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     cachedAnchors = null;
     cachedPositionForMinute = null;
     refreshScheduled = false;
+    viewportUpdateScheduled = false;
   }
   return { mount, update, refreshGeometry, disconnect };
 }
