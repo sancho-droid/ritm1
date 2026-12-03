@@ -19,7 +19,7 @@ assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worke
 assert.match(sw, /const CACHE = 'ritm-v1115-unclipped-time-beads'/, 'native-scroll marker update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
 assert.ok(html.includes('./css/app.css?v=20261203-15'), 'HTML loads the current stylesheet version');
-assert.ok(sw.includes("'./css/app.css?v=20261203-14'"), 'Service Worker precaches the current stylesheet URL');
+assert.ok(sw.includes("'./css/app.css?v=20261203-15'"), 'Service Worker precaches the current stylesheet URL');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261203-11'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
 assert.ok(css.includes('body{padding-bottom:0!important}'), 'fixed mobile dock does not create document overflow');
@@ -34,7 +34,7 @@ assert.ok(css.includes('.timed-schedule-list .task-time-rail{transform:translate
 assert.doesNotMatch(timeBead,/clampedCenter|minCenter|maxCenter/, 'current-time marker follows the drag marker axis without viewport clamp displacement');
 assert.match(css,/@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41px;min-width:41px;height:22px;padding:0 2px/,'mobile current-time bead matches the drag marker width');
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
-assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset') && timeBead.includes('bead.style.left = desiredCenter + \'px\''), 'current-time bead aligns to the time rail in scroll-content coordinates');
+assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset') && timeBead.includes('bead.style.left = desiredCenter + \'px\''), 'current-time bead aligns to the time rail in viewport coordinates');
 assert.ok(timeBead.includes('document.body.append(bead)'), 'current-time bead is mounted in an unclipped overlay');
 assert.ok(timeBead.includes("scrollHost.addEventListener?.('scroll', update, { passive: true })"), 'fixed current-time bead tracks native scroll without remeasuring card geometry');
 assert.ok(timeBead.includes('const ratio = minute / TimeEngine.DAY_END_MINUTES'), 'current-time bead maps the full day onto the measured card edges');
