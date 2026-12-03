@@ -36,6 +36,7 @@ assert.match(html, /\.timed-schedule-list \.task\{grid-template-columns:52px min
 assert.match(html, /\.timed-schedule-list \.taskbody\{grid-column:2\}/);
 assert.match(html, /\.timed-schedule-list \.tasktools\{grid-column:3\}/);
 assert.match(html, /\.timed-schedule-list \.task-time-rail\{[^}]*align-self:center/);
+assert.doesNotMatch(html, /\.timed-schedule-list \.task-time-rail\{transform:translateX\(-5px\)\}/, 'the time rail stays centered in its grid track so the live bead is not forced right by the edge clamp');
 assert.match(html, /@media\(max-width:600px\)\{\.timed-schedule-list \.task\{grid-template-columns:43px minmax\(0,1fr\) auto\}\}/);
 assert.doesNotMatch(html, /\.timed-schedule-list \.task-time-range\{display:none\}/, 'planned time range remains visible inside task cards');
 assert.match(html, /justify-self:stretch;align-self:center[^}]*text-align:center/, 'time rail labels are centered in the same column as the current-time bead');
