@@ -32,7 +32,7 @@ const document = {
     className: '',
     style: { removeProperty(name) { delete this[name]; } },
     dataset: {}, firstChild: beadTextNode, setAttribute() {}, remove() { if (bead === this) bead = null; },
-    getBoundingClientRect: () => ({ left: 0, right: 40, width: 40 }),
+    getBoundingClientRect: () => ({ left: 0, right: 52, width: 52 }),
   }),
   createRange: () => {
     let selectedNode;
@@ -42,7 +42,7 @@ const document = {
       getBoundingClientRect() {
         return selectedNode === railTextNode
           ? { left: railColonLeft, right: railColonLeft + 2 }
-          : { left: 20, right: 22 };
+          : { left: 25, right: 27 };
       },
     };
   },
@@ -67,7 +67,7 @@ assert.ok(bead, 'current-time bead is mounted inside the scroll host, not under 
 assert.equal(observed.length, 4, 'observer tracks timeline, divider and individual timeline rows');
 assert.equal(bead.style.display, 'flex', 'marker appears when a task and timeline position exist');
 assert.equal(bead.style.top, '223px', 'marker uses stable scroll-content coordinates');
-assert.equal(bead.style.left, '110px', 'marker center stays on the time-rail colon in scroll-content coordinates');
+assert.equal(bead.style.left, '111px', 'marker center stays on the time-rail colon in scroll-content coordinates');
 assert.match(bead.textContent, /^\d{2}:\d{2}$/);
 assert.equal(collected, 1, 'timeline geometry is measured on initial mount');
 assert.equal(prepared, 1, 'interpolation data is prepared once when geometry is measured');
@@ -93,9 +93,9 @@ assert.equal(collected, 2, 'a resize notification refreshes the cached geometry'
 assert.equal(prepared, 2, 'a resize notification prepares the new interpolation function once');
 assert.equal(positioned, 6);
 
-railColonLeft = 10;
+railColonLeft = 25;
 controller.refreshGeometry();
-assert.equal(bead.style.left, '20px', 'marker shifts right enough to remain fully visible when the time rail is near the left edge');
+assert.equal(bead.style.left, '26px', 'centered time rail keeps the marker aligned at the left viewport edge without a rightward clamp offset');
 
 list.querySelector = () => null;
 controller.update();
