@@ -141,9 +141,8 @@ export function createTaskDragController(deps) {
       const toContentY = y => host && hostRect
         ? y - hostRect.top - host.clientTop + host.scrollTop
         : y + window.scrollY;
-      const cardEdgeGap = 8;
-      state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) - cardEdgeGap : NaN;
-      state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) + cardEdgeGap : NaN;
+      state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) : NaN;
+      state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) : NaN;
       state.dragScrollHost = host || null;
     }
     if (state.source.closest('.unscheduled-list')) {
