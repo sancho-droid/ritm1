@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createCurrentTimeBeadController } from './js/timeline/current-time-bead.js';
 
 let bead, observed = [], disconnected = 0, collected = 0, prepared = 0, positioned = 0, observerCallback;
-let rootTop = 100, scrollTop = 0;
+let rootTop = 100, scrollTop = 0, railColonLeft = 110;
 const childA = {}, childB = {};
 const railTextNode = { nodeType: 3, textContent: '10:00' };
 const beadTextNode = { nodeType: 3, textContent: '12:34' };
@@ -13,7 +13,7 @@ const list = {
   querySelector: selector => selector === '.task' ? {} : selector === '.task-time-rail' ? rail : null,
 };
 const scrollHost = {
-  scrollLeft: 0, clientTop: 0, clientLeft: 0,
+  scrollLeft: 0, clientTop: 0, clientLeft: 0, clientWidth: 320,
   get scrollTop() { return scrollTop; },
   append(node) { bead = node; },
   getBoundingClientRect: () => ({ top: 0, left: 0 }),
@@ -41,7 +41,7 @@ const document = {
       setEnd() {},
       getBoundingClientRect() {
         return selectedNode === railTextNode
-          ? { left: 110, right: 112 }
+          ? { left: railColonLeft, right: railColonLeft + 2 }
           : { left: 20, right: 22 };
       },
     };
@@ -92,6 +92,10 @@ observerCallback();
 assert.equal(collected, 2, 'a resize notification refreshes the cached geometry');
 assert.equal(prepared, 2, 'a resize notification prepares the new interpolation function once');
 assert.equal(positioned, 6);
+
+railColonLeft = 10;
+controller.refreshGeometry();
+assert.equal(bead.style.left, '20px', 'marker shifts right enough to remain fully visible when the time rail is near the left edge');
 
 list.querySelector = () => null;
 controller.update();
