@@ -7,7 +7,7 @@ import { dateKey as key, createDateUtils } from './calendar/date-utils.js?v=2026
 import { createTaskDomain, createTaskConflictDomain } from './tasks/task-domain.js?v=20261202-3';
 import { createTaskCompletionDomain } from './tasks/task-completion.js?v=20261202-1';
 import { createTaskCardRenderer } from './tasks/task-card.js?v=20261202-1';
-import { createTaskDragController } from './tasks/task-drag.js?v=20261202-5';
+import { createTaskDragController } from './tasks/task-drag.js?v=20261202-6';
 import { createCalendarUI } from './calendar/calendar-ui.js?v=20261202-2';
 import { createMoveCalendarUI } from './calendar/move-calendar-ui.js?v=20261202-1';
 import { installMobileKeyboardUi } from './ui/mobile-keyboard.js?v=20261202-3';
@@ -146,7 +146,7 @@ $('#childAddMoney').onclick=()=>addChildMoney('in');$('#childSpendMoney').onclic
 $('#childSetGoal').onclick=()=>{const name=prompt('На что копим?');if(!name?.trim())return;const amount=Number(prompt('Сколько нужно накопить?'));if(!Number.isFinite(amount)||amount<=0)return;db.childGoal={name:name.trim(),amount};persist()};
 
 let daySwipeStart=null;const daySwipeHost=$('#dayView'),daySwipeEl=$('#dayContent');
-const daySwipeExcluded='.planner-date-sticky,button,input,textarea,select,.task,.taskbody,.drag-ghost,.unscheduled-list,.tasktools,.free-time-action,.task-action-menu';
+const daySwipeExcluded='.planner-date-sticky,button,input,textarea,select,.drag-ghost,.tasktools,.free-time-action,.task-action-menu';
 function resetDaySwipe(){daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform=''}
 function startDaySwipe(x,y,id,target){if(target?.closest?.(daySwipeExcluded))return;daySwipeStart={x,y,id};daySwipeEl.classList.add('swipe-preview')}
 function moveDaySwipe(x,y,id){if(!daySwipeStart||daySwipeStart.id!==id)return;const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;if(Math.abs(dx)>Math.abs(dy)*1.15)daySwipeEl.style.transform='translateX('+dx+'px)'}
