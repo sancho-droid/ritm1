@@ -90,7 +90,7 @@ secondCardBottom = 800;
 observerCallback();
 const refreshedTop = parseFloat(bead.style.top);
 const expectedRefreshedTop = 200 + 600 * minute / 1439;
-assert.ok(Math.abs(refreshedTop - expectedRefreshedTop) < 2, 'resize recalculates the padded scale when the final card edge moves');
+assert.ok(Math.abs(refreshedTop - expectedRefreshedTop) < 2, 'resize recalculates the scale when the final card edge moves');
 assert.equal(disconnected, 0, 'geometry refresh keeps the active observer connected');
 
 rootVisible = false;
