@@ -7,7 +7,8 @@ import { dateKey as key, createDateUtils } from './calendar/date-utils.js?v=2026
 import { createTaskDomain, createTaskConflictDomain } from './tasks/task-domain.js?v=20261202-3';
 import { createTaskCompletionDomain } from './tasks/task-completion.js?v=20261202-1';
 import { createTaskCardRenderer } from './tasks/task-card.js?v=20261202-1';
-import { createTaskDragController } from './tasks/task-drag.js?v=20261202-6';
+import { createTaskDragController } from './tasks/task-drag.js?v=20261203-1';
+import { createGestureArbiter } from './ui/gesture-arbiter.js?v=20261203-1';
 import { createCalendarUI } from './calendar/calendar-ui.js?v=20261202-2';
 import { createMoveCalendarUI } from './calendar/move-calendar-ui.js?v=20261202-1';
 import { installMobileKeyboardUi } from './ui/mobile-keyboard.js?v=20261202-3';
@@ -57,8 +58,9 @@ const {renderTaskIcon,categoryColor}=taskVisuals;
 const persistUnscheduledOrder=createTaskOrderController({getDb:()=>db,occurrenceKey,persist});
 const openTaskActionMenu=createTaskActionMenu({document,setTimeout,openTask,openMove,askDelete});
 const {applyTaskCompletion}=createTaskCompletionDomain({parseClock:TimeEngine.parseClock,dateObj});
+const gestureArbiter=createGestureArbiter();
 const taskDrag=createTaskDragController({
-  document,window,TimeEngine,
+  document,window,TimeEngine,gestureArbiter,
   onDropToUnscheduled:moveDraggedTaskToUnscheduled,
   onDropToTime:moveDraggedTaskToTime,
   onReorder:persistUnscheduledOrder,
@@ -67,7 +69,7 @@ const taskDrag=createTaskDragController({
 const taskCard=createTaskCardRenderer({
   document,TimeEngine,renderTaskIcon,isImportantTask,categoryColor,minutesToClock,taskStartMinutes,occurrenceKey,key,
   getSelected:()=>selected,getDb:()=>db,applyTaskCompletion,persist,openTaskActionMenu,startTaskDrag:taskDrag.startTaskDrag,
-  getTouchDragState:taskDrag.getTouchDragState,setTouchDragState:taskDrag.setTouchDragState,window,clearTimeout
+  getTouchDragState:taskDrag.getTouchDragState,setTouchDragState:taskDrag.setTouchDragState,gestureArbiter,window,clearTimeout
 });
 let pendingDragMove=null;
 function showDragConflict(task,date,time,conflicts){pendingDragMove={task,date,time};const list=$('#dragConflictList');list.replaceChildren();conflicts.forEach(({task:other,date:conflictDate})=>{const row=document.createElement('div');row.className='drag-conflict-item';const name=document.createElement('strong');name.textContent=other.name||'Без названия';const meta=document.createElement('span');meta.textContent=(other.time||'Без времени')+(other.endTime&&other.endTime!==other.time?' – '+other.endTime:'')+' · '+labelDate(dateObj(conflictDate));row.append(name,meta);list.append(row)});$('#dragConflictTitle').textContent='Пересечение по времени';$('#dragConflictIntro').textContent='«'+task.name+'» пересекается с '+conflicts.length+' '+(conflicts.length===1?'задачей':'задачами')+'. Выбери, как поступить.';showModal('dragConflictModal')}
@@ -147,19 +149,46 @@ $('#childSetGoal').onclick=()=>{const name=prompt('На что копим?');if(
 
 let daySwipeStart=null;const daySwipeHost=$('#dayView'),daySwipeEl=$('#dayContent');
 const daySwipeExcluded='.planner-date-sticky,button,input,textarea,select,.drag-ghost,.tasktools,.free-time-action,.task-action-menu';
-function resetDaySwipe(){daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform=''}
-function startDaySwipe(x,y,id,target){if(target?.closest?.(daySwipeExcluded))return;daySwipeStart={x,y,id};daySwipeEl.classList.add('swipe-preview')}
-function moveDaySwipe(x,y,id){if(!daySwipeStart||daySwipeStart.id!==id)return;if(taskDrag.getTouchDragState()?.started){resetDaySwipe();return}const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;if(Math.abs(dx)>Math.abs(dy)*1.15)daySwipeEl.style.transform='translateX('+dx+'px)'}
-function finishDaySwipe(x,y,id){if(!daySwipeStart||daySwipeStart.id!==id)return;const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;resetDaySwipe();if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){selected=addDays(selected,dx<0?1:-1);render()}}
-function cancelDaySwipe(id){if(daySwipeStart&& (id===undefined||daySwipeStart.id===id))resetDaySwipe()}
-// Pointer events cover mouse/stylus; iOS and other touch browsers use native touch events.
+function clearDaySwipePreview(){daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform=''}
+function resetDaySwipe(){const active=daySwipeStart;daySwipeStart=null;clearDaySwipePreview();if(active)gestureArbiter.release(active.gestureId)}
+function startDaySwipe(x,y,eventId,target){
+  if(target?.closest?.(daySwipeExcluded))return;
+  const active=gestureArbiter.get();
+  const gesture=active||gestureArbiter.begin(eventId);
+  if(!gesture)return;
+  daySwipeStart={x,y,eventId,gestureId:gesture.id};
+  daySwipeEl.classList.add('swipe-preview');
+}
+function moveDaySwipe(x,y,eventId){
+  if(!daySwipeStart||daySwipeStart.eventId!==eventId)return;
+  const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;
+  const mode=gestureArbiter.resolve(daySwipeStart.gestureId,dx,dy);
+  if(mode==='horizontal')daySwipeEl.style.transform='translateX('+dx+'px)';
+  else clearDaySwipePreview();
+}
+function finishDaySwipe(x,y,eventId){
+  if(!daySwipeStart||daySwipeStart.eventId!==eventId)return;
+  const active=daySwipeStart,dx=x-active.x,dy=y-active.y;
+  const mode=gestureArbiter.get(active.gestureId)?.mode;
+  resetDaySwipe();
+  if(mode==='horizontal'&&Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){selected=addDays(selected,dx<0?1:-1);render()}
+}
+function cancelDaySwipe(eventId){
+  if(daySwipeStart&&(eventId===undefined||daySwipeStart.eventId===eventId))resetDaySwipe();
+}
+// Pointer events cover mouse/stylus; native touch events retain the iOS Safari path.
 daySwipeHost.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;startDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId,e.target)});
 daySwipeHost.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;moveDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId)});
 daySwipeHost.addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;finishDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId)});
 daySwipeHost.addEventListener('pointercancel',e=>{if(e.pointerType==='touch')return;cancelDaySwipe('pointer:'+e.pointerId)});
 daySwipeHost.addEventListener('touchstart',e=>{if(e.touches.length!==1){cancelDaySwipe();return}const t=e.touches[0];startDaySwipe(t.clientX,t.clientY,'touch:'+t.identifier,e.target)},{passive:true});
-daySwipeHost.addEventListener('touchmove',e=>{if(e.touches.length!==1){cancelDaySwipe();return}const t=e.touches[0];moveDaySwipe(t.clientX,t.clientY,'touch:'+t.identifier)},{passive:true});
-daySwipeHost.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(x=>'touch:'+x.identifier===daySwipeStart?.id);if(t)finishDaySwipe(t.clientX,t.clientY,'touch:'+t.identifier)},{passive:true});
+daySwipeHost.addEventListener('touchmove',e=>{
+  if(e.touches.length!==1){cancelDaySwipe();return}
+  const t=e.touches[0],eventId='touch:'+t.identifier;
+  moveDaySwipe(t.clientX,t.clientY,eventId);
+  if(daySwipeStart?.eventId===eventId&&gestureArbiter.get(daySwipeStart.gestureId)?.mode==='horizontal')e.preventDefault();
+},{passive:false});
+daySwipeHost.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(x=>'touch:'+x.identifier===daySwipeStart?.eventId);if(t)finishDaySwipe(t.clientX,t.clientY,'touch:'+t.identifier)},{passive:true});
 daySwipeHost.addEventListener('touchcancel',()=>cancelDaySwipe(),{passive:true});
 function render(){screenRouter.render()}
 function occurrenceFields(task){return {name:task.name,time:task.time||'',endTime:task.endTime||'',duration:Number(task.duration)||0,scheduleMode:task.scheduleMode||'fixed',category:task.category||'Личное',icon:task.icon||'',note:task.note||''}}

@@ -44,7 +44,7 @@ export function resolveTaskDragDrop(state) {
 
 export function createTaskDragController(deps) {
   const {
-    document, window, TimeEngine,
+    document, window, TimeEngine, gestureArbiter,
     onDropToUnscheduled, onDropToTime, onReorder, onCancel,
   } = deps;
   const query = (selector, root = document) => root?.querySelector(selector);
@@ -126,6 +126,7 @@ export function createTaskDragController(deps) {
 
   function startTaskDrag(state) {
     if (touchDragState !== state || state.started) return;
+    if (gestureArbiter && !gestureArbiter.claim(state.gestureId, 'drag')) return;
     state.started = true;
     state.scrolling = false;
     window.clearTimeout(state.timer);
@@ -244,11 +245,15 @@ export function createTaskDragController(deps) {
     if (!state.started) {
       const deltaX = event.clientX - state.startX;
       const deltaYFromStart = event.clientY - state.startY;
-      if (Math.hypot(deltaX, deltaYFromStart) > 16) {
+      const distance = Math.hypot(deltaX, deltaYFromStart);
+      const mode = gestureArbiter
+        ? gestureArbiter.resolve(state.gestureId, deltaX, deltaYFromStart)
+        : (distance > 16 && Math.abs(deltaYFromStart) > Math.abs(deltaX) * 1.15 ? 'vertical' : 'pending');
+      if (distance > 16) {
         window.clearTimeout(state.timer);
         state.scrolling = true;
       }
-      if (state.scrolling && Math.abs(deltaYFromStart) > Math.abs(deltaX) * 1.15) {
+      if (mode === 'vertical') {
         event.preventDefault();
         queueDragScroll(deltaY);
       }
@@ -256,8 +261,12 @@ export function createTaskDragController(deps) {
     }
     event.preventDefault();
     if (Math.hypot(event.clientX - state.startX, event.clientY - state.startY) > 3) state.moved = true;
-    if (event.clientY < 64) queueDragScroll(-14);
-    else if (event.clientY > window.innerHeight - 64) queueDragScroll(14);
+    const scrollHost = query('#dayContent');
+    const scrollRect = scrollHost?.getBoundingClientRect();
+    if (scrollRect && event.clientY < scrollRect.top + 64) queueDragScroll(-14);
+    else if (scrollRect && event.clientY > scrollRect.bottom - 64) queueDragScroll(14);
+    else if (!scrollRect && event.clientY < 64) queueDragScroll(-14);
+    else if (!scrollRect && event.clientY > window.innerHeight - 64) queueDragScroll(14);
     if (state.ghost) {
       state.ghost.style.left = `${state.ghostLeft}px`;
       state.ghost.style.top = `${event.clientY - state.grabOffsetY}px`;
@@ -298,6 +307,7 @@ export function createTaskDragController(deps) {
     if (state.started && !state.reorder && state.moved) updateTimedDragPreview(state, event);
     touchDragState = null;
     clearTaskDrag(state);
+    gestureArbiter?.release(state.gestureId);
     const drop = resolveTaskDragDrop(state);
     if (drop.type === 'none') return;
     const list = state.source.closest('.unscheduled-list');
@@ -313,6 +323,7 @@ export function createTaskDragController(deps) {
     const list = state.source.closest('.unscheduled-list');
     touchDragState = null;
     clearTaskDrag(state);
+    gestureArbiter?.release(state.gestureId);
     if (list) onCancel?.(list);
   });
 
