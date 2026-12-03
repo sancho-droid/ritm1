@@ -62,13 +62,11 @@ assert.equal(expandedDate,'2026-12-02');
 assert.equal(expandedKey,null,'stale expanded free-gap selection is reset on a new date');
 const schedule=roots.get('#scheduledTasks').children[0];
 assert.equal(schedule.className,'schedule-list timed-schedule-list');
-assert.equal(schedule.dataset.timeStart,'360');
-assert.equal(schedule.dataset.timeEnd,'1380');
-assert.equal(schedule.children[0].className,'schedule-day-boundary schedule-day-boundary-start');
-assert.equal(schedule.children[1].tagName,'button','first free gap precedes timed tasks');
-assert.equal(schedule.children[2]._task,personal);
-assert.equal(schedule.children[0].textContent,'00:00');
-assert.equal(schedule.children[3].textContent,'23:59','the lower full-day boundary follows the final timed task');
+assert.equal(schedule.dataset.timeStart,undefined,'the timed list has no artificial boundary spacer metadata');
+assert.equal(schedule.dataset.timeEnd,undefined);
+assert.equal(schedule.children[0].tagName,'button','first free gap precedes timed tasks');
+assert.equal(schedule.children[1]._task,personal);
+assert.equal(schedule.children.some(child=>child.textContent==='00:00'||child.textContent==='23:59'),false,'full-day boundaries are not rendered as visible labels');
 const unscheduled=roots.get('#unscheduled');
 assert.equal(unscheduled.classList.contains('hidden'),false);
 assert.equal(unscheduled.children[0].className,'schedule-list unscheduled-list');
@@ -76,7 +74,7 @@ assert.equal(unscheduled.children[0].children[0]._task.name,'Без времен
 assert.equal(roots.get('#dayContent .unscheduled-divider').classList.contains('hidden'),false);
 assert.equal(mounted.list,schedule);
 assert.equal(mounted.divider,roots.get('#dayContent .unscheduled-divider'));
-console.log('day screen: personal/family composition, progress, time boundaries, free gap, unscheduled list and current-time mount passed');
+console.log('day screen: personal/family composition, progress, card-edge scale without boundary labels, free gap, unscheduled list and current-time mount passed');
 
 const overlapRoots=new Map([
   ['#dateTitle',new FakeElement('span')],['#jumpDate',new FakeElement('input')],
@@ -100,10 +98,8 @@ const overlapRenderer=createDayScreenRenderer({
 });
 overlapRenderer();
 const overlapSchedule=overlapRoots.get('#scheduledTasks').children[0];
-assert.equal(overlapSchedule.children.length,3,'overlap group is bracketed by the two full-day boundary labels');
-assert.equal(overlapSchedule.children[0].textContent,'00:00');
-assert.equal(overlapSchedule.children[2].textContent,'23:59');
-const overlapElement=overlapSchedule.children[1];
+assert.equal(overlapSchedule.children.length,1,'overlap group renders without artificial full-day boundary labels');
+const overlapElement=overlapSchedule.children[0];
 assert.equal(overlapElement.className,'overlap-task-group');
 assert.equal(overlapElement.dataset.startMinute,'600');
 assert.equal(overlapElement.children[0].textContent,'minute-600');

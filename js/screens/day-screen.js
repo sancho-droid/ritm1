@@ -18,7 +18,7 @@ export function createDayScreenRenderer(deps){
       category:'Семья',done:!!task.personalDone,note:'Семейное событие',
     }));
     const day=[...personal,...family];
-    const {timed,free,pct,timeScale,freeGaps,overlapGroups,groupByIndex}=buildTimelineModel({tasks:day,dateKey,selectedDate:selected,now});
+    const {timed,free,pct,freeGaps,overlapGroups,groupByIndex}=buildTimelineModel({tasks:day,dateKey,selectedDate:selected,now});
     $('#dateTitle').textContent=labelDate(selected);
     $('#jumpDate').value=dateKey;
     $('#progressBar').style.width=pct+'%';
@@ -31,21 +31,6 @@ export function createDayScreenRenderer(deps){
     scheduleRoot.replaceChildren();
     const list=document.createElement('div');
     list.className='schedule-list timed-schedule-list';
-    const dayStartBoundary=document.createElement('span');
-    dayStartBoundary.className='schedule-day-boundary schedule-day-boundary-start';
-    dayStartBoundary.textContent='00:00';
-    dayStartBoundary.dataset.minute=timeScale?String(timeScale.start):'';
-    dayStartBoundary.setAttribute('aria-hidden','true');
-    const dayEndBoundary=document.createElement('span');
-    dayEndBoundary.className='schedule-day-boundary schedule-day-boundary-end';
-    dayEndBoundary.textContent='23:59';
-    dayEndBoundary.dataset.minute=timeScale?String(timeScale.end):'';
-    dayEndBoundary.setAttribute('aria-hidden','true');
-    list.dataset.timeStart=timeScale?String(timeScale.start):'';
-    list.dataset.timeEnd=timeScale?String(timeScale.end):'';
-    if(!timeScale){dayStartBoundary.classList.add('hidden');dayEndBoundary.classList.add('hidden');}
-    list.append(dayStartBoundary);
-
     let expandedFreeGapKey=getExpandedFreeGapKey();
     if(getExpandedFreeGapDate()!==dateKey){
       setExpandedFreeGapDate(dateKey);
@@ -107,7 +92,6 @@ export function createDayScreenRenderer(deps){
       if(gap)list.append(renderFreeGap(gap,expandedFreeGapKey===gap.id));
     });
 
-    list.append(dayEndBoundary);
     scheduleRoot.append(list);
     const unscheduled=$('#unscheduled');
     unscheduled.replaceChildren();
