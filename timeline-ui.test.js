@@ -75,7 +75,7 @@ assert.match(html, /TimeEngine\.timeScaleTaskAnchors\(display, duration, cardRec
 assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculates after card or boundary geometry changes');
 assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
 assert.match(html, /position === null\) \{ bead\.style\.display = 'none'/, 'bead hides outside available schedule anchors and on other dates');
-assert.match(html, /bead\.style\.top = position \+ 'px'/, 'bead overlays the interpolated schedule position without changing card layout');
+assert.match(html, /bead\.style\.top = \(root\.getBoundingClientRect\(\)\.top \+ position\) \+ 'px'/, 'fixed bead overlays the viewport-aligned interpolated schedule position without changing card layout');
 assert.match(html, /const initialPosition = bead\.dataset\.positioned !== 'true'/, 'first measured position is applied without animation');
 assert.match(html, /bead\.dataset\.positioned = 'true'/, 'later clock updates retain the existing marker transition');
 console.log('left time rail UI integration: assertions passed');
