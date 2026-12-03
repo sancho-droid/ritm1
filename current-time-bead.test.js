@@ -32,7 +32,7 @@ const document = {
     className: '',
     style: { removeProperty(name) { delete this[name]; } },
     dataset: {}, firstChild: beadTextNode, setAttribute() {}, remove() { if (bead === this) bead = null; },
-    getBoundingClientRect: () => ({ left: 0, right: 52, width: 52 }),
+    getBoundingClientRect: () => ({ left: 0, right: 42, width: 42 }),
   }),
   createRange: () => {
     let selectedNode;
@@ -42,7 +42,7 @@ const document = {
       getBoundingClientRect() {
         return selectedNode === railTextNode
           ? { left: railColonLeft, right: railColonLeft + 2 }
-          : { left: 25, right: 27 };
+          : { left: 20, right: 22 };
       },
     };
   },
@@ -93,9 +93,9 @@ assert.equal(collected, 2, 'a resize notification refreshes the cached geometry'
 assert.equal(prepared, 2, 'a resize notification prepares the new interpolation function once');
 assert.equal(positioned, 6);
 
-railColonLeft = 25;
+railColonLeft = 20;
 controller.refreshGeometry();
-assert.equal(bead.style.left, '26px', 'centered time rail keeps the marker aligned at the left viewport edge without a rightward clamp offset');
+assert.equal(bead.style.left, '21px', 'the 5px-shifted rail and current-time bead remain on the same axis at the left viewport edge');
 
 list.querySelector = () => null;
 controller.update();
@@ -106,4 +106,6 @@ assert.equal(bead, null, 'disconnect removes the marker from the scroll host');
 const appCss = readFileSync(new URL('./css/app.css', import.meta.url), 'utf8');
 assert.doesNotMatch(appCss, /\.current-time-bead\{[^}]*transition\s*:/, 'current-time marker must not animate its position');
 assert.match(appCss, /#dayContent\{position:relative\}/, 'the scroll host establishes the marker content coordinate system');
+assert.match(appCss, /\.current-time-bead\{[^}]*min-width:42px;height:22px;padding:0 4px/, 'desktop bead width leaves room for the 5px axis shift without a clamp offset');
+assert.match(appCss, /@media\(max-width:600px\)\{\.current-time-bead\{[^}]*min-width:33px;height:22px;padding:0 2px/, 'mobile bead width leaves room for the 5px axis shift without a clamp offset');
 console.log('current-time bead: marker follows native scroll content without scroll-event chasing');
