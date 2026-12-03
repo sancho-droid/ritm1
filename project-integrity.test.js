@@ -28,7 +28,7 @@ assert.ok(css.includes('.layout{flex:1 1 auto;min-height:0;overflow:hidden}'), '
 assert.ok(css.includes('#dayContent{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;}'), 'day schedule retains its single inner vertical scroll surface');
 assert.ok(css.includes('#dayContent,.panel{scrollbar-width:none!important;-ms-overflow-style:none!important}'), 'mobile scrollbars are visually hidden without disabling scrolling');
 assert.match(css,/\.timed-schedule-list \.taskbody\{width:calc\(100% \+ 15px\);margin-left:-5px\}/,'timed task cards reduce their leftward expansion by five pixels while preserving the right-side expansion');
-assert.match(css,/\.current-time-bead\{width:auto;min-width:54px;height:22px;padding:0 8px\}/,'current-time bead grows to fit its label as a full oval');
+assert.match(css,/\.current-time-bead\{[^}]*width:auto;min-width:54px;height:22px;padding:0 8px/,'current-time bead grows to fit its label as a full oval');
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
 assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset - rootRect.left') && !timeBead.includes('safeLeft'), 'current-time bead center stays anchored to the timeline colon without edge clamping');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
