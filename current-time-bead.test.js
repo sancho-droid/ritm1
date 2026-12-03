@@ -76,8 +76,8 @@ assert.equal(bead.style.display, 'flex', 'marker appears when timed cards define
 assert.equal(bead.style.left, '114px', 'marker center stays aligned to the time-rail colon in scroll-content coordinates');
 const now = new Date();
 const minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-const expectedTop = 200 + 400 * minute / 1439;
-assert.ok(Math.abs(parseFloat(bead.style.top) - expectedTop) < 1, 'marker maps the current clock minute across the first-card top and last-card bottom');
+const expectedTop = 192 + 416 * minute / 1439;
+assert.ok(Math.abs(parseFloat(bead.style.top) - expectedTop) < 1, 'marker maps the full day between 8px outside the first and last card edges');
 assert.match(bead.textContent, /^\d{2}:\d{2}$/);
 
 const firstTop = bead.style.top;
@@ -89,8 +89,8 @@ assert.equal(observed.length, 4, 'scrolling does not remeasure task geometry');
 secondCardBottom = 800;
 observerCallback();
 const refreshedTop = parseFloat(bead.style.top);
-const expectedRefreshedTop = 200 + 600 * minute / 1439;
-assert.ok(Math.abs(refreshedTop - expectedRefreshedTop) < 2, 'resize recalculates the scale when the final card edge moves');
+const expectedRefreshedTop = 192 + 616 * minute / 1439;
+assert.ok(Math.abs(refreshedTop - expectedRefreshedTop) < 2, 'resize recalculates the padded scale when the final card edge moves');
 assert.equal(disconnected, 0, 'geometry refresh keeps the active observer connected');
 
 rootVisible = false;
