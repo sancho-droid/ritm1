@@ -77,7 +77,7 @@ rootTop = 50;
 scrollTop = 50;
 controller.update();
 assert.equal(bead.style.top, '223px', 'marker keeps the same content coordinate while native scrolling moves it with its cards');
-assert.equal(bead.style.top - scrollTop, '173px', 'marker viewport position follows scrollTop without a scroll event or JavaScript animation');
+assert.equal((Number.parseFloat(bead.style.top) - scrollTop) + 'px', '173px', 'marker viewport position follows scrollTop without a scroll event or JavaScript animation');
 assert.equal(collected, 1, 'scrolling does not remeasure every task');
 assert.equal(prepared, 1, 'scrolling reuses the prepared interpolation function');
 assert.equal(positioned, 2);
