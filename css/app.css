@@ -282,7 +282,7 @@ input,select,textarea{font-size:16px}
 @media(max-width:600px){.current-time-bead{width:41px;height:19px;font-size:10px}}
 .drag-time-bead{z-index:10001!important;transition:none}
 .timed-schedule-list>.drag-displaced{transition:transform .12s ease;will-change:transform}
-@media(max-width:600px){.timed-schedule-list .task{grid-template-columns:43px minmax(0,1fr) auto}}
+@media(max-width:600px){.timed-schedule-list .task{grid-template-columns:43px minmax(0,1fr) auto}.timed-schedule-list .schedule-day-boundary{width:43px;flex-basis:43px}}
 @media(max-width:600px){.schedule-list .overlap-task-group{grid-template-columns:43px minmax(0,1fr);column-gap:5px;row-gap:6px}.schedule-list .overlap-task-group>.task{grid-column:2;grid-template-columns:minmax(0,1fr) auto;gap:5px;min-height:58px}.schedule-list .overlap-task-group>.task .taskbody{grid-column:1;padding:9px 8px;min-height:58px}.schedule-list .overlap-task-group>.task .tasktools{grid-column:2;align-self:center}.schedule-list .overlap-task-group>.task .tasktools button{min-width:30px;min-height:34px;padding:4px}}
 
 .time-clear-wrap{position:relative;width:100%}.time-clear-wrap input{width:100%}.time-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;border-radius:8px;background:var(--soft);color:var(--muted);font-size:11px;padding:5px 8px;min-height:28px}
