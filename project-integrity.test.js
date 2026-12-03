@@ -42,12 +42,12 @@ assert.ok(!taskDrag.includes('cardEdgeGap'), 'drag-time scale endpoints match th
 assert.ok(!timeBead.includes('scheduleViewportUpdate') && timeBead.includes("scrollHost.addEventListener?.('scroll', update, { passive: true })"), 'current-time bead follows scroll in viewport coordinates without remeasuring geometry');
 assert.ok(taskDrag.includes('marker.style.top = `${markerViewportY}px`'), 'drag-time bead uses clamped viewport coordinates while following the dragged card');
 assert.ok(taskDrag.includes('const atTop = centerContentY <= minY') && taskDrag.includes('const atBottom = centerContentY >= maxY'), 'drag-time bead remains pinned to both time-scale endpoints outside the card area');
-assert.ok(css.includes('.drag-time-bead{position:fixed!important;z-index:2147483001!important}'), 'drag-time bead uses its own fixed viewport layer');
+assert.ok(css.includes('.drag-time-bead{position:fixed!important;z-index:2147483003!important}'), 'drag-time bead stays above the dragged task card');
 assert.ok(css.includes('.current-time-bead{position:fixed!important;z-index:2147483000!important}'), 'current-time bead stays above and outside the clipped scroll surface');
 const unscheduledDropStart = taskDrag.indexOf('if (!unscheduledList && state.task.time');
 const unscheduledDropBranch = taskDrag.slice(unscheduledDropStart, taskDrag.indexOf('return;', unscheduledDropStart));
 assert.ok(unscheduledDropBranch.includes('updateTimedDragPreview(state, event)') && !unscheduledDropBranch.includes("marker.style.display = 'none'"), 'drag marker remains clamped at 23:59 while crossing unscheduled task cards');
-assert.ok(css.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged task card stays above the current-time bead');
+assert.ok(css.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged task card stays below the drag-time bead');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
 assert.match(app, /daySwipeHost\.addEventListener\('touchstart'/, 'day swipe has a native touch-event path for iOS Safari');
 assert.match(app, /daySwipeHost\.addEventListener\('touchmove'/, 'touch movement updates the day swipe preview');
