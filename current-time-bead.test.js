@@ -123,7 +123,7 @@ const appCss = readFileSync(new URL('./css/app.css', import.meta.url), 'utf8');
 assert.doesNotMatch(appCss, /\.current-time-bead\{[^}]*transition\s*:/, 'current-time marker must not animate its position');
 assert.match(appCss, /\.current-time-bead\{position:fixed!important;z-index:2147483000!important\}/, 'current-time bead is in a viewport overlay above clipped schedule areas');
 assert.match(appCss, /\.drag-ghost\{z-index:2147483002!important\}/, 'the dragged task card remains above the current-time bead');
-assert.match(appCss, /\.modalback\{z-index:10000!important\}/, 'modal overlays remain below the live-time bead layer');
+assert.match(appCss, /\.modalback\{[^}]*z-index:10000!important/, 'modal overlays remain below the live-time bead layer');
 assert.match(appCss, /\.current-time-bead\{[^}]*width:48px;min-width:48px;height:22px;padding:0 4px/, 'desktop current-time bead matches the drag marker width');
 assert.match(appCss, /@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41px;min-width:41px;height:22px;padding:0 2px/, 'mobile current-time bead matches the drag marker width');
 assert.doesNotMatch(readFileSync(new URL('./js/timeline/current-time-bead.js', import.meta.url), 'utf8'), /clampedCenter|minCenter|maxCenter/, 'current-time bead must not shift away from the rail at viewport edges');
