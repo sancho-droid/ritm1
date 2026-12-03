@@ -56,7 +56,12 @@ export function createTaskDragController(deps) {
     pendingDragScroll += delta;
     if (dragScrollFrame) return;
     dragScrollFrame = window.requestAnimationFrame(() => {
-      window.scrollBy(0, pendingDragScroll);
+      const scrollHost = query('#dayContent');
+      if (scrollHost && scrollHost.getBoundingClientRect().height > 0 && scrollHost.scrollHeight > scrollHost.clientHeight + 1) {
+        scrollHost.scrollTop += pendingDragScroll;
+      } else {
+        window.scrollBy(0, pendingDragScroll);
+      }
       pendingDragScroll = 0;
       dragScrollFrame = 0;
     });
@@ -237,11 +242,16 @@ export function createTaskDragController(deps) {
     state.lastX = event.clientX;
     state.lastY = event.clientY;
     if (!state.started) {
-      if (Math.hypot(event.clientX - state.startX, event.clientY - state.startY) > 16) {
+      const deltaX = event.clientX - state.startX;
+      const deltaYFromStart = event.clientY - state.startY;
+      if (Math.hypot(deltaX, deltaYFromStart) > 16) {
         window.clearTimeout(state.timer);
         state.scrolling = true;
       }
-      if (state.scrolling) { event.preventDefault(); queueDragScroll(deltaY); }
+      if (state.scrolling && Math.abs(deltaYFromStart) > Math.abs(deltaX) * 1.15) {
+        event.preventDefault();
+        queueDragScroll(deltaY);
+      }
       return;
     }
     event.preventDefault();
