@@ -30,8 +30,8 @@ assert.ok(css.includes('#dayContent,.panel{scrollbar-width:none!important;-ms-ov
 assert.match(css,/\.timed-schedule-list \.taskbody\{width:calc\(100% \+ 15px\);margin-left:-5px\}/,'timed task cards reduce their leftward expansion by five pixels while preserving the right-side expansion');
 assert.match(css,/\.current-time-bead\{[^}]*width:auto;min-width:54px;height:22px;padding:0 8px/,'current-time bead grows to fit its label as a full oval');
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
-assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset - rootRect.left') && !timeBead.includes('safeLeft'), 'current-time bead center stays anchored to the timeline colon without edge clamping');
-assert.ok(timeBead.includes('document.body.append(bead)'), 'current-time bead is mounted outside the transformed schedule viewport');
+assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset - hostLeft') && !timeBead.includes('safeLeft'), 'current-time bead center stays anchored to the timeline colon in scroll-content coordinates without edge clamping');
+assert.ok(timeBead.includes('scrollHost.append(bead)'), 'current-time bead is mounted inside the native scroll-content layer so it moves with task cards');
 assert.ok(taskDrag.includes('document.body.append(marker)'), 'drag-time bead is mounted outside the transformed schedule viewport');
 assert.ok(taskDrag.includes('marker.style.top = `${centerY}px`'), 'drag-time bead uses viewport coordinates while following the dragged card center');
 assert.ok(css.includes('.drag-time-bead{z-index:10001!important}'), 'drag-time bead remains above the current-time bead');
