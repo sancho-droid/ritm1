@@ -7,6 +7,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
   let refreshScheduled = false;
   let viewportUpdateScheduled = false;
   let scrollHost = null;
+  let currentBead = null;
 
   // Scrolling only changes the timeline's viewport offset. Reuse the measured
   // content-relative time scale instead of measuring every task on every frame.
@@ -41,7 +42,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
 
   function update() {
     const root = $('#scheduledTasks');
-    const bead = document.querySelector('.current-time-bead');
+    const bead = currentBead;
     const list = root?.querySelector('.timed-schedule-list');
     if (!bead || !list) return;
     if (!list.querySelector('.task')) { cachedList = list; cachedAnchors = []; cachedPositionForMinute = null; bead.style.display = 'none'; return; }
@@ -89,8 +90,9 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
 
   function mount(list, divider) {
     const root = $('#scheduledTasks'); root.style.position = 'relative';
-    document.querySelector('.current-time-bead')?.remove?.();
+    currentBead?.remove?.();
     const bead = document.createElement('div'); bead.className = 'current-time-bead'; bead.setAttribute('aria-hidden', 'false');
+    currentBead = bead;
     document.body.append(bead);
     resizeObserver?.disconnect(); resizeObserver = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null;
     if (typeof ResizeObserverImpl === 'function') {
@@ -112,7 +114,8 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     globalThis.window?.removeEventListener?.('resize', scheduleRefresh);
     resizeObserver?.disconnect();
     resizeObserver = null;
-    document.querySelector('.current-time-bead')?.remove?.();
+    currentBead?.remove?.();
+    currentBead = null;
     cachedList = null; cachedAnchors = null; cachedPositionForMinute = null;
     refreshScheduled = false; viewportUpdateScheduled = false;
   }
