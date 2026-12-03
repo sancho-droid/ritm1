@@ -96,13 +96,13 @@ assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:
   'bead uses measured horizontal position without a CSS position transition');
 assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
   'current-time bead position changes immediately during scrolling');
-assert.match(html, /\.current-time-bead\{position:fixed;z-index:10000;width:auto;min-width:54px;height:22px;padding:0 8px\}/, 'the current-time bead retains its agreed oval dimensions in the top-level overlay');
+assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:auto;min-width:54px;height:22px;padding:0 8px\}/, 'the current-time bead retains its agreed oval dimensions inside the scroll-content layer');
 assert.match(html, /\.drag-time-bead\{z-index:10001!important\}/, 'the dragged-card bead stays above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
 assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
 assert.match(html, /const beadColonOffset = \(beadColon\.left \+ beadColon\.right\) \/ 2 - \(beadRect\.left \+ beadRect\.right\) \/ 2/, 'bead alignment compensates for its own colon glyph offset');
-assert.match(html, /const desiredCenter = targetColon - beadColonOffset - rootRect\.left/, 'bead geometric center remains aligned with the actual time-rail colon without edge clamping');
+assert.match(html, /const desiredCenter = targetColon - beadColonOffset - hostLeft/, 'bead geometric center is converted into the scroll host content coordinate system without edge clamping');
 assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{width:41px;/,
   'mobile bead is centered on the 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');
@@ -280,3 +280,7 @@ assert.doesNotMatch(html, /id="deleteConfirmModal"|\$\('#confirmDeleteBtn'\)/,
   'the obsolete single-task delete confirmation UI is removed');
 assert.match(taskDeletion, /function deleteRepeatScope\(item,scope\)\{[^]*?if\(item\.fromEditor\)closeModal\('taskModal'\);\s*persist\(\);/,
   'deleting a recurring occurrence from the editor closes the editor after the scope is applied');
+
+assert.match(html, /scrollHost\.append\(bead\)/, 'current-time marker is mounted in the native scroll-content layer');
+assert.doesNotMatch(html, /addEventListener\('scroll', handleViewportMove/, 'current-time marker does not chase compositor scrolling through JavaScript scroll events');
+assert.match(html, /#dayContent\{position:relative\}/, 'the scroll host establishes a stable content coordinate system for the marker');
