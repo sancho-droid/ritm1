@@ -96,14 +96,14 @@ assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:
   'bead uses measured horizontal position without a CSS position transition');
 assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
   'current-time bead position changes immediately during scrolling');
-assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:auto;min-width:42px;height:22px;padding:0 4px\}/, 'desktop current-time bead matches the 52px time rail');
+assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:48px;min-width:48px;height:22px;padding:0 4px\}/, 'desktop current-time bead matches the drag marker width');
 assert.match(html, /\.drag-time-bead\{z-index:10001!important\}/, 'the dragged-card bead stays above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
 assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
 assert.match(html, /const beadColonOffset = \(beadColon\.left \+ beadColon\.right\) \/ 2 - \(beadRect\.left \+ beadRect\.right\) \/ 2/, 'bead alignment compensates for its own colon glyph offset');
 assert.match(html, /const desiredCenter = targetColon - beadColonOffset - hostLeft/, 'bead geometric center is aligned to the centered rail colon in scroll-content coordinates');
-assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{position:absolute;z-index:10000;width:auto;min-width:33px;height:22px;padding:0 2px/,
+assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{position:absolute;z-index:10000;width:41px;min-width:41px;height:22px;padding:0 2px/,
   'mobile bead matches the centered 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');
 assert.doesNotMatch(html,/class="drag-handle"/, 'task cards no longer show a separate drag button');

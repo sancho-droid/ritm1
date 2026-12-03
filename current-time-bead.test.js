@@ -32,7 +32,7 @@ const document = {
     className: '',
     style: { removeProperty(name) { delete this[name]; } },
     dataset: {}, firstChild: beadTextNode, setAttribute() {}, remove() { if (bead === this) bead = null; },
-    getBoundingClientRect: () => ({ left: 0, right: 42, width: 42 }),
+    getBoundingClientRect: () => ({ left: 0, right: 48, width: 48 }),
   }),
   createRange: () => {
     let selectedNode;
@@ -67,7 +67,7 @@ assert.ok(bead, 'current-time bead is mounted inside the scroll host, not under 
 assert.equal(observed.length, 4, 'observer tracks timeline, divider and individual timeline rows');
 assert.equal(bead.style.display, 'flex', 'marker appears when a task and timeline position exist');
 assert.equal(bead.style.top, '223px', 'marker uses stable scroll-content coordinates');
-assert.equal(bead.style.left, '111px', 'marker center stays on the time-rail colon in scroll-content coordinates');
+assert.equal(bead.style.left, '114px', 'marker center stays on the time-rail colon in scroll-content coordinates with the drag marker width');
 assert.match(bead.textContent, /^\d{2}:\d{2}$/);
 assert.equal(collected, 1, 'timeline geometry is measured on initial mount');
 assert.equal(prepared, 1, 'interpolation data is prepared once when geometry is measured');
@@ -95,7 +95,7 @@ assert.equal(positioned, 6);
 
 railColonLeft = 20;
 controller.refreshGeometry();
-assert.equal(bead.style.left, '21px', 'the 5px-shifted rail and current-time bead remain on the same axis at the left viewport edge');
+assert.equal(bead.style.left, '24px', 'the current-time bead uses the drag marker center alignment without a viewport clamp offset');
 
 list.querySelector = () => null;
 controller.update();
@@ -106,6 +106,7 @@ assert.equal(bead, null, 'disconnect removes the marker from the scroll host');
 const appCss = readFileSync(new URL('./css/app.css', import.meta.url), 'utf8');
 assert.doesNotMatch(appCss, /\.current-time-bead\{[^}]*transition\s*:/, 'current-time marker must not animate its position');
 assert.match(appCss, /#dayContent\{position:relative\}/, 'the scroll host establishes the marker content coordinate system');
-assert.match(appCss, /\.current-time-bead\{[^}]*min-width:42px;height:22px;padding:0 4px/, 'desktop bead width leaves room for the 5px axis shift without a clamp offset');
-assert.match(appCss, /@media\(max-width:600px\)\{\.current-time-bead\{[^}]*min-width:33px;height:22px;padding:0 2px/, 'mobile bead width leaves room for the 5px axis shift without a clamp offset');
-console.log('current-time bead: marker follows native scroll content without scroll-event chasing');
+assert.match(appCss, /\.current-time-bead\{[^}]*width:48px;min-width:48px;height:22px;padding:0 4px/, 'desktop current-time bead matches the drag marker width');
+assert.match(appCss, /@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41px;min-width:41px;height:22px;padding:0 2px/, 'mobile current-time bead matches the drag marker width');
+assert.doesNotMatch(readFileSync(new URL('./js/timeline/current-time-bead.js', import.meta.url), 'utf8'), /clampedCenter|minCenter|maxCenter/, 'current-time bead must not shift away from the rail at viewport edges');
+console.log('current-time bead: matches drag marker horizontal alignment and follows native scroll content');
