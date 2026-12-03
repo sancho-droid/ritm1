@@ -131,7 +131,7 @@ assert.match(storageFacade,/storage\/indexed-db\.js/, 'storage facade delegates 
 assert.match(stateNormalizer,/export function normalizeState/,'persisted state normalization is isolated');
 assert.doesNotMatch(stateNormalizer,/dayBoundaryMigrationVersion|assignDayBoundaryRoles/,'state normalizer does not add sleep/wake boundary metadata');
 assert.match(sw,/\.\/css\/app\.css\?v=20261202-6/,'offline cache includes stylesheet');
-assert.match(sw,/\.\/js\/app\.js\?v=20261202-49/,'offline cache includes application module');
+assert.match(sw,/\.\/js\/app\.js\?v=20261202-50/,'offline cache includes application module');
 assert.match(sw,/\.\/js\/storage\.js\?v=20261202-2/,'offline cache includes storage module');
 assert.match(sw,/\.\/js\/storage\/indexed-db\.js\?v=20261202-1/,'offline cache includes the preserved IndexedDB adapter');
 assert.match(sw,/\.\/js\/storage\/state-normalizer\.js\?v=20261202-4/,'offline cache includes state normalizer');
