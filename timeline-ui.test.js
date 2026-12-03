@@ -78,7 +78,7 @@ assert.match(html, /position === null\) \{ bead\.style\.display = 'none'/, 'bead
 assert.match(html, /document\.body\.append\(bead\)/, 'current-time bead is mounted outside transformed and clipped schedule ancestors');
 assert.match(html, /bead\.style\.top = \(root\.getBoundingClientRect\(\)\.top \+ position\) \+ 'px'/, 'fixed bead overlays the viewport-aligned interpolated schedule position without changing card layout');
 assert.match(html, /const initialPosition = bead\.dataset\.positioned !== 'true'/, 'first measured position is applied without animation');
-assert.match(html, /bead\.dataset\.positioned = 'true'/, 'later clock updates retain the existing marker transition');
+assert.match(html, /bead\.dataset\.positioned = 'true'/, 'the bead records that its initial measured position has been applied');
 console.log('left time rail UI integration: assertions passed');
 
 const desktopRailRule = html.indexOf('.timed-schedule-list .task{grid-template-columns:52px');
@@ -92,8 +92,10 @@ assert.match(html, /TimeEngine\.timeScaleTaskAnchors\(display, duration, cardRec
 assert.match(html, /now\.getSeconds\(\) \/ 60/, 'bead interpolates continuously between minute ticks');
 assert.match(html, /},1000\);/,
   'bead geometry refreshes every second');
-assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;[^}]*transform:translate\(-50%,-50%\)[^}]*transition:top \.9s linear/,
-  'bead uses measured horizontal position and smooth vertical transition');
+assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;[^}]*transform:translate\(-50%,-50%\)/,
+  'bead uses measured horizontal position without a CSS position transition');
+assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
+  'current-time bead position changes immediately during scrolling');
 assert.match(html, /\.current-time-bead\{position:fixed;z-index:10000;width:auto;min-width:54px;height:22px;padding:0 8px\}/, 'the current-time bead retains its agreed oval dimensions in the top-level overlay');
 assert.match(html, /\.drag-time-bead\{z-index:10001!important\}/, 'the dragged-card bead stays above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
