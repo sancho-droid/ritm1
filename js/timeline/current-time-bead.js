@@ -6,7 +6,6 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
   let refreshScheduled = false;
   let scrollHost = null;
   let currentBead = null;
-  const CARD_EDGE_GAP = 8;
 
   function alignHorizontalAxis(list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
@@ -45,8 +44,8 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const hostRect = scrollHost.getBoundingClientRect();
     const origin = hostRect.top + scrollHost.clientTop;
     return {
-      top: top - origin + scrollHost.scrollTop - CARD_EDGE_GAP,
-      bottom: bottom - origin + scrollHost.scrollTop + CARD_EDGE_GAP,
+      top: top - origin + scrollHost.scrollTop,
+      bottom: bottom - origin + scrollHost.scrollTop,
     };
   }
 
