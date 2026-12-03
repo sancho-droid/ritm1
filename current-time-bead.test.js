@@ -6,8 +6,8 @@ let bead = null, observed = [], disconnected = 0, observerCallback;
 let rootVisible = true, scrollTop = 0, secondCardBottom = 600;
 const railTextNode = { nodeType: 3, textContent: '10:00' };
 const rail = { firstChild: railTextNode };
-const cardA = { getBoundingClientRect: () => ({ top: 200, bottom: 260, left: 20, right: 280, width: 260, height: 60 }) };
-const cardB = { getBoundingClientRect: () => ({ top: 500, bottom: secondCardBottom, left: 20, right: 280, width: 260, height: secondCardBottom - 500 }) };
+const cardA = { getBoundingClientRect: () => ({ top: 200 - scrollTop, bottom: 260 - scrollTop, left: 20, right: 280, width: 260, height: 60 }) };
+const cardB = { getBoundingClientRect: () => ({ top: 500 - scrollTop, bottom: secondCardBottom - scrollTop, left: 20, right: 280, width: 260, height: secondCardBottom - 500 }) };
 let cards = [cardA, cardB];
 const list = {
   querySelector: selector => selector === '.task-time-rail' ? rail : null,
@@ -91,7 +91,7 @@ observerCallback();
 const refreshedTop = parseFloat(bead.style.top);
 const expectedRefreshedTop = 200 + 600 * minute / 1439;
 assert.ok(Math.abs(refreshedTop - expectedRefreshedTop) < 2, 'resize recalculates the scale when the final card edge moves');
-assert.equal(disconnected, 1, 'mount replaces any previous observer before observing current cards');
+assert.equal(disconnected, 0, 'geometry refresh keeps the active observer connected');
 
 rootVisible = false;
 controller.update();
@@ -104,7 +104,7 @@ cards = [];
 controller.refreshGeometry();
 assert.equal(bead.style.display, 'none', 'marker hides when no timed task cards remain');
 controller.disconnect();
-assert.equal(disconnected, 2, 'observer can be disconnected cleanly');
+assert.equal(disconnected, 1, 'observer can be disconnected cleanly');
 assert.equal(bead, null, 'disconnect removes the marker from the scroll surface');
 
 const appCss = readFileSync(new URL('./css/app.css', import.meta.url), 'utf8');
