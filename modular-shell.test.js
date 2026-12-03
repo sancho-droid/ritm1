@@ -169,7 +169,7 @@ assert.match(freeGap,/\['Добавить','add'\],\['Для себя','self'\],
 assert.match(sw,/\.\/js\/screens\/free-gap\.js\?v=20261202-1/,'offline cache includes free-time gap renderer');
 assert.match(dayScreen,/export function createDayScreenRenderer/,'day schedule composition is isolated');
 assert.match(dayScreen,/currentTimeBead\.mount\(list,divider\)/,'day screen retains current-time marker mounting');
-assert.match(sw,/\.\/js\/screens\/day-screen\.js\?v=20261202-1/,'offline cache includes day screen renderer');
+assert.match(sw,/\.\/js\/screens\/day-screen\.js\?v=20261203-2/,'offline cache includes day screen renderer');
 assert.match(app,/familyScreen\.render\(\)/,'family tab delegates to its extracted screen renderer');
 assert.match(familyScreen,/export function createFamilyScreenRenderer/,'family screen renderer is isolated');
 assert.match(familyScreen,/export function getSortedFamilyEvents/,'family event ordering is independently testable');
