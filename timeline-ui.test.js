@@ -93,14 +93,14 @@ assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
   'current-time bead position changes immediately during scrolling');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:48px;min-width:48px;height:22px;padding:0 4px\}/, 'desktop current-time bead matches the drag marker width');
 assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483003!important\}/, 'the dragged-card bead stays above the current-time bead in viewport coordinates');
-assert.match(html, /\.current-time-bead\{position:fixed!important;z-index:2147483000!important\}/, 'current-time bead remains outside the clipped card scroll area');
+assert.match(html, /\.current-time-bead\{position:absolute!important;z-index:2147483000!important\}/, 'current-time bead scrolls natively in the same content layer as task cards');
 assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483003!important\}/, 'drag-time bead uses viewport coordinates independently of the live bead');
 assert.match(html, /\.drag-ghost\{z-index:2147483002!important\}/, 'the dragged card remains above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
 assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
 assert.match(html, /const beadColonOffset = \(beadColon\.left \+ beadColon\.right\) \/ 2 - \(beadRect\.left \+ beadRect\.right\) \/ 2/, 'bead alignment compensates for its own colon glyph offset');
-assert.match(html, /const desiredCenter = targetColon - beadColonOffset/, 'bead geometric center stays aligned to the rail colon in viewport coordinates');
+assert.match(html, /const desiredCenterInHost = desiredCenter - hostRect\.left - scrollHost\.clientLeft/, 'bead geometric center is converted from viewport measurement into scroll-host content coordinates');
 assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{position:absolute;z-index:10000;width:41px;min-width:41px;height:22px;padding:0 2px/,
   'mobile bead matches the centered 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');
