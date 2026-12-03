@@ -26,7 +26,8 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const hostRect = scrollHost.getBoundingClientRect();
     // Absolute coordinates are measured in the scroll host's content space.
     const hostLeft = hostRect.left + (scrollHost.clientLeft || 0);
-    bead.style.left = (targetColon - beadColonOffset - hostLeft + (scrollHost.scrollLeft || 0)) + 'px';
+    const desiredCenter = targetColon - beadColonOffset - hostLeft + (scrollHost.scrollLeft || 0);
+    bead.style.left = desiredCenter + 'px';
   }
 
   function update() {
