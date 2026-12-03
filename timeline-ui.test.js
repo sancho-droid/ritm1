@@ -73,7 +73,7 @@ assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculat
 assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
 assert.match(html, /scrollHost\.append\(bead\)/, 'current-time marker is mounted in the native scrolling content');
 assert.match(html, /bead\.style\.top = position \+ 'px'/, 'live bead uses content-relative coordinates and follows native scroll without scroll handlers');
-assert.doesNotMatch(html, /scheduleViewportUpdate|addEventListener\?\.\('scroll'/, 'live bead has no competing scroll-position update loop');
+assert.match(html, /scrollHost\\.addEventListener\\?\\.\\('scroll', update/, 'live bead follows native scroll with a lightweight viewport update');
 console.log('left time rail UI integration: assertions passed');
 
 const desktopRailRule = html.indexOf('.timed-schedule-list .task{grid-template-columns:52px');
@@ -93,7 +93,7 @@ assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
   'current-time bead position changes immediately during scrolling');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:48px;min-width:48px;height:22px;padding:0 4px\}/, 'desktop current-time bead matches the drag marker width');
 assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483001!important\}/, 'the dragged-card bead stays above the current-time bead in viewport coordinates');
-assert.match(html, /\.current-time-bead\{position:absolute!important;z-index:2147483000!important\}/, 'current-time bead moves natively with the card scroll area');
+assert.match(html, /\\.current-time-bead\\{position:fixed!important;z-index:2147483000!important\\}/, 'current-time bead remains outside the clipped card scroll area');
 assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483001!important\}/, 'drag-time bead uses viewport coordinates independently of the live bead');
 assert.match(html, /\.drag-ghost\{z-index:2147483002!important\}/, 'the dragged card remains above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
