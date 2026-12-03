@@ -72,10 +72,10 @@ const controller = createCurrentTimeBeadController({
   requestAnimationFrame: callback => callback(),
 });
 controller.mount(list, {});
-assert.ok(bead, 'current-time bead is mounted in the native scroll surface');
+assert.ok(bead, 'current-time bead is mounted in the unclipped body overlay');
 assert.equal(observed.length, 4, 'observer tracks the list, divider and each visible task card');
 assert.equal(bead.style.display, 'flex', 'marker appears when timed cards define a measurable scale');
-assert.equal(bead.style.left, '114px', 'marker center stays aligned to the time-rail colon in scroll-content coordinates');
+assert.equal(bead.style.left, '114px', 'marker center stays aligned to the time-rail colon in viewport coordinates');
 const now = new Date();
 const minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
 const expectedTop = 200 + 400 * minute / 1439;
