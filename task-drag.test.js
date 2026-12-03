@@ -75,11 +75,11 @@ for (let y=100;y<=1100;y+=37){
 }
 assert.equal(dragRulerMinuteAtPosition(100,1100,100),0);
 assert.equal(dragRulerMinuteAtPosition(100,1100,1100),1439);
-assert.equal(dragRulerMinuteAtPosition(100,1100,99),null);
-assert.equal(dragRulerMinuteAtPosition(100,1100,1101),null);
+assert.equal(dragRulerMinuteAtPosition(100,1100,99),0,'dragging above the first card clamps to 00:00');
+assert.equal(dragRulerMinuteAtPosition(100,1100,1101),1439,'dragging below the last card clamps to 23:59');
 assert.equal(dragRulerMinuteAtPosition(100,100,100),null);
 assert.equal(dragRulerMinuteAtPosition(Number.NaN,1100,100),null);
-console.log('task drag: direct fixed-ruler interpolation assertions passed');
+console.log('task drag: clamped card-edge ruler interpolation assertions passed');
 
 
 const measuredRects=[];
