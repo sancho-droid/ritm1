@@ -132,7 +132,7 @@ export function createTaskDragController(deps) {
     window.clearTimeout(state.timer);
     {
       const start = query('.schedule-day-boundary-start', query('#scheduledTasks'));
-      const end = query('.schedule-day-boundary-end', query('#dayContent'));
+      const end = query('.schedule-day-boundary-end', query('#scheduledTasks'));
       const list = query('.timed-schedule-list', query('#scheduledTasks'));
       const startRect = start?.getBoundingClientRect(), endRect = end?.getBoundingClientRect(), listRect = list?.getBoundingClientRect();
       state.dragScaleTop = (startRect?.top ?? listRect?.top ?? NaN) + window.scrollY;
