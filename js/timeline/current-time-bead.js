@@ -5,9 +5,20 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
   let cachedAnchors = null;
   let cachedPositionForMinute = null;
   let refreshScheduled = false;
+  let viewportUpdateScheduled = false;
   let scrollHost = null;
   let currentBead = null;
-  const handleViewportMove = () => scheduleRefresh();
+
+  // Scrolling only changes the timeline's viewport offset. Reuse the measured
+  // content-relative time scale instead of measuring every task on every frame.
+  const handleViewportMove = () => {
+    if (viewportUpdateScheduled) return;
+    viewportUpdateScheduled = true;
+    raf(() => {
+      viewportUpdateScheduled = false;
+      update();
+    });
+  };
 
   function alignHorizontalAxis(root, list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
@@ -55,7 +66,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
 
   function refreshGeometry() {
     const root = $('#scheduledTasks');
-    const bead = currentBead;
+    const bead = document.querySelector('.current-time-bead');
     const list = root?.querySelector('.timed-schedule-list');
     if (!bead || !list) return;
     cachedList = list;
@@ -92,10 +103,21 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     scrollHost = root.closest?.('#dayContent') || document.querySelector?.('#dayContent') || null;
     scrollHost?.addEventListener('scroll', handleViewportMove, { passive: true });
     globalThis.window?.addEventListener?.('scroll', handleViewportMove, { passive: true });
-    globalThis.window?.addEventListener?.('resize', handleViewportMove, { passive: true });
+    globalThis.window?.addEventListener?.('resize', scheduleRefresh, { passive: true });
     scheduleRefresh();
   }
 
-  function disconnect() { scrollHost?.removeEventListener('scroll', handleViewportMove); scrollHost = null; globalThis.window?.removeEventListener?.('scroll', handleViewportMove); globalThis.window?.removeEventListener?.('resize', handleViewportMove); resizeObserver?.disconnect(); resizeObserver = null; currentBead?.remove?.(); currentBead = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null; refreshScheduled = false; }
+  function disconnect() {
+    scrollHost?.removeEventListener('scroll', handleViewportMove);
+    scrollHost = null;
+    globalThis.window?.removeEventListener?.('scroll', handleViewportMove);
+    globalThis.window?.removeEventListener?.('resize', scheduleRefresh);
+    resizeObserver?.disconnect();
+    resizeObserver = null;
+    currentBead?.remove?.();
+    currentBead = null;
+    cachedList = null; cachedAnchors = null; cachedPositionForMinute = null;
+    refreshScheduled = false; viewportUpdateScheduled = false;
+  }
   return { mount, update, refreshGeometry, disconnect };
 }
