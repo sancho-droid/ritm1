@@ -26,7 +26,10 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const beadColonOffset = (beadColon.left + beadColon.right) / 2 - (beadRect.left + beadRect.right) / 2;
     const targetColon = (railColon.left + railColon.right) / 2;
     const desiredCenter = targetColon - beadColonOffset;
-    bead.style.left = desiredCenter + 'px';
+    const viewportWidth = document.documentElement?.clientWidth || globalThis.window?.innerWidth || desiredCenter * 2;
+    const halfWidth = beadRect.width / 2;
+    const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenter));
+    bead.style.left = clampedCenter + 'px';
   }
 
   function measureBounds(list) {
