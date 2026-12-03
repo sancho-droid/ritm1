@@ -25,8 +25,9 @@ export function findDragInsertionIndex(items, centerY, getRect) {
 }
 
 export function dragRulerMinuteAtPosition(top, bottom, y) {
-  if (!Number.isFinite(top) || !Number.isFinite(bottom) || !Number.isFinite(y) || bottom <= top || y < top || y > bottom) return null;
-  return (y - top) * 1439 / (bottom - top);
+  if (!Number.isFinite(top) || !Number.isFinite(bottom) || !Number.isFinite(y) || bottom <= top) return null;
+  const clampedY = Math.max(top, Math.min(bottom, y));
+  return (clampedY - top) * 1439 / (bottom - top);
 }
 
 export function snapDragMinute(minute) {
@@ -131,12 +132,18 @@ export function createTaskDragController(deps) {
     state.scrolling = false;
     window.clearTimeout(state.timer);
     {
-      const start = query('.schedule-day-boundary-start', query('#scheduledTasks'));
-      const end = query('.schedule-day-boundary-end', query('#scheduledTasks'));
       const list = query('.timed-schedule-list', query('#scheduledTasks'));
-      const startRect = start?.getBoundingClientRect(), endRect = end?.getBoundingClientRect(), listRect = list?.getBoundingClientRect();
-      state.dragScaleTop = (startRect?.top ?? listRect?.top ?? NaN) + window.scrollY;
-      state.dragScaleBottom = (endRect?.top ?? listRect?.bottom ?? NaN) + window.scrollY;
+      const host = query('#dayContent');
+      const hostRect = host?.getBoundingClientRect();
+      const cards = [...(list?.querySelectorAll('.taskbody') || [])]
+        .map(card => card.getBoundingClientRect())
+        .filter(rect => rect.width > 0 && rect.height > 0);
+      const toContentY = y => host && hostRect
+        ? y - hostRect.top - host.clientTop + host.scrollTop
+        : y + window.scrollY;
+      state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) : NaN;
+      state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) : NaN;
+      state.dragScrollHost = host || null;
     }
     if (state.source.closest('.unscheduled-list')) {
       const reference = query('.timed-schedule-list .taskbody', query('#scheduledTasks'));
@@ -209,16 +216,29 @@ export function createTaskDragController(deps) {
     if (!Number.isFinite(minY) || !Number.isFinite(maxY) || maxY <= minY) { state.previewTime = null; marker.style.display = 'none'; return; }
     const topY = event.clientY - state.grabOffsetY;
     const centerY = topY + state.ghostHeight / 2;
-    const centerDocumentY = centerY + window.scrollY;
+    const host = state.dragScrollHost;
+    const hostRect = host?.getBoundingClientRect();
+    const centerContentY = host && hostRect
+      ? centerY - hostRect.top - host.clientTop + host.scrollTop
+      : centerY + window.scrollY;
     const rootRect = root.getBoundingClientRect();
-    const inside = centerDocumentY >= minY && centerDocumentY <= maxY && event.clientX >= rootRect.left && event.clientX <= rootRect.right;
-    if (!inside) { state.previewTime = null; marker.style.display = 'none'; return; }
-    const minute = dragRulerMinuteAtPosition(minY, maxY, centerDocumentY);
+    if (event.clientX < rootRect.left || event.clientX > rootRect.right) {
+      state.previewTime = null;
+      marker.style.display = 'none';
+      return;
+    }
+    const minute = dragRulerMinuteAtPosition(minY, maxY, centerContentY);
     if (minute === null) { state.previewTime = null; marker.style.display = 'none'; return; }
-    const snapped = snapDragMinute(minute);
+    const atTop = centerContentY <= minY;
+    const atBottom = centerContentY >= maxY;
+    const snapped = atTop ? 0 : atBottom ? 1439 : snapDragMinute(minute);
     state.previewTime = TimeEngine.formatClock(snapped);
     if (marker.textContent !== state.previewTime) marker.textContent = state.previewTime;
-    marker.style.top = `${centerY}px`;
+    const clampedContentY = Math.max(minY, Math.min(maxY, centerContentY));
+    const markerViewportY = host && hostRect
+      ? hostRect.top + host.clientTop + clampedContentY - host.scrollTop
+      : clampedContentY - window.scrollY;
+    marker.style.top = `${markerViewportY}px`;
     marker.style.display = 'flex';
   }
 
