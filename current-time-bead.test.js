@@ -78,7 +78,7 @@ const now = new Date();
 const minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
 const expectedTop = 200 + 400 * minute / 1439;
 assert.ok(Math.abs(parseFloat(bead.style.top) - expectedTop) < 1, 'marker maps the current clock minute across the first-card top and last-card bottom');
-assert.match(bead.textContent, /^\\d{2}:\\d{2}$/);
+assert.match(bead.textContent, /^\d{2}:\d{2}$/);
 
 const firstTop = bead.style.top;
 scrollTop = 50;
