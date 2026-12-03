@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createCurrentTimeBeadController } from './js/timeline/current-time-bead.js';
 
 let bead, observed = [], disconnected = 0, collected = 0, prepared = 0, positioned = 0, observerCallback;
-let rootTop = 100, scrollTop = 0, railColonLeft = 110;
+let rootTop = 100, scrollTop = 0, railColonLeft = 110, rootVisible = true;
 const childA = {}, childB = {};
 const railTextNode = { nodeType: 3, textContent: '10:00' };
 const beadTextNode = { nodeType: 3, textContent: '12:34' };
@@ -25,7 +25,7 @@ const root = {
   style: {}, append() { throw new Error('current-time bead must be mounted in the scroll-content layer'); },
   closest: selector => selector === '#dayContent' ? scrollHost : null,
   querySelector(selector) { return selector === '.timed-schedule-list' ? list : null; },
-  getBoundingClientRect: () => ({ top: rootTop, left: 100 }),
+  getBoundingClientRect: () => ({ top: rootTop, left: 100, width: rootVisible ? 320 : 0, height: rootVisible ? 800 : 0 }),
 };
 globalThis.Node = { TEXT_NODE: 3 };
 globalThis.window = {
@@ -104,6 +104,12 @@ assert.equal(positioned, 6);
 railColonLeft = 20;
 controller.refreshGeometry();
 assert.equal(bead.style.left, '24px', 'the current-time bead uses the drag marker center alignment without a viewport clamp offset');
+rootVisible = false;
+controller.update();
+assert.equal(bead.style.display, 'none', 'the body overlay hides when the planner screen is not visible');
+rootVisible = true;
+controller.update();
+assert.equal(bead.style.display, 'flex', 'the body overlay returns when the planner screen becomes visible again');
 
 list.querySelector = () => null;
 controller.update();
