@@ -211,11 +211,11 @@ assert.deepEqual(
     earlyRailTask,
     {time:'22:00',duration:90}
   ],railNow),
-  {start:360,end:1410},
-  'dynamic bounds use first displayed time and final scheduled end'
+  {start:0,end:1439},
+  'the visible timeline always spans the full day, regardless of first task or early completion'
 );
-assert.deepEqual(timeScaleBounds([{time:'23:00',duration:120}],railNow),{start:1380,end:1500},'overnight task extends the dynamic end boundary past midnight');
-assert.deepEqual(timeScaleBounds([{time:'12:00',duration:180,scheduleMode:'parallel'}],railNow),{start:720,end:721},'parallel tasks do not extend the occupied time scale');
+assert.deepEqual(timeScaleBounds([{time:'23:00',duration:120}],railNow),{start:0,end:1439},'overnight tasks remain inside the fixed visible day boundary');
+assert.deepEqual(timeScaleBounds([{time:'12:00',duration:180,scheduleMode:'parallel'}],railNow),{start:0,end:1439},'parallel tasks use the same fixed full-day scale');
 assert.equal(timeScaleBounds([{name:'no time',time:''}],railNow),null,'no timed tasks means no visible scale range');
 console.log('left time rail labels and dynamic bounds: assertions passed');
 
