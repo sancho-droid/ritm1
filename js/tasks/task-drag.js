@@ -313,7 +313,7 @@ export function createTaskDragController(deps) {
       state.reorder = false;
       clearDragDisplacement();
       state.previewTime = null;
-      if (state.marker) state.marker.style.display = 'none';
+      updateTimedDragPreview(state, event);
       return;
     }
     state.reorder = false;
