@@ -672,8 +672,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 .drag-time-bead{z-index:10001!important}
 @media(max-width:600px){.current-time-bead{position:absolute;z-index:10000;width:41px;min-width:41px;height:22px;padding:0 2px;font-size:10px}.drag-time-bead{z-index:10001!important}}
 
-/* Move the complete time axis left without changing task-card geometry. The live and drag beads anchor to this rail's measured colon. */
-.timed-schedule-list .task-time-rail{transform:translateX(-5px)}
+/* Keep the time rail on its grid center: the live bead shares this axis and must not be clamped away from it. */
 
 /* The live-time bead is a child of #dayContent and scrolls with the task cards natively. */
 .current-time-bead{position:absolute!important;z-index:2147483000!important}
