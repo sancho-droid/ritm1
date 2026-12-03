@@ -85,13 +85,13 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
       resizeObserver.observe(list); resizeObserver.observe(divider);
       for (const item of list.children) resizeObserver.observe(item);
     }
-    scrollHost = root.closest('#dayContent') || document.querySelector('#dayContent');
+    scrollHost = root.closest?.('#dayContent') || document.querySelector?.('#dayContent') || null;
     scrollHost?.addEventListener('scroll', handleViewportMove, { passive: true });
-    window.addEventListener('scroll', handleViewportMove, { passive: true });
-    window.addEventListener('resize', handleViewportMove, { passive: true });
+    globalThis.window?.addEventListener?.('scroll', handleViewportMove, { passive: true });
+    globalThis.window?.addEventListener?.('resize', handleViewportMove, { passive: true });
     scheduleRefresh();
   }
 
-  function disconnect() { scrollHost?.removeEventListener('scroll', handleViewportMove); scrollHost = null; window.removeEventListener('scroll', handleViewportMove); window.removeEventListener('resize', handleViewportMove); resizeObserver?.disconnect(); resizeObserver = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null; refreshScheduled = false; }
+  function disconnect() { scrollHost?.removeEventListener('scroll', handleViewportMove); scrollHost = null; globalThis.window?.removeEventListener?.('scroll', handleViewportMove); globalThis.window?.removeEventListener?.('resize', handleViewportMove); resizeObserver?.disconnect(); resizeObserver = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null; refreshScheduled = false; }
   return { mount, update, refreshGeometry, disconnect };
 }
