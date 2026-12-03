@@ -133,7 +133,7 @@ assert.match(dragController,/const atTop = centerContentY <= minY/, 'dragging ab
 assert.match(dragController,/const atBottom = centerContentY >= maxY/, 'dragging below the last card pins the bead to 23:59');
 assert.match(dragController,/marker\.style\.left = `\$\{targetColon - markerColonOffset\}px`/, 'fixed drag bead stays aligned to the actual time-rail colon');
 assert.match(dragController,/Math\.round\(minute \/ 5\) \* 5/, 'drag preview snaps to five-minute increments');
-assert.match(dragController,/dragRulerMinuteAtPosition\(minY, maxY, centerDocumentY\)/,'drag preview uses direct interpolation over its fixed ruler');
+assert.match(dragController,/dragRulerMinuteAtPosition\(minY, maxY, centerContentY\)/,'drag preview uses clamped interpolation over the card-edge ruler');
 assert.doesNotMatch(dragController,/TimeEngine\.timeScaleMinuteAtPosition/,'drag preview no longer sorts a two-point ruler on every pointer movement');
 assert.doesNotMatch(dragController,/TimeEngine\.timeScalePosition\(anchors, snapped\)/, 'preview time snapping does not reposition the bead away from the dragged card');
 assert.match(dragController,/function dragItemRect\(item\)/, 'drag geometry can ignore temporary visual transforms');
