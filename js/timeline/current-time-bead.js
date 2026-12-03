@@ -25,7 +25,6 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const beadRect = bead.getBoundingClientRect();
     const beadColonOffset = (beadColon.left + beadColon.right) / 2 - (beadRect.left + beadRect.right) / 2;
     const targetColon = (railColon.left + railColon.right) / 2;
-    const hostRect = scrollHost.getBoundingClientRect();
     const desiredCenter = targetColon - beadColonOffset;
     bead.style.left = desiredCenter + 'px';
   }
