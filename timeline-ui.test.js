@@ -77,7 +77,7 @@ assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the l
 assert.match(html, /position === null\) \{ bead\.style\.display = 'none'/, 'bead hides outside available schedule anchors and on other dates');
 assert.match(html, /document\.body\.append\(bead\)/, 'current-time marker is mounted in the body overlay outside clipped scroll content');
 assert.match(html, /bead\.style\.top = \(rootRect\.top \+ position\) \+ 'px'/, 'body overlay preserves the same root-relative timeline position in viewport coordinates');
-assert.match(html, /function scheduleViewportUpdate\\(\\)/, 'body overlay tracks scroll through a lightweight viewport-only update');
+assert.match(html, /function scheduleViewportUpdate\(\)/, 'body overlay tracks scroll through a lightweight viewport-only update');
 console.log('left time rail UI integration: assertions passed');
 
 const desktopRailRule = html.indexOf('.timed-schedule-list .task{grid-template-columns:52px');
