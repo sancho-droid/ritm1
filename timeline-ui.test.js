@@ -71,9 +71,9 @@ assert.match(html, /item\.dataset\.startMinute/);
 assert.match(html, /const card = item\.querySelector\('\.taskbody'\) \|\| item/);
 assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculates after task-card geometry changes');
 assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
-assert.match(html, /document\.body\.append\(bead\)/, 'current-time marker is mounted in the unclipped body overlay');
-assert.match(html, /scrollHost\.addEventListener\?\.\('scroll', update/, 'live bead follows native scroll with a lightweight viewport update');
-assert.match(html, /viewportPosition = hostRect\.top \+ scrollHost\.clientTop \+ contentPosition - scrollHost\.scrollTop/, 'live bead converts content position into viewport coordinates');
+assert.match(html, /scrollHost\.append\(bead\)/, 'current-time marker is mounted in the native scroll-content layer');
+assert.doesNotMatch(html, /scrollHost\.addEventListener/, 'live bead does not need JavaScript scroll-event positioning');
+assert.match(html, /bead\.style\.top = contentPosition \+ 'px'/, 'live bead keeps a stable content coordinate while native scrolling moves it with the cards');
 console.log('left time rail UI integration: assertions passed');
 
 const desktopRailRule = html.indexOf('.timed-schedule-list .task{grid-template-columns:52px');
