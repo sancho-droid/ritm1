@@ -149,7 +149,7 @@ let daySwipeStart=null;const daySwipeHost=$('#dayView'),daySwipeEl=$('#dayConten
 const daySwipeExcluded='.planner-date-sticky,button,input,textarea,select,.drag-ghost,.tasktools,.free-time-action,.task-action-menu';
 function resetDaySwipe(){daySwipeStart=null;daySwipeEl.classList.remove('swipe-preview');daySwipeEl.style.transform=''}
 function startDaySwipe(x,y,id,target){if(target?.closest?.(daySwipeExcluded))return;daySwipeStart={x,y,id};daySwipeEl.classList.add('swipe-preview')}
-function moveDaySwipe(x,y,id){if(!daySwipeStart||daySwipeStart.id!==id)return;const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;if(Math.abs(dx)>Math.abs(dy)*1.15)daySwipeEl.style.transform='translateX('+dx+'px)'}
+function moveDaySwipe(x,y,id){if(!daySwipeStart||daySwipeStart.id!==id)return;if(taskDrag.getTouchDragState()?.started){resetDaySwipe();return}const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;if(Math.abs(dx)>Math.abs(dy)*1.15)daySwipeEl.style.transform='translateX('+dx+'px)'}
 function finishDaySwipe(x,y,id){if(!daySwipeStart||daySwipeStart.id!==id)return;const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;resetDaySwipe();if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){selected=addDays(selected,dx<0?1:-1);render()}}
 function cancelDaySwipe(id){if(daySwipeStart&& (id===undefined||daySwipeStart.id===id))resetDaySwipe()}
 // Pointer events cover mouse/stylus; iOS and other touch browsers use native touch events.
