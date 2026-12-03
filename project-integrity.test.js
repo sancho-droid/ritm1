@@ -37,6 +37,7 @@ assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar
 assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset') && timeBead.includes('bead.style.left = (desiredCenter - hostRect.left - scrollHost.clientLeft + scrollHost.scrollLeft) + \'px\''), 'current-time bead aligns to the time rail in scroll-content coordinates');
 assert.ok(timeBead.includes('scrollHost.append(bead)'), 'current-time bead is mounted inside the native scroll surface');
 assert.ok(timeBead.includes('const ratio = minute / TimeEngine.DAY_END_MINUTES'), 'current-time bead maps the full day onto the measured card edges');
+assert.ok(!timeBead.includes('CARD_EDGE_GAP') && !taskDrag.includes('cardEdgeGap'), 'the full-day scale has no artificial padding beyond the task-card edges');
 assert.ok(timeBead.includes('top: top - origin + scrollHost.scrollTop') && timeBead.includes('bottom: bottom - origin + scrollHost.scrollTop'), 'current-time bead scale starts and ends exactly at the outer task-card edges');
 assert.ok(taskDrag.includes('state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) : NaN') && taskDrag.includes('state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) : NaN'), 'drag-time scale uses the exact outer task-card edges without extra padding');
 assert.ok(!timeBead.includes('scheduleViewportUpdate') && !timeBead.includes("addEventListener?.('scroll'"), 'current-time bead has no competing scroll event positioning loop');
