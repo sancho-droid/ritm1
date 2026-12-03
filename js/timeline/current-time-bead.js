@@ -26,9 +26,8 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const beadRect = bead.getBoundingClientRect();
     const beadColonOffset = (beadColon.left + beadColon.right) / 2 - (beadRect.left + beadRect.right) / 2;
     const targetColon = (railColon.left + railColon.right) / 2;
-    const hostRect = scrollHost.getBoundingClientRect();
     const desiredCenter = targetColon - beadColonOffset;
-    bead.style.left = (desiredCenter - hostRect.left - scrollHost.clientLeft + scrollHost.scrollLeft) + 'px';
+    bead.style.left = desiredCenter + 'px';
   }
 
   function measureBounds(list) {
@@ -79,8 +78,10 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     }
     const minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
     const ratio = minute / TimeEngine.DAY_END_MINUTES;
-    const position = cachedBounds.top + (cachedBounds.bottom - cachedBounds.top) * ratio;
-    bead.style.top = position + 'px';
+    const contentPosition = cachedBounds.top + (cachedBounds.bottom - cachedBounds.top) * ratio;
+    const hostRect = scrollHost.getBoundingClientRect();
+    const viewportPosition = hostRect.top + scrollHost.clientTop + contentPosition - scrollHost.scrollTop;
+    bead.style.top = viewportPosition + 'px';
     bead.style.display = 'flex';
   }
 
@@ -129,7 +130,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     currentBead = bead;
     scrollHost = root.closest?.('#dayContent') || document.querySelector?.('#dayContent');
     if (!scrollHost) throw new Error('Current-time marker requires the #dayContent scroll host');
-    scrollHost.append(bead);
+    document.body.append(bead);
     cachedList = null;
     cachedBounds = null;
     if (typeof ResizeObserverImpl === 'function') {
@@ -138,6 +139,8 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
       if (divider) resizeObserver.observe(divider);
       for (const card of list.querySelectorAll('.taskbody')) resizeObserver.observe(card);
     }
+    scrollHost.removeEventListener?.('scroll', update);
+    scrollHost.addEventListener?.('scroll', update, { passive: true });
     globalThis.window?.removeEventListener?.('resize', scheduleRefresh);
     globalThis.window?.addEventListener?.('resize', scheduleRefresh, { passive: true });
     scheduleRefresh();
@@ -145,6 +148,7 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
 
   function disconnect() {
     globalThis.window?.removeEventListener?.('resize', scheduleRefresh);
+    scrollHost?.removeEventListener?.('scroll', update);
     resizeObserver?.disconnect();
     resizeObserver = null;
     currentBead?.remove?.();
