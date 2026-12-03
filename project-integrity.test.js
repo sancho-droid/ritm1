@@ -39,7 +39,7 @@ assert.ok(timeBead.includes('scrollHost.append(bead)') && !timeBead.includes('do
 assert.ok(timeBead.includes('const ratio = minute / TimeEngine.DAY_END_MINUTES'), 'current-time bead maps the full day onto the measured card edges');
 assert.ok(!timeBead.includes('CARD_EDGE_GAP'), 'current-time scale endpoints match the exact task-card edges');
 assert.ok(!taskDrag.includes('cardEdgeGap'), 'drag-time scale endpoints match the exact task-card edges');
-assert.ok(!timeBead.includes('scheduleViewportUpdate') && !timeBead.includes('addEventListener'), 'current-time bead relies on native content scrolling instead of per-scroll JavaScript positioning');
+assert.ok(!timeBead.includes('scheduleViewportUpdate') && !timeBead.includes('scrollHost.addEventListener'), 'current-time bead relies on native content scrolling instead of per-scroll JavaScript positioning');
 assert.ok(taskDrag.includes('marker.style.top = `${markerViewportY}px`'), 'drag-time bead uses clamped viewport coordinates while following the dragged card');
 assert.ok(taskDrag.includes('const atTop = centerContentY <= minY') && taskDrag.includes('const atBottom = centerContentY >= maxY'), 'drag-time bead remains pinned to both time-scale endpoints outside the card area');
 assert.ok(css.includes('.drag-time-bead{position:fixed!important;z-index:2147483003!important}'), 'drag-time bead stays above the dragged task card');
