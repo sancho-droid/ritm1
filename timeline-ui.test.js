@@ -44,7 +44,11 @@ assert.match(html, /range\.textContent=end&&end!==t\.time\?t\.time\+' – '\+end
 assert.match(html, /rail\.className='task-time-rail'/);
 assert.match(html, /TimeEngine\.timelineTimeForTask\(t,new Date\(\)\)/);
 assert.match(html, /TimeEngine\.timeScaleBounds\(timed, now\)/, 'the visible timeline bounds use one consistent render timestamp');
+assert.match(html, /dayStartBoundary\.textContent='00:00'/, 'the visible timeline begins at 00:00');
 assert.match(html, /dayStartBoundary\.dataset\.minute=timeScale\?String\(timeScale\.start\):''/);
+assert.match(html, /dayEndBoundary\.textContent='23:59'/, 'the visible timeline ends at 23:59');
+assert.match(html, /list\.append\(dayEndBoundary\)/, 'the lower boundary is inside the timed-task list');
+assert.doesNotMatch(html, /divider\.append\(dayEndBoundary\)/, 'the lower boundary never enters the untimed-task area');
 assert.match(html, /dayEndBoundary\.dataset\.minute=timeScale\?String\(timeScale\.end\):''/);
 assert.match(html, /completionKind:occurrence\?\.completionKind\?\?task\.completionKind/);
 assert.match(html, /completionKind:occurrence\.completionKind\?\?task\.completionKind/);
