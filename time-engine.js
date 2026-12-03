@@ -71,19 +71,13 @@ export function timelineTimeForTask(task,now=new Date()){
   return completedBeforeSchedule&&completionIsPast?task.actualTime:task.time;
 }
 
-/** Dynamic hidden boundaries for the visible timed-task range, not a 24-hour scale. */
-export function timeScaleBounds(tasks,now=new Date()){
-  let start=Infinity,end=-Infinity;
-  for(const task of tasks||[]){
-    const planned=parseClock(task?.time);
-    if(planned===null)continue;
-    const label=parseClock(timelineTimeForTask(task,now)??task.time);
-    if(label!==null)start=Math.min(start,label);
-    end=Math.max(end,planned+(task?.scheduleMode==='parallel'?1:durationOf(task)));
-  }
-  return Number.isFinite(start)&&Number.isFinite(end)?{start,end}:null;
+/** Fixed full-day bounds for the visible timed-task area: 00:00 through 23:59. */
+export function timeScaleBounds(tasks){
+  return (tasks||[]).some(task=>parseClock(task?.time)!==null)
+    ?{start:DAY_START_MINUTES,end:DAY_END_MINUTES}
+    :null;
 }
-/** Map the current clock minute onto the dynamic visible time range. */
+/** Map the current clock minute onto the fixed full-day time range. */
 export function timeScaleRatio(start,end,minute){if(!Number.isFinite(start)||!Number.isFinite(end)||!Number.isFinite(minute)||end<=start||minute<start||minute>end)return null;return (minute-start)/(end-start)}
 
 /** Build visual anchors for a task's actual timeline geometry. */

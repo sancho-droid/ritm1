@@ -30,8 +30,8 @@ const dragController = readFileSync(new URL('./js/tasks/task-drag.js', import.me
 const taskDeletion = readFileSync(new URL('./js/tasks/task-deletion.js', import.meta.url), 'utf8');
 const serviceWorker = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
 assert.match(html, /const seed=\{tasks:\[\],family:\[\],lists:\[\]\}/, 'a fresh install starts with empty personal and family lists, not demo records');
-assert.match(html, /import \* as TimeEngine from '\.\.\/time-engine\.js\?v=20261202-2'/);
-assert.match(serviceWorker, /'\.\/time-engine\.js\?v=20261202-2'/, 'service worker precaches the versioned module URL used by the app');
+assert.match(html, /import \* as TimeEngine from '\.\.\/time-engine\.js\?v=20261202-3'/);
+assert.match(serviceWorker, /'\.\/time-engine\.js\?v=20261202-3'/, 'service worker precaches the versioned module URL used by the app');
 assert.match(html, /\.timed-schedule-list \.task\{grid-template-columns:52px minmax\(0,1fr\) auto\}/);
 assert.match(html, /\.timed-schedule-list \.taskbody\{grid-column:2\}/);
 assert.match(html, /\.timed-schedule-list \.tasktools\{grid-column:3\}/);
@@ -44,7 +44,11 @@ assert.match(html, /range\.textContent=end&&end!==t\.time\?t\.time\+' – '\+end
 assert.match(html, /rail\.className='task-time-rail'/);
 assert.match(html, /TimeEngine\.timelineTimeForTask\(t,new Date\(\)\)/);
 assert.match(html, /TimeEngine\.timeScaleBounds\(timed, now\)/, 'the visible timeline bounds use one consistent render timestamp');
+assert.match(html, /dayStartBoundary\.textContent='00:00'/, 'the visible timeline begins at 00:00');
 assert.match(html, /dayStartBoundary\.dataset\.minute=timeScale\?String\(timeScale\.start\):''/);
+assert.match(html, /dayEndBoundary\.textContent='23:59'/, 'the visible timeline ends at 23:59');
+assert.match(html, /list\.append\(dayEndBoundary\)/, 'the lower boundary is inside the timed-task list');
+assert.doesNotMatch(html, /divider\.append\(dayEndBoundary\)/, 'the lower boundary never enters the untimed-task area');
 assert.match(html, /dayEndBoundary\.dataset\.minute=timeScale\?String\(timeScale\.end\):''/);
 assert.match(html, /completionKind:occurrence\?\.completionKind\?\?task\.completionKind/);
 assert.match(html, /completionKind:occurrence\.completionKind\?\?task\.completionKind/);
