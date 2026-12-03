@@ -16,9 +16,9 @@ const appEntry = html.match(/<script\s+type="module"\s+src="([^"]*js\/app\.js\?v
 assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
-assert.match(sw, /const CACHE = 'ritm-v1111-current-time-bead-overlay'/, 'native-scroll marker update increments the Service Worker cache generation');
+assert.match(sw, /const CACHE = 'ritm-v1112-current-time-bead-top-layer'/, 'native-scroll marker update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
-assert.ok(html.includes('./css/app.css?v=20261203-11'), 'HTML loads the current stylesheet version');
+assert.ok(html.includes('./css/app.css?v=20261203-12'), 'HTML loads the current stylesheet version');
 assert.ok(sw.includes("'./css/app.css?v=20261203-11'"), 'Service Worker precaches the current stylesheet URL');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261203-9'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
@@ -41,9 +41,9 @@ assert.ok(timeBead.includes("scrollHost.addEventListener?.('scroll', scheduleVie
 assert.ok(timeBead.includes("addEventListener?.('scroll', scheduleViewportUpdate"), 'body-level bead follows document scrolling');
 assert.ok(timeBead.includes("bead.style.top = (rootRect.top + position) + 'px'"), 'body-level bead preserves the root-relative time position');
 assert.ok(taskDrag.includes('marker.style.top = `${centerY}px`'), 'drag-time bead uses viewport coordinates while following the dragged card center');
-assert.ok(css.includes('.drag-time-bead{z-index:10001!important}'), 'drag-time bead remains above the current-time bead');
-assert.ok(css.includes('.current-time-bead{position:fixed!important;z-index:10000!important}'), 'current-time bead escapes clipping and overlays schedule regions');
-assert.ok(css.includes('.drag-ghost{z-index:10002!important}'), 'dragged task card stays above the current-time bead');
+assert.ok(css.includes('.drag-time-bead{z-index:2147483001!important}'), 'drag-time bead remains above the current-time bead');
+assert.ok(css.includes('.current-time-bead{position:fixed!important;z-index:2147483000!important}'), 'current-time bead escapes clipping and overlays schedule regions');
+assert.ok(css.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged task card stays above the current-time bead');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
 assert.match(app, /daySwipeHost\.addEventListener\('touchstart'/, 'day swipe has a native touch-event path for iOS Safari');
 assert.match(app, /daySwipeHost\.addEventListener\('touchmove'/, 'touch movement updates the day swipe preview');
