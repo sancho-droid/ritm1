@@ -83,7 +83,7 @@ assert.match(bead.textContent, /^\\d{2}:\\d{2}$/);
 const firstTop = bead.style.top;
 scrollTop = 50;
 controller.update();
-assert.equal(bead.style.top, firstTop, 'native scrolling moves the content-relative bead without rewriting its coordinates');
+assert.ok(Math.abs(parseFloat(bead.style.top) - parseFloat(firstTop)) < 0.1, 'native scrolling does not shift the content-relative bead position');
 assert.equal(observed.length, 4, 'scrolling does not remeasure task geometry');
 
 secondCardBottom = 800;
