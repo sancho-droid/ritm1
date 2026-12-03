@@ -9,8 +9,8 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
   let scrollHost = null;
   let currentBead = null;
 
-  // The marker lives in the scrollable content layer. Native scrolling moves
-  // it with the task cards, so no scroll-event-driven viewport chasing is needed.
+  // The marker lives in a body-level fixed overlay to escape scroll clipping.
+  // Cached timeline geometry is reused while scroll events update only viewport position.
   function alignHorizontalAxis(root, list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
     if (!firstRail) return;
