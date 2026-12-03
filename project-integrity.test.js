@@ -44,7 +44,8 @@ assert.ok(taskDrag.includes('marker.style.top = `${markerViewportY}px`'), 'drag-
 assert.ok(taskDrag.includes('const atTop = centerContentY <= minY') && taskDrag.includes('const atBottom = centerContentY >= maxY'), 'drag-time bead remains pinned to both time-scale endpoints outside the card area');
 assert.ok(css.includes('.drag-time-bead{position:fixed!important;z-index:2147483001!important}'), 'drag-time bead uses its own fixed viewport layer');
 assert.ok(css.includes('.current-time-bead{position:fixed!important;z-index:2147483000!important}'), 'current-time bead stays above and outside the clipped scroll surface');
-const unscheduledDropBranch = taskDrag.slice(taskDrag.indexOf('if (!unscheduledList && state.task.time'), taskDrag.indexOf('state.reorder = false;', taskDrag.indexOf('if (!unscheduledList && state.task.time')));
+const unscheduledDropStart = taskDrag.indexOf('if (!unscheduledList && state.task.time');
+const unscheduledDropBranch = taskDrag.slice(unscheduledDropStart, taskDrag.indexOf('return;', unscheduledDropStart));
 assert.ok(unscheduledDropBranch.includes('updateTimedDragPreview(state, event)') && !unscheduledDropBranch.includes("marker.style.display = 'none'"), 'drag marker remains clamped at 23:59 while crossing unscheduled task cards');
 assert.ok(css.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged task card stays above the current-time bead');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
