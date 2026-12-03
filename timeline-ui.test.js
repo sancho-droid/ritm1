@@ -38,7 +38,7 @@ assert.match(html, /\.timed-schedule-list \.tasktools\{grid-column:3\}/);
 assert.match(html, /\.timed-schedule-list \.task-time-rail\{[^}]*align-self:center/);
 assert.match(html, /@media\(max-width:600px\)\{\.timed-schedule-list \.task\{grid-template-columns:43px minmax\(0,1fr\) auto\}\}/);
 assert.doesNotMatch(html, /\.timed-schedule-list \.task-time-range\{display:none\}/, 'planned time range remains visible inside task cards');
-assert.match(html, /justify-self:start;align-self:center[^}]*text-align:left/, 'left rail labels align to the same content edge as section headings');
+assert.match(html, /justify-self:stretch;align-self:center[^}]*text-align:center/, 'time rail labels are centered in the same column as the current-time bead');
 assert.match(html, /range\.className='task-time-range'/, 'task card still renders its planned time range');
 assert.match(html, /range\.textContent=end&&end!==t\.time\?t\.time\+' – '\+end:t\.time/, 'task card shows start and end for timed tasks with a range');
 assert.match(html, /rail\.className='task-time-rail'/);
@@ -96,15 +96,15 @@ assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:
   'bead uses measured horizontal position without a CSS position transition');
 assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
   'current-time bead position changes immediately during scrolling');
-assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:auto;min-width:54px;height:22px;padding:0 8px\}/, 'the current-time bead retains its agreed oval dimensions inside the scroll-content layer');
+assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:auto;min-width:52px;height:22px;padding:0 4px\}/, 'desktop current-time bead matches the 52px time rail');
 assert.match(html, /\.drag-time-bead\{z-index:10001!important\}/, 'the dragged-card bead stays above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
 assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
 assert.match(html, /const beadColonOffset = \(beadColon\.left \+ beadColon\.right\) \/ 2 - \(beadRect\.left \+ beadRect\.right\) \/ 2/, 'bead alignment compensates for its own colon glyph offset');
-assert.match(html, /const desiredCenter = targetColon - beadColonOffset - hostLeft/, 'bead geometric center is converted into the scroll host content coordinate system without edge clamping');
-assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{width:41px;/,
-  'mobile bead is centered on the 43px time rail');
+assert.match(html, /const desiredCenter = targetColon - beadColonOffset - hostLeft/, 'bead geometric center is aligned to the centered rail colon in scroll-content coordinates');
+assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{position:absolute;z-index:10000;width:auto;min-width:43px;height:22px;padding:0 2px/,
+  'mobile bead matches the centered 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');
 assert.doesNotMatch(html,/class="drag-handle"/, 'task cards no longer show a separate drag button');
 assert.match(html,/dragSurface\.addEventListener\('pointerdown'/, 'the full task card is the drag surface');
