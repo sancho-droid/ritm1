@@ -35,7 +35,8 @@ assert.doesNotMatch(timeBead,/clampedCenter|minCenter|maxCenter/, 'current-time 
 assert.match(css,/@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41px;min-width:41px;height:22px;padding:0 2px/,'mobile current-time bead matches the drag marker width');
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
 assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset') && timeBead.includes('bead.style.left = (desiredCenter - hostRect.left - scrollHost.clientLeft + scrollHost.scrollLeft) + \'px\''), 'current-time bead aligns to the time rail in scroll-content coordinates');
-assert.ok(timeBead.includes('scrollHost.append(bead)'), 'current-time bead is mounted inside the native scroll surface');
+assert.ok(timeBead.includes('document.body.append(bead)'), 'current-time bead is mounted in an unclipped overlay');
+assert.ok(timeBead.includes("scrollHost.addEventListener?.('scroll', update, { passive: true })"), 'fixed current-time bead tracks native scroll without remeasuring card geometry');
 assert.ok(timeBead.includes('const ratio = minute / TimeEngine.DAY_END_MINUTES'), 'current-time bead maps the full day onto the measured card edges');
 assert.ok(!timeBead.includes('CARD_EDGE_GAP') && !taskDrag.includes('cardEdgeGap'), 'the full-day scale has no artificial padding beyond the task-card edges');
 assert.ok(timeBead.includes('top: top - origin + scrollHost.scrollTop') && timeBead.includes('bottom: bottom - origin + scrollHost.scrollTop'), 'current-time bead scale starts and ends exactly at the outer task-card edges');
@@ -44,7 +45,9 @@ assert.ok(!timeBead.includes('scheduleViewportUpdate') && !timeBead.includes("ad
 assert.ok(taskDrag.includes('marker.style.top = `${markerViewportY}px`'), 'drag-time bead uses clamped viewport coordinates while following the dragged card');
 assert.ok(taskDrag.includes('const atTop = centerContentY <= minY') && taskDrag.includes('const atBottom = centerContentY >= maxY'), 'drag-time bead remains pinned to both time-scale endpoints outside the card area');
 assert.ok(css.includes('.drag-time-bead{position:fixed!important;z-index:2147483001!important}'), 'drag-time bead uses its own fixed viewport layer');
-assert.ok(css.includes('.current-time-bead{position:absolute!important;z-index:2147483000!important}'), 'current-time bead is content-relative and moves with the schedule');
+assert.ok(css.includes('.current-time-bead{position:fixed!important;z-index:2147483000!important}'), 'current-time bead stays above and outside the clipped scroll surface');
+const unscheduledDropBranch = taskDrag.slice(taskDrag.indexOf('if (!unscheduledList && state.task.time'), taskDrag.indexOf('state.reorder = false;', taskDrag.indexOf('if (!unscheduledList && state.task.time')));
+assert.ok(unscheduledDropBranch.includes('updateTimedDragPreview(state, event)') && !unscheduledDropBranch.includes("marker.style.display = 'none'"), 'drag marker remains clamped at 23:59 while crossing unscheduled task cards');
 assert.ok(css.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged task card stays above the current-time bead');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
 assert.match(app, /daySwipeHost\.addEventListener\('touchstart'/, 'day swipe has a native touch-event path for iOS Safari');
