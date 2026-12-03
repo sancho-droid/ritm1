@@ -277,7 +277,7 @@ input,select,textarea{font-size:16px}
 .timed-schedule-list .task{grid-template-columns:52px minmax(0,1fr) auto}
 .timed-schedule-list .taskbody{grid-column:2}
 .timed-schedule-list .tasktools{grid-column:3}
-.timed-schedule-list .task-time-rail{grid-column:1;grid-row:1;justify-self:start;align-self:center;padding:0;color:var(--muted);font-size:11px;line-height:1;font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap;pointer-events:none}
+.timed-schedule-list .task-time-rail{grid-column:1;grid-row:1;justify-self:stretch;align-self:center;padding:0;color:var(--muted);font-size:11px;line-height:1;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;pointer-events:none}
 .current-time-bead{position:absolute;z-index:7;left:0;top:0;width:48px;height:20px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);border:2px solid var(--panel);border-radius:999px;background:var(--accent);color:#fff;box-shadow:0 2px 7px #0003;font-size:10px;font-weight:750;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 @media(max-width:600px){.current-time-bead{width:41px;height:19px;font-size:10px}}
 .drag-time-bead{z-index:10001!important;transition:none}
@@ -668,6 +668,6 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 .timed-schedule-list .tasktools{position:relative;left:5px}
 /* The current-time bead belongs to the scrolling content, so native momentum scrolling moves it with the cards. */
 #dayContent{position:relative}
-.current-time-bead{position:absolute;z-index:10000;width:auto;min-width:54px;height:22px;padding:0 8px}
+.current-time-bead{position:absolute;z-index:10000;width:auto;min-width:52px;height:22px;padding:0 4px}
 .drag-time-bead{z-index:10001!important}
-@media(max-width:600px){.current-time-bead{position:absolute;z-index:10000;width:auto;min-width:54px;height:22px;padding:0 8px;font-size:11px}.drag-time-bead{z-index:10001!important}}
+@media(max-width:600px){.current-time-bead{position:absolute;z-index:10000;width:auto;min-width:43px;height:22px;padding:0 2px;font-size:10px}.drag-time-bead{z-index:10001!important}}
