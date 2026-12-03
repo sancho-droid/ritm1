@@ -35,6 +35,7 @@ assert.match(app, /daySwipeHost\.addEventListener\('touchmove'/, 'touch movement
 assert.match(app, /gestureArbiter\.resolve\(daySwipeStart\.gestureId,dx,dy\)/, 'day paging uses the shared gesture owner');
 assert.match(taskDrag, /gestureArbiter\.claim\(state\.gestureId, 'drag'\)/, 'task drag claims ownership before activating');
 assert.match(taskDrag, /if \(mode === 'vertical'\)[\s\S]*queueDragScroll\(deltaY\)/, 'vertical scrolling is routed only to the vertical gesture owner');
+assert.match(taskDrag, /innerCanScroll = !!scrollHost && scrollHost\.scrollHeight > scrollHost\.clientHeight \+ 1/, 'drag auto-scroll selects the actual inner scroll viewport when it can scroll');
 assert.match(taskDrag, /scrollRect\.top \+ 64[\s\S]*scrollRect\.bottom - 64/, 'active task drag retains edge-triggered schedule auto-scroll');
 assert.match(gestureArbiter, /active\.mode !== 'pending'/, 'a claimed gesture cannot be replaced by another action');
 assert.match(app, /daySwipeHost\.addEventListener\('touchend'/, 'touch end commits a horizontal day change');

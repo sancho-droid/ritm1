@@ -262,11 +262,12 @@ export function createTaskDragController(deps) {
     event.preventDefault();
     if (Math.hypot(event.clientX - state.startX, event.clientY - state.startY) > 3) state.moved = true;
     const scrollHost = query('#dayContent');
-    const scrollRect = scrollHost?.getBoundingClientRect();
-    if (scrollRect && event.clientY < scrollRect.top + 64) queueDragScroll(-14);
-    else if (scrollRect && event.clientY > scrollRect.bottom - 64) queueDragScroll(14);
-    else if (!scrollRect && event.clientY < 64) queueDragScroll(-14);
-    else if (!scrollRect && event.clientY > window.innerHeight - 64) queueDragScroll(14);
+    const innerCanScroll = !!scrollHost && scrollHost.scrollHeight > scrollHost.clientHeight + 1;
+    const scrollRect = innerCanScroll
+      ? scrollHost.getBoundingClientRect()
+      : { top: 0, bottom: window.innerHeight };
+    if (event.clientY < scrollRect.top + 64) queueDragScroll(-14);
+    else if (event.clientY > scrollRect.bottom - 64) queueDragScroll(14);
     if (state.ghost) {
       state.ghost.style.left = `${state.ghostLeft}px`;
       state.ghost.style.top = `${event.clientY - state.grabOffsetY}px`;
