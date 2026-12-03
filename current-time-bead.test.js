@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createCurrentTimeBeadController } from './js/timeline/current-time-bead.js';
 
 let bead, observed = [], disconnected = 0, collected = 0, prepared = 0, positioned = 0, observerCallback;
@@ -94,4 +95,6 @@ assert.equal(bead.style.display, 'none', 'marker hides when no timed task remain
 controller.disconnect();
 assert.equal(disconnected, 1, 'observer can be disconnected cleanly');
 assert.equal(removedScrollHandler, scrollHandler, 'scroll listener is removed on disconnect');
-console.log('current-time bead: scroll updates reuse cached geometry and stay synchronized');
+const appCss = readFileSync(new URL('./css/app.css', import.meta.url), 'utf8');
+assert.doesNotMatch(appCss, /\.current-time-bead\{[^}]*transition\s*:/, 'current-time marker must not animate its top position and lag behind scrolling');
+console.log('current-time bead: scroll updates reuse cached geometry without CSS transition lag');
