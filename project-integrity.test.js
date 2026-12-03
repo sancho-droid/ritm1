@@ -41,7 +41,9 @@ assert.match(app, /daySwipeHost\.addEventListener\('touchend'/, 'touch end commi
 assert.match(app, /daySwipeHost\.addEventListener\('pointerdown',e=>\{if\(e\.pointerType==='touch'\)return/, 'touch input is handled once through native touch events, not duplicate pointer events');
 assert.match(app, /daySwipeExcluded='\.planner-date-sticky,button,input,textarea,select,\.drag-ghost,\.tasktools/, 'day swipe can begin on task cards while controls and drag overlays remain excluded');
 assert.match(taskDrag, /scrollHost\.scrollTop \+= pendingDragScroll/, 'touch scrolling on task cards targets the inner day viewport');
-assert.match(taskDrag, /Math\.abs\(deltaYFromStart\) > Math\.abs\(deltaX\) \* 1\.15/, 'vertical scrolling and horizontal day paging use separate gesture axes');
+assert.match(gestureArbiter, /axisRatio = 1\.15/, 'gesture arbitration uses a deliberate axis threshold');
+assert.match(gestureArbiter, /active\.mode = 'vertical'/, 'ambiguous movement defaults to vertical scrolling rather than starting a second action');
+assert.match(app, /gestureArbiter\.get\(daySwipeStart\.gestureId\)\?\.mode==='horizontal'\)e\.preventDefault\(\)/, 'horizontal paging suppresses native vertical scroll once it owns the gesture');
 assert.match(css, /#dayView\{touch-action:pan-y\}/, 'the full day workspace preserves native vertical scrolling while accepting horizontal gestures');
 
 assert.match(storage, /DB_NAME='ritm-local',DB_VERSION=1,STORE='app'/, 'existing IndexedDB identity and version remain stable');
