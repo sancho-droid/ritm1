@@ -31,10 +31,10 @@ assert.match(css,/\.timed-schedule-list \.taskbody\{width:calc\(100% \+ 15px\);m
 assert.match(css,/\.current-time-bead\{[^}]*width:48px;min-width:48px;height:22px;padding:0 4px/,'desktop current-time bead matches the drag marker width');
 assert.match(css,/\.timed-schedule-list \.task-time-rail\{[^}]*justify-self:stretch;[^}]*text-align:center/,'time labels are centered in the rail so the bead anchor and rail colon share a center');
 assert.ok(css.includes('.timed-schedule-list .task-time-rail{transform:translateX(-5px)}'), 'the complete time rail shifts left by exactly 5px while bead controllers continue anchoring to its measured colon');
-assert.doesNotMatch(timeBead,/clampedCenter|minCenter|maxCenter/, 'current-time marker follows the drag marker axis without viewport clamp displacement');
+assert.ok(timeBead.includes('const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenter))'), 'current-time marker remains fully visible inside the viewport edges');
 assert.match(css,/@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41px;min-width:41px;height:22px;padding:0 2px/,'mobile current-time bead matches the drag marker width');
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
-assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset') && timeBead.includes('bead.style.left = desiredCenter + \'px\''), 'current-time bead aligns to the time rail in viewport coordinates');
+assert.ok(timeBead.includes('const desiredCenter = targetColon - beadColonOffset') && timeBead.includes('bead.style.left = clampedCenter + \'px\''), 'current-time bead aligns to the time rail in viewport coordinates');
 assert.ok(timeBead.includes('document.body.append(bead)'), 'current-time bead is mounted in an unclipped overlay');
 assert.ok(timeBead.includes('const ratio = minute / TimeEngine.DAY_END_MINUTES'), 'current-time bead maps the full day onto the measured card edges');
 assert.ok(!timeBead.includes('CARD_EDGE_GAP'), 'current-time scale endpoints match the exact task-card edges');
