@@ -27,13 +27,9 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     // Absolute coordinates are measured in the scroll host's content space.
     const hostLeft = hostRect.left + (scrollHost.clientLeft || 0);
     const scrollLeft = scrollHost.scrollLeft || 0;
-    const beadHalfWidth = (bead.getBoundingClientRect().width || bead.offsetWidth || 54) / 2;
-    const minCenter = scrollLeft + beadHalfWidth;
-    const maxCenter = Math.max(minCenter, scrollLeft + (scrollHost.clientWidth || 0) - beadHalfWidth);
+    // Match the drag marker: center the pill on the measured rail colon without edge clamping.
     const desiredCenter = targetColon - beadColonOffset - hostLeft + scrollLeft;
-    // Keep the full pill inside the visible scroll viewport near the left/right edges.
-    const clampedCenter = Math.min(maxCenter, Math.max(minCenter, desiredCenter));
-    bead.style.left = clampedCenter + 'px';
+    bead.style.left = desiredCenter + 'px';
   }
 
   function update() {
