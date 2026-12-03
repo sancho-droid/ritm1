@@ -5,21 +5,11 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
   let cachedAnchors = null;
   let cachedPositionForMinute = null;
   let refreshScheduled = false;
-  let viewportUpdateScheduled = false;
   let scrollHost = null;
   let currentBead = null;
 
-  // Scrolling only changes the timeline's viewport offset. Reuse the measured
-  // content-relative time scale instead of measuring every task on every frame.
-  const handleViewportMove = () => {
-    if (viewportUpdateScheduled) return;
-    viewportUpdateScheduled = true;
-    raf(() => {
-      viewportUpdateScheduled = false;
-      update();
-    });
-  };
-
+  // The marker lives in the scrollable content layer. Native scrolling moves
+  // it with the task cards, so no scroll-event-driven viewport chasing is needed.
   function alignHorizontalAxis(root, list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
     if (!firstRail) return;
@@ -33,18 +23,18 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     const beadColon = beadRange.getBoundingClientRect(), beadRect = bead.getBoundingClientRect();
     const beadColonOffset = (beadColon.left + beadColon.right) / 2 - (beadRect.left + beadRect.right) / 2;
     const targetColon = (railColon.left + railColon.right) / 2;
-    const rootRect = root.getBoundingClientRect();
-    // The marker's geometric center must stay on the time-rail colon.
-    // Never clamp this coordinate: clamping moves the current time off the timeline.
-    const desiredCenter = targetColon - beadColonOffset - rootRect.left;
-    bead.style.left = (rootRect.left + desiredCenter) + 'px';
+    const hostRect = scrollHost.getBoundingClientRect();
+    // Absolute coordinates are measured in the scroll host's content space.
+    const hostLeft = hostRect.left + (scrollHost.clientLeft || 0);
+    const desiredCenter = targetColon - beadColonOffset - hostLeft + (scrollHost.scrollLeft || 0);
+    bead.style.left = desiredCenter + 'px';
   }
 
   function update() {
     const root = $('#scheduledTasks');
     const bead = currentBead;
     const list = root?.querySelector('.timed-schedule-list');
-    if (!bead || !list) return;
+    if (!bead || !list || !scrollHost) return;
     if (!list.querySelector('.task')) { cachedList = list; cachedAnchors = []; cachedPositionForMinute = null; bead.style.display = 'none'; return; }
     const now = new Date(), minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
     if (key(getSelected()) !== key(now)) { cachedList = list; cachedAnchors = []; cachedPositionForMinute = null; bead.style.display = 'none'; return; }
@@ -58,17 +48,21 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
     }
     const position = cachedPositionForMinute(minute);
     if (position === null) { bead.style.display = 'none'; return; }
-    const initialPosition = bead.dataset.positioned !== 'true';
-    if (initialPosition) bead.style.transition = 'none';
-    bead.style.top = (root.getBoundingClientRect().top + position) + 'px'; bead.style.display = 'flex';
-    if (initialPosition) { bead.getBoundingClientRect(); bead.style.removeProperty('transition'); bead.dataset.positioned = 'true'; }
+    const rootRect = root.getBoundingClientRect();
+    const hostRect = scrollHost.getBoundingClientRect();
+    // Convert the root-relative timeline position into scroll-content space.
+    // rootRect.top moves opposite to scrollTop, so their sum remains stable
+    // while the browser performs native momentum scrolling.
+    const contentTop = rootRect.top - hostRect.top - (scrollHost.clientTop || 0) + (scrollHost.scrollTop || 0) + position;
+    bead.style.top = contentTop + 'px';
+    bead.style.display = 'flex';
   }
 
   function refreshGeometry() {
     const root = $('#scheduledTasks');
-    const bead = document.querySelector('.current-time-bead');
+    const bead = currentBead;
     const list = root?.querySelector('.timed-schedule-list');
-    if (!bead || !list) return;
+    if (!bead || !list || !scrollHost) return;
     cachedList = list;
     if (!list.querySelector('.task')) { cachedAnchors = []; cachedPositionForMinute = null; bead.style.display = 'none'; return; }
     const now = new Date();
@@ -89,35 +83,42 @@ export function createCurrentTimeBeadController({ $, document, TimeEngine, key, 
   }
 
   function mount(list, divider) {
-    const root = $('#scheduledTasks'); root.style.position = 'relative';
+    const root = $('#scheduledTasks');
+    root.style.position = 'relative';
     currentBead?.remove?.();
-    const bead = document.createElement('div'); bead.className = 'current-time-bead'; bead.setAttribute('aria-hidden', 'false');
+    const bead = document.createElement('div');
+    bead.className = 'current-time-bead';
+    bead.setAttribute('aria-hidden', 'false');
     currentBead = bead;
-    document.body.append(bead);
-    resizeObserver?.disconnect(); resizeObserver = null; cachedList = null; cachedAnchors = null; cachedPositionForMinute = null;
+    scrollHost = root.closest?.('#dayContent') || document.querySelector?.('#dayContent');
+    if (!scrollHost) throw new Error('Current-time marker requires the #dayContent scroll host');
+    scrollHost.append(bead);
+    resizeObserver?.disconnect();
+    resizeObserver = null;
+    cachedList = null;
+    cachedAnchors = null;
+    cachedPositionForMinute = null;
     if (typeof ResizeObserverImpl === 'function') {
       resizeObserver = new ResizeObserverImpl(scheduleRefresh);
-      resizeObserver.observe(list); resizeObserver.observe(divider);
+      resizeObserver.observe(list);
+      resizeObserver.observe(divider);
       for (const item of list.children) resizeObserver.observe(item);
     }
-    scrollHost = root.closest?.('#dayContent') || document.querySelector?.('#dayContent') || null;
-    scrollHost?.addEventListener('scroll', handleViewportMove, { passive: true });
-    globalThis.window?.addEventListener?.('scroll', handleViewportMove, { passive: true });
     globalThis.window?.addEventListener?.('resize', scheduleRefresh, { passive: true });
     scheduleRefresh();
   }
 
   function disconnect() {
-    scrollHost?.removeEventListener('scroll', handleViewportMove);
-    scrollHost = null;
-    globalThis.window?.removeEventListener?.('scroll', handleViewportMove);
     globalThis.window?.removeEventListener?.('resize', scheduleRefresh);
     resizeObserver?.disconnect();
     resizeObserver = null;
     currentBead?.remove?.();
     currentBead = null;
-    cachedList = null; cachedAnchors = null; cachedPositionForMinute = null;
-    refreshScheduled = false; viewportUpdateScheduled = false;
+    scrollHost = null;
+    cachedList = null;
+    cachedAnchors = null;
+    cachedPositionForMinute = null;
+    refreshScheduled = false;
   }
   return { mount, update, refreshGeometry, disconnect };
 }
