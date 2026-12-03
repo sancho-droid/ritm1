@@ -71,9 +71,9 @@ assert.match(html, /item\.dataset\.startMinute/);
 assert.match(html, /const card = item\.querySelector\('\.taskbody'\) \|\| item/);
 assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculates after task-card geometry changes');
 assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
-assert.match(html, /scrollHost\.append\(bead\)/, 'current-time marker is mounted in the native scrolling content');
-assert.match(html, /bead\.style\.top = position \+ 'px'/, 'live bead uses content-relative coordinates and follows native scroll without scroll handlers');
-assert.doesNotMatch(html, /scheduleViewportUpdate|addEventListener\?\.\('scroll'/, 'live bead has no competing scroll-position update loop');
+assert.match(html, /document\.body\.append\(bead\)/, 'current-time marker is mounted in the unclipped body overlay');
+assert.match(html, /scrollHost\.addEventListener\?\.\('scroll', update/, 'live bead follows native scroll with a lightweight viewport update');
+assert.match(html, /viewportPosition = hostRect\.top \+ scrollHost\.clientTop \+ contentPosition - scrollHost\.scrollTop/, 'live bead converts content position into viewport coordinates');
 console.log('left time rail UI integration: assertions passed');
 
 const desktopRailRule = html.indexOf('.timed-schedule-list .task{grid-template-columns:52px');
@@ -92,9 +92,9 @@ assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:
 assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
   'current-time bead position changes immediately during scrolling');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:48px;min-width:48px;height:22px;padding:0 4px\}/, 'desktop current-time bead matches the drag marker width');
-assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483001!important\}/, 'the dragged-card bead stays above the current-time bead in viewport coordinates');
-assert.match(html, /\.current-time-bead\{position:absolute!important;z-index:2147483000!important\}/, 'current-time bead moves natively with the card scroll area');
-assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483001!important\}/, 'drag-time bead uses viewport coordinates independently of the live bead');
+assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483003!important\}/, 'the dragged-card bead stays above the current-time bead in viewport coordinates');
+assert.match(html, /\.current-time-bead\{position:fixed!important;z-index:2147483000!important\}/, 'current-time bead remains outside the clipped card scroll area');
+assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483003!important\}/, 'drag-time bead uses viewport coordinates independently of the live bead');
 assert.match(html, /\.drag-ghost\{z-index:2147483002!important\}/, 'the dragged card remains above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
@@ -113,8 +113,8 @@ assert.match(html,/onCancel:\(\)=>render\(\)/, 'an abandoned unscheduled reorder
 assert.match(dragController,/else if \(list\) onCancel\?\.\(list\)/, 'pointer cancellation restores an unscheduled list after live DOM reordering');
 assert.match(dragController,/export function dragRulerMinuteAtPosition\(top, bottom, y\)/, 'drag uses a direct fixed full-day ruler rather than card-derived anchors');
 assert.match(dragController,/const clampedY = Math\.max\(top, Math\.min\(bottom, y\)\)/, 'drag ruler clamps pointer movement to the full-day endpoints');
-assert.ok(dragController.includes('state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) - cardEdgeGap : NaN'), 'the upper scale edge sits 8px above the first visible task-card top');
-assert.ok(dragController.includes('state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) + cardEdgeGap : NaN'), 'the lower scale edge sits 8px below the last visible task-card bottom');
+assert.ok(dragController.includes('state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) : NaN'), 'the upper scale edge is exactly the first visible task-card top');
+assert.ok(dragController.includes('state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) : NaN'), 'the lower scale edge is exactly the last visible task-card bottom');
 assert.doesNotMatch(dragController,/function dragTimeScaleAnchors/, 'drag no longer allocates a temporary anchor array for each pointer update');
 assert.match(dragController,/const topY = event\.clientY - state\.grabOffsetY/, 'drag time is measured from the dragged card center');
 assert.match(dragController,/query\('\.timed-schedule-list \.taskbody', query\('#scheduledTasks'\)\)/, 'undated drag ghost aligns horizontally with timed cards, leaving the time rail unobstructed');
@@ -131,7 +131,8 @@ assert.match(dragController,/document\.body\.append\(marker\)/, 'drag-time bead 
 assert.match(dragController,/marker\.style\.top = `\$\{markerViewportY\}px`/, 'drag bead stays on the dragged card center inside the scale and clamps to the card edges outside it');
 assert.match(dragController,/const atTop = centerContentY <= minY/, 'dragging above the first card pins the bead to 00:00');
 assert.match(dragController,/const atBottom = centerContentY >= maxY/, 'dragging below the last card pins the bead to 23:59');
-assert.match(dragController,/marker\.style\.left = `\$\{targetColon - markerColonOffset\}px`/, 'fixed drag bead stays aligned to the actual time-rail colon');
+assert.match(dragController,/const desiredCenter = targetColon - markerColonOffset/, 'fixed drag bead aligns to the actual time-rail colon');
+assert.doesNotMatch(dragController,/event\.clientX < rootRect\.left \|\| event\.clientX > rootRect\.right/, 'drag bead is not hidden when the pointer leaves the timed-list horizontal bounds');
 assert.match(dragController,/Math\.round\(minute \/ 5\) \* 5/, 'drag preview snaps to five-minute increments');
 assert.match(dragController,/dragRulerMinuteAtPosition\(minY, maxY, centerContentY\)/,'drag preview uses clamped interpolation over the card-edge ruler');
 assert.doesNotMatch(dragController,/TimeEngine\.timeScaleMinuteAtPosition/,'drag preview no longer sorts a two-point ruler on every pointer movement');

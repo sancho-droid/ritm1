@@ -141,9 +141,8 @@ export function createTaskDragController(deps) {
       const toContentY = y => host && hostRect
         ? y - hostRect.top - host.clientTop + host.scrollTop
         : y + window.scrollY;
-      const cardEdgeGap = 8;
-      state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) - cardEdgeGap : NaN;
-      state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) + cardEdgeGap : NaN;
+      state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) : NaN;
+      state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) : NaN;
       state.dragScrollHost = host || null;
     }
     if (state.source.closest('.unscheduled-list')) {
@@ -202,7 +201,10 @@ export function createTaskDragController(deps) {
             const markerColon = markerRange.getBoundingClientRect(), markerRect = marker.getBoundingClientRect();
             const markerColonOffset = (markerColon.left + markerColon.right) / 2 - (markerRect.left + markerRect.right) / 2;
             const targetColon = (railColon.left + railColon.right) / 2;
-            marker.style.left = `${targetColon - markerColonOffset}px`;
+            const desiredCenter = targetColon - markerColonOffset;
+            const viewportWidth = document.documentElement?.clientWidth || window.innerWidth || desiredCenter * 2;
+            const halfWidth = markerRect.width / 2;
+            marker.style.left = `${Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenter))}px`;
           } else marker.style.left = '0px';
         } else marker.style.left = '0px';
         state.marker = marker;
@@ -222,12 +224,6 @@ export function createTaskDragController(deps) {
     const centerContentY = host && hostRect
       ? centerY - hostRect.top - host.clientTop + host.scrollTop
       : centerY + window.scrollY;
-    const rootRect = root.getBoundingClientRect();
-    if (event.clientX < rootRect.left || event.clientX > rootRect.right) {
-      state.previewTime = null;
-      marker.style.display = 'none';
-      return;
-    }
     const minute = dragRulerMinuteAtPosition(minY, maxY, centerContentY);
     if (minute === null) { state.previewTime = null; marker.style.display = 'none'; return; }
     const atTop = centerContentY <= minY;
@@ -314,7 +310,7 @@ export function createTaskDragController(deps) {
       state.reorder = false;
       clearDragDisplacement();
       state.previewTime = null;
-      if (state.marker) state.marker.style.display = 'none';
+      updateTimedDragPreview(state, event);
       return;
     }
     state.reorder = false;
