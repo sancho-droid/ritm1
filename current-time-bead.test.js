@@ -138,7 +138,7 @@ assert.equal(disconnected, 1, 'observer can be disconnected cleanly');
 assert.equal(bead, null, 'disconnect removes the marker from the scroll-content layer');
 
 const appCss = readFileSync(new URL('./css/app.css', import.meta.url), 'utf8');
-assert.ok(appCss.includes('.current-time-bead{position:fixed!important;z-index:2147483000!important}'), 'current-time bead uses the viewport coordinate system shared with the drag marker');
+assert.ok(appCss.includes('.current-time-bead{position:absolute!important;z-index:2147483000!important}'), 'live bead uses the native scroll pane content coordinate system');
 assert.ok(appCss.includes('.drag-time-bead{position:fixed!important;z-index:2147483003!important}'), 'drag-time bead stays above the dragged task card');
 assert.ok(appCss.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged task card remains below the drag-time bead');
 assert.ok(appCss.includes('.modalback{z-index:10000!important}'), 'modal overlays remain above the day-content stacking context');
