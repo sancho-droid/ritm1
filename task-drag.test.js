@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as TimeEngine from './time-engine.js';
-import { dragRulerMinuteAtPosition, findDragInsertionIndex, indexDragItems, resolveTaskDragDrop, snapDragMinute } from './js/tasks/task-drag.js';
+import { findDragInsertionIndex, indexDragItems, resolveTaskDragDrop, snapDragMinute } from './js/tasks/task-drag.js';
 
 assert.equal(snapDragMinute(0), 0);
 assert.equal(snapDragMinute(2), 0);
@@ -68,18 +68,17 @@ assert.equal(controller.getTouchDragState(), null, 'pointer-cancel releases the 
 console.log('task drag controller: pointer-up, reorder and cancellation callbacks passed');
 
 
-for (let y=100;y<=1100;y+=37){
-  const anchors=[{minute:0,y:100},{minute:1439,y:1100}];
-  const expected=TimeEngine.timeScaleMinuteAtPosition(anchors,y);
-  assert.equal(dragRulerMinuteAtPosition(100,1100,y),expected,'direct drag interpolation matches the previous generic time-scale inverse');
-}
-assert.equal(dragRulerMinuteAtPosition(100,1100,100),0);
-assert.equal(dragRulerMinuteAtPosition(100,1100,1100),1439);
-assert.equal(dragRulerMinuteAtPosition(100,1100,99),0,'dragging above the first card clamps to 00:00');
-assert.equal(dragRulerMinuteAtPosition(100,1100,1101),1439,'dragging below the last card clamps to 23:59');
-assert.equal(dragRulerMinuteAtPosition(100,100,100),null);
-assert.equal(dragRulerMinuteAtPosition(Number.NaN,1100,100),null);
-console.log('task drag: clamped card-edge ruler interpolation assertions passed');
+const sharedTimelineAnchors = [
+  { minute: 0, y: 100 },
+  { minute: 600, y: 200 },
+  { minute: 660, y: 500 },
+  { minute: 1439, y: 700 },
+];
+assert.equal(TimeEngine.timeScaleMinuteAtPosition(sharedTimelineAnchors, 350), 630,
+  'drag time is inverted from the same non-linear task anchors used by the live marker');
+assert.equal(TimeEngine.timeScaleMinuteAtPosition(sharedTimelineAnchors, 200), 600,
+  'the exact task-time anchor remains stable during drag');
+console.log('task drag: shared non-linear timeline anchor mapping passed');
 
 
 const measuredRects=[];

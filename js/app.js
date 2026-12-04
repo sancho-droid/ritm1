@@ -7,13 +7,14 @@ import { dateKey as key, createDateUtils } from './calendar/date-utils.js?v=2026
 import { createTaskDomain, createTaskConflictDomain } from './tasks/task-domain.js?v=20261202-3';
 import { createTaskCompletionDomain } from './tasks/task-completion.js?v=20261202-1';
 import { createTaskCardRenderer } from './tasks/task-card.js?v=20261203-1';
-import { createTaskDragController } from './tasks/task-drag.js?v=20261203-4';
+import { createTaskDragController } from './tasks/task-drag.js?v=20261204-1';
 import { createGestureArbiter } from './ui/gesture-arbiter.js?v=20261203-1';
 import { createCalendarUI } from './calendar/calendar-ui.js?v=20261202-2';
 import { createMoveCalendarUI } from './calendar/move-calendar-ui.js?v=20261202-1';
 import { installMobileKeyboardUi } from './ui/mobile-keyboard.js?v=20261202-3';
 import { createTimelineModel } from './timeline/timeline-model.js?v=20261202-2';
-import { createCurrentTimeBeadController } from './timeline/current-time-bead.js?v=20261203-13';
+import { collectTimelineAnchors } from './timeline/timeline-geometry.js?v=20261204-1';
+import { createCurrentTimeBeadController } from './timeline/current-time-bead.js?v=20261204-1';
 import { createTimelineRenderIndex } from './timeline/timeline-render-index.js?v=20261202-1';
 import { createSecondaryScreenRenderers } from './screens/secondary-screens.js?v=20261202-1';
 import { createFamilyScreenRenderer } from './screens/family-screen.js?v=20261202-1';
@@ -59,7 +60,7 @@ const openTaskActionMenu=createTaskActionMenu({document,setTimeout,openTask,open
 const {applyTaskCompletion}=createTaskCompletionDomain({parseClock:TimeEngine.parseClock,dateObj});
 const gestureArbiter=createGestureArbiter();
 const taskDrag=createTaskDragController({
-  document,window,TimeEngine,gestureArbiter,
+  document,window,TimeEngine,gestureArbiter,collectTimelineAnchors,
   onDropToUnscheduled:moveDraggedTaskToUnscheduled,
   onDropToTime:moveDraggedTaskToTime,
   onReorder:persistUnscheduledOrder,
@@ -116,7 +117,7 @@ function openShelfPicker(gap){const root=$('#shelfPickerItems');root.replaceChil
 let expandedFreeGapKey=null,expandedFreeGapDate=null;
 const renderFreeGap=createFreeGapRenderer({document,TimeEngine,formatFreeDuration,setExpandedFreeGapKey:value=>{expandedFreeGapKey=value},renderDay:()=>renderDay(),openFreeGapAction});
 const buildTimelineModel=createTimelineModel({TimeEngine,key,dateObj,tasksForDate});
-const currentTimeBead=createCurrentTimeBeadController({$,document,TimeEngine,key,getSelected:()=>selected,ResizeObserver:globalThis.ResizeObserver,requestAnimationFrame});
+const currentTimeBead=createCurrentTimeBeadController({$,document,TimeEngine,key,getSelected:()=>selected,collectTimelineAnchors,ResizeObserver:globalThis.ResizeObserver,requestAnimationFrame});
 const renderDay=createDayScreenRenderer({
   $,document,TimeEngine,key,tasksForDate,getDb:()=>db,getSelected:()=>selected,buildTimelineModel,labelDate,
   createTimelineRenderIndex,renderCalendar,renderWeekStrip,
