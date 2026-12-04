@@ -5,11 +5,13 @@ import { createCurrentTimeBeadController } from './js/timeline/current-time-bead
 import { collectTimelineAnchors } from './js/timeline/timeline-geometry.js';
 
 let bead = null, observed = [], disconnected = 0, observerCallback;
-let rootVisible = true, scrollTop = 0, firstCardTop = 200, firstCardBottom = 260, secondCardTop = 500, secondCardBottom = 600, railColonLeft = 110;
+let rootVisible = true, scrollTop = 0, firstCardTop = 200, firstCardBottom = 260, secondCardTop = 500, secondCardBottom = 600, railCenter = 110;
 const fixedNow = new Date();
 fixedNow.setHours(10, 15, 30, 0);
-const railTextNode = { nodeType: 3, textContent: '10:00' };
-const rail = { firstChild: railTextNode };
+const rail = {
+  firstChild: { nodeType: 3, textContent: '10:00' },
+  getBoundingClientRect: () => ({ left: railCenter - 20, right: railCenter + 20, width: 40 }),
+};
 const cardA = { getBoundingClientRect: () => ({ top: firstCardTop - scrollTop, bottom: firstCardBottom - scrollTop, left: 20, right: 280, width: 260, height: firstCardBottom - firstCardTop }) };
 const cardB = { getBoundingClientRect: () => ({ top: secondCardTop - scrollTop, bottom: secondCardBottom - scrollTop, left: 20, right: 280, width: 260, height: secondCardBottom - secondCardTop }) };
 let cards = [cardA, cardB];
@@ -39,7 +41,6 @@ const root = {
   querySelector: selector => selector === '.timed-schedule-list' ? list : null,
   getBoundingClientRect: () => ({ top: 100 - scrollTop, left: 0, width: rootVisible ? 320 : 0, height: rootVisible ? 800 : 0 }),
 };
-globalThis.Node = { TEXT_NODE: 3 };
 globalThis.window = { addEventListener() {}, removeEventListener() {} };
 const document = {
   documentElement: { clientWidth: 320 },
@@ -54,18 +55,6 @@ const document = {
     remove() { if (bead === this) bead = null; },
     getBoundingClientRect: () => ({ left: 0, right: 48, width: 48 }),
   }),
-  createRange: () => {
-    let selectedNode;
-    return {
-      setStart(node) { selectedNode = node; },
-      setEnd() {},
-      getBoundingClientRect() {
-        return selectedNode === railTextNode
-          ? { left: railColonLeft, right: railColonLeft + 2 }
-          : { left: 20, right: 22 };
-      },
-    };
-  },
 };
 class Observer {
   constructor(callback) { observerCallback = callback; }
@@ -87,11 +76,11 @@ controller.mount(list, {});
 assert.ok(bead, 'current-time bead is mounted inside native scroll content');
 assert.equal(observed.length, 6, 'observer tracks list, divider, both rendered task rows and their visible cards');
 assert.equal(bead.style.display, 'flex', 'marker appears when task anchors define the timeline');
-assert.equal(bead.style.left, '114px', 'marker colon aligns to the rail colon in scroll-content coordinates');
-railColonLeft = 0;
+assert.equal(bead.style.left, '110px', 'marker center aligns with the rendered time-rail center');
+railCenter = 20;
 controller.refreshGeometry();
-assert.equal(bead.style.left, '24px', 'marker remains fully visible when the rail reaches the left edge');
-railColonLeft = 110;
+assert.equal(bead.style.left, '24px', 'marker stays fully visible when the rail axis reaches the left edge');
+railCenter = 110;
 controller.refreshGeometry();
 
 const expectedAtCurrentTime = firstCardTop + (0.5 / 60) * (firstCardBottom - firstCardTop);
@@ -138,4 +127,4 @@ assert.ok(appCss.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged
 assert.ok(appCss.includes('.modalback{z-index:10000!important}'), 'modal overlays remain above the day-content stacking context');
 assert.ok(appCss.includes('width:48px;min-width:48px;height:22px;padding:0 4px'), 'desktop current-time bead keeps its existing dimensions');
 assert.ok(appCss.includes('width:41px;min-width:41px;height:22px;padding:0 2px'), 'mobile current-time bead keeps its existing dimensions');
-console.log('current-time bead: shared non-linear anchors, native scrolling and horizontal alignment passed');
+console.log('current-time bead: shared rail axis, non-linear anchors and native scrolling passed');
