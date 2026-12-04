@@ -215,6 +215,12 @@ export function createTaskDragController(deps) {
     const snapped = atTop ? 0 : atBottom ? TimeEngine.DAY_END_MINUTES : snapDragMinute(minute);
     state.previewTime = TimeEngine.formatClock(snapped);
     if (marker.textContent !== state.previewTime) marker.textContent = state.previewTime;
+    // Keep the drag marker on the live time-rail axis if iOS Safari shifts
+    // horizontal viewport geometry during vertical scrolling.
+    const rail = query('.task-time-rail', list);
+    const viewportWidth = document.documentElement?.clientWidth || window.innerWidth || 0;
+    const viewportLeft = getTimeBeadViewportLeft(rail, marker, document, viewportWidth);
+    if (Number.isFinite(viewportLeft)) marker.style.left = `${viewportLeft}px`;
     const clampedContentY = Math.max(minY, Math.min(maxY, centerContentY));
     const markerViewportY = host && hostRect
       ? hostRect.top + host.clientTop + clampedContentY - host.scrollTop

@@ -51,6 +51,7 @@ export function createCurrentTimeBeadController({
   let refreshScheduled = false;
   let scrollHost = null;
   let currentBead = null;
+  let horizontalAlignFrame = 0;
 
   function alignHorizontalAxis(list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
@@ -71,6 +72,11 @@ export function createCurrentTimeBeadController({
 
   function handleScroll() {
     updateViewportTop();
+    if (horizontalAlignFrame) return;
+    horizontalAlignFrame = raf(() => {
+      horizontalAlignFrame = 0;
+      if (cachedList && currentBead) alignHorizontalAxis(cachedList, currentBead);
+    });
   }
 
   function measureAnchors(list, root, now) {
@@ -203,6 +209,10 @@ export function createCurrentTimeBeadController({
     cachedAnchors = null;
     cachedPositionForMinute = null;
     refreshScheduled = false;
+    if (horizontalAlignFrame) {
+      globalThis.window?.cancelAnimationFrame?.(horizontalAlignFrame);
+      horizontalAlignFrame = 0;
+    }
   }
 
   return { mount, update, refreshGeometry, disconnect };
