@@ -83,7 +83,9 @@ assert.match(app,/createTimelineModel/,'day renderer consumes the extracted time
 assert.match(timelineModel,/export function createTimelineModel/,'timeline data derivation is isolated');
 assert.match(currentTimeBead,/function measureAnchors\(list, root, now\)/,'current-time marker measures shared task and free-gap anchors');
 assert.match(app,/collectTimelineAnchors/,'live and drag markers share the extracted timeline geometry');
-assert.match(timelineGeometry,/export function collectTimelineAnchors/,'timeline geometry is independently testable');\nassert.match(app,/from '\.\/timeline\/timeline-geometry\.js\?v=20261204-1'/,'application imports the shared time geometry module');\nassert.match(sw,/\.\/js\/timeline\/timeline-geometry\.js\?v=20261204-1/,'offline cache includes shared time geometry');
+assert.match(timelineGeometry,/export function collectTimelineAnchors/,'timeline geometry is independently testable');
+assert.match(app,/from '\.\/timeline\/timeline-geometry\.js\?v=20261204-1'/,'application imports the shared time geometry module');
+assert.match(sw,/\.\/js\/timeline\/timeline-geometry\.js\?v=20261204-1/,'offline cache includes shared time geometry');
 assert.match(app,/createCurrentTimeBeadController/,'application uses the extracted current-time marker controller');
 assert.match(currentTimeBead,/export function createCurrentTimeBeadController/,'current-time marker lifecycle and positioning are isolated');
 assert.match(app,/createTimelineRenderIndex/,'day renderer uses pre-indexed timeline render lookups');
