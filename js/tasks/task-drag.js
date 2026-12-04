@@ -223,8 +223,8 @@ export function createTaskDragController(deps) {
     const centerContentY = host && hostRect
       ? centerY - hostRect.top - host.clientTop + host.scrollTop
       : centerY + window.scrollY;
-    const atTop = centerContentY < minY;
-    const atBottom = centerContentY > maxY;
+    const atTop = centerContentY <= minY;
+    const atBottom = centerContentY >= maxY;
     const minute = atTop ? 0 : atBottom ? TimeEngine.DAY_END_MINUTES
       : TimeEngine.timeScaleMinuteAtPosition(state.dragScaleAnchors || [], centerContentY);
     if (minute === null || !Number.isFinite(minute)) { state.previewTime = null; marker.style.display = 'none'; return; }
