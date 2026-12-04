@@ -124,6 +124,7 @@ controller.update();
 assert.equal(bead.style.display, 'flex', 'marker returns when the planner screen becomes visible again');
 
 cards = [];
+rows.length = 0;
 controller.refreshGeometry();
 assert.equal(bead.style.display, 'none', 'marker hides when no timed task cards remain');
 controller.disconnect();
