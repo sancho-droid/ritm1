@@ -696,5 +696,16 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   }
 }
 
+/* Expand the native scroll viewport 14px to the left without moving its content.
+   This keeps the extended time labels and live bead inside the clipping area. */
+@media(max-width:600px){
+  #dayContent{
+    width:calc(100% + 14px);
+    margin-left:-14px;
+    padding-left:14px;
+    box-sizing:border-box;
+  }
+}
+
 /* Shape-only adjustment: make the live current-time marker elliptical. */
 .current-time-bead{border-radius:50%!important}
