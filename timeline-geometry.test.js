@@ -32,3 +32,21 @@ console.log('timeline geometry: assertions passed');
 
 
 
+
+const overnight = item({
+  classes: ['task'],
+  top: 440,
+  bottom: 520,
+  task: { time: '23:30', duration: 120 },
+  body: body(450, 510),
+});
+const overnightAnchors = collectTimelineAnchors({
+  items: [overnight],
+  rootTop: 100,
+  now,
+  TimeEngine,
+});
+assert.deepEqual(overnightAnchors, [
+  { minute: 1410, y: 350 },
+  { minute: 1530, y: 410 },
+], 'overnight task anchors retain their true next-day minute instead of being clipped to 23:59');
