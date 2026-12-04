@@ -1,5 +1,5 @@
 /** Collect time-to-pixel anchors from the rendered timeline without mutating DOM. */
-export function collectTimelineAnchors({ items, rootTop, now, TimeEngine }) {
+export function collectTimelineAnchors({ items, rootTop, now, TimeEngine, includeDayBounds = false }) {
   const anchors = [];
   const addAnchor = (time, y) => {
     if (Number.isFinite(time) && Number.isFinite(y)) anchors.push({ minute: time, y: y - rootTop });
