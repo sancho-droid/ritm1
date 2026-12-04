@@ -33,7 +33,7 @@ assert.match(css,/\.timed-schedule-list \.task-time-rail\{[^}]*justify-self:stre
 assert.ok(css.includes('.timed-schedule-list>.task>.task-time-rail{width:calc(100% + 1px)}'), 'regular-task time label is centered across the full desktop frame-to-card gutter');
 assert.ok(css.includes('.timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 6px)}'), 'overlap-group time label is centered across the full desktop frame-to-card gutter');
 assert.ok(css.includes('width:calc(100% + 14px);') && css.includes('margin-left:-14px;'), 'mobile rail spans from the panel frame edge to the card edge');
-assert.ok(css.includes('.timed-schedule-list>.overlap-task-group>.task-time-rail,') && css.includes('margin-left:-14px;'), 'overlap-group rail shares the frame-edge reference on mobile');
+assert.ok(css.includes('.timed-schedule-list>.overlap-task-group>.task-time-rail{') && css.includes('margin-left:-14px;'), 'overlap-group rail shares the frame-edge reference on mobile');
 assert.ok(!css.includes('.timed-schedule-list .task-time-rail{transform:translateX(-5px)}'), 'the time rail stays centered in its grid track so the viewport clamp cannot push the live bead right');
 assert.ok(timeBead.includes('const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenterInHost))'), 'current-time marker remains fully visible inside the viewport edges');
 assert.match(css,/@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41px;min-width:41px;height:22px;padding:0 2px/,'mobile current-time bead matches the drag marker width');
