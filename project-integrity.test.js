@@ -32,7 +32,7 @@ assert.match(css,/\.current-time-bead\{[^}]*width:48px;min-width:48px;height:22p
 assert.match(css,/\.timed-schedule-list \.task-time-rail\{[^}]*justify-self:stretch;[^}]*text-align:center/,'time labels are centered in the rail so the bead anchor and rail colon share a center');
 assert.ok(css.includes('.timed-schedule-list>.task>.task-time-rail{width:calc(100% + 1px)}'), 'regular-task time label is centered across the full desktop frame-to-card gutter');
 assert.ok(css.includes('.timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 6px)}'), 'overlap-group time label is centered across the full desktop frame-to-card gutter');
-assert.ok(css.includes('.timed-schedule-list>.task>.task-time-rail{width:calc(100% + 2px)}'), 'regular-task time label is centered across the full mobile frame-to-card gutter');
+assert.ok(css.includes('.timed-schedule-list>.task>.task-time-rail{width:100%}'), 'regular-task time label is centered across the full mobile frame-to-card gutter');
 assert.ok(css.includes('.timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 5px)}'), 'overlap-group time label is centered across the full mobile frame-to-card gutter');
 assert.ok(!css.includes('.timed-schedule-list .task-time-rail{transform:translateX(-5px)}'), 'the time rail stays centered in its grid track so the viewport clamp cannot push the live bead right');
 assert.ok(timeBead.includes('const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenterInHost))'), 'current-time marker remains fully visible inside the viewport edges');
