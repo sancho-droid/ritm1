@@ -8,7 +8,8 @@ function item({ classes = [], top = 0, bottom = 0, dataset = {}, task = null, bo
     dataset,
     _task: task,
     getBoundingClientRect: () => ({ top, bottom, height: bottom - top }),
-    querySelector: () => body,\n    querySelectorAll: selector => selector === '.taskbody' && body ? [body] : [],
+    querySelector: () => body,
+    querySelectorAll: selector => selector === '.taskbody' && body ? [body] : [],
   };
 }
 const body = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom, height: bottom - top }) });
