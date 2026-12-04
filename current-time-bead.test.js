@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as TimeEngine from './time-engine.js';
-import { createCurrentTimeBeadController, getTimeBeadAxisCenter } from './js/timeline/current-time-bead.js';
+import { createCurrentTimeBeadController, getTimeBeadAxisCenter, getTimeBeadViewportLeft } from './js/timeline/current-time-bead.js';
 import { collectTimelineAnchors } from './js/timeline/timeline-geometry.js';
 
 let bead = null, observed = [], disconnected = 0, observerCallback, scrollHandler = null;
@@ -92,6 +92,8 @@ assert.equal(bead.style.display, 'flex', 'marker appears when task anchors defin
 assert.equal(bead.style.left, '112px', 'live marker uses the exact viewport axis measured from the time-label colon');
 const dragMarkerProbe = { firstChild: { nodeType: 3, textContent: '10:15' }, getBoundingClientRect: () => ({ left: 0, right: 48, width: 48 }) };
 assert.equal(getTimeBeadAxisCenter(rail, dragMarkerProbe, document), getTimeBeadAxisCenter(rail, bead, document), 'live and drag markers resolve the exact same shared axis');
+assert.equal(getTimeBeadViewportLeft(rail, dragMarkerProbe, document, 320), getTimeBeadViewportLeft(rail, bead, document, 320),
+  'live and drag markers use one shared clamped viewport-left calculation');
 railCenter = 20;
 railColonCenter = 26;
 controller.refreshGeometry();
