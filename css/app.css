@@ -687,6 +687,6 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 .timed-schedule-list>.task>.task-time-rail{width:calc(100% + 1px)}
 .timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 6px)}
 @media(max-width:600px){
-  .timed-schedule-list>.task>.task-time-rail{width:calc(100% + 2px)}
+  .timed-schedule-list>.task>.task-time-rail{width:100%}
   .timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 5px)}
 }
