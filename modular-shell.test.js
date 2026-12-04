@@ -120,8 +120,8 @@ assert.match(renderFunction,/const done=personal\.filter\(task=>task\.done\)\.le
 assert.match(app,/if\(tab==='day'&&document\.visibilityState!=='hidden'\)currentTimeBead\.update\(\)/,'the one-second marker update pauses outside the visible day screen');
 
 assert.match(taskDrag,/export function createTaskDragController/,'pointer-driven task drag behavior is isolated');
-assert.match(taskDrag,/getTimeBeadAxisCenter\(rail, marker, document\)/,'drag marker uses the shared measured glyph axis');
-assert.match(currentTimeBead,/getTimeBeadAxisCenter\(firstRail, bead, document\)/,'live marker uses the same measured glyph axis as the drag marker');
+assert.match(taskDrag,/getTimeBeadViewportLeft\(rail, marker, document, viewportWidth\)/,'drag marker uses the shared clamped viewport axis');
+assert.match(currentTimeBead,/getTimeBeadViewportLeft\(firstRail, bead, document, viewportWidth\)/,'live marker uses the same clamped viewport axis as the drag marker');
 assert.match(taskDrag,/export function resolveTaskDragDrop/,'drag drop precedence is independently testable');
 assert.match(taskCard,/export function createTaskCardRenderer/,'task card DOM rendering is isolated');
 assert.match(dateUtils,/export function createDateUtils/,'calendar date utilities are isolated');
