@@ -45,7 +45,7 @@ export function resolveTaskDragDrop(state) {
 
 export function createTaskDragController(deps) {
   const {
-    document, window, TimeEngine, gestureArbiter,
+    document, window, TimeEngine, gestureArbiter, collectTimelineAnchors,
     onDropToUnscheduled, onDropToTime, onReorder, onCancel,
   } = deps;
   const query = (selector, root = document) => root?.querySelector(selector);
@@ -132,17 +132,22 @@ export function createTaskDragController(deps) {
     state.scrolling = false;
     window.clearTimeout(state.timer);
     {
-      const list = query('.timed-schedule-list', query('#scheduledTasks'));
+      const root = query('#scheduledTasks');
+      const list = query('.timed-schedule-list', root);
       const host = query('#dayContent');
+      const rootRect = root?.getBoundingClientRect();
       const hostRect = host?.getBoundingClientRect();
-      const cards = [...(list?.querySelectorAll('.taskbody') || [])]
-        .map(card => card.getBoundingClientRect())
-        .filter(rect => rect.width > 0 && rect.height > 0);
-      const toContentY = y => host && hostRect
-        ? y - hostRect.top - host.clientTop + host.scrollTop
-        : y + window.scrollY;
-      state.dragScaleTop = cards.length ? Math.min(...cards.map(rect => toContentY(rect.top))) : NaN;
-      state.dragScaleBottom = cards.length ? Math.max(...cards.map(rect => toContentY(rect.bottom))) : NaN;
+      const now = new Date();
+      const localAnchors = list && rootRect && typeof collectTimelineAnchors === 'function'
+        ? collectTimelineAnchors({ items: list.children, rootTop: rootRect.top, now, TimeEngine, includeDayBounds: true })
+        : [];
+      const contentOffset = host && hostRect
+        ? rootRect.top - hostRect.top - host.clientTop + host.scrollTop
+        : window.scrollY;
+      state.dragScaleAnchors = localAnchors.map(point => ({ minute: point.minute, y: point.y + contentOffset }));
+      const anchorYs = state.dragScaleAnchors.map(point => point.y).filter(Number.isFinite);
+      state.dragScaleTop = anchorYs.length ? Math.min(...anchorYs) : NaN;
+      state.dragScaleBottom = anchorYs.length ? Math.max(...anchorYs) : NaN;
       state.dragScrollHost = host || null;
     }
     if (state.source.closest('.unscheduled-list')) {
@@ -224,11 +229,12 @@ export function createTaskDragController(deps) {
     const centerContentY = host && hostRect
       ? centerY - hostRect.top - host.clientTop + host.scrollTop
       : centerY + window.scrollY;
-    const minute = dragRulerMinuteAtPosition(minY, maxY, centerContentY);
-    if (minute === null) { state.previewTime = null; marker.style.display = 'none'; return; }
     const atTop = centerContentY <= minY;
     const atBottom = centerContentY >= maxY;
-    const snapped = atTop ? 0 : atBottom ? 1439 : snapDragMinute(minute);
+    const minute = atTop ? 0 : atBottom ? TimeEngine.DAY_END_MINUTES
+      : TimeEngine.timeScaleMinuteAtPosition(state.dragScaleAnchors || [], centerContentY);
+    if (minute === null || !Number.isFinite(minute)) { state.previewTime = null; marker.style.display = 'none'; return; }
+    const snapped = atTop ? 0 : atBottom ? TimeEngine.DAY_END_MINUTES : snapDragMinute(minute);
     state.previewTime = TimeEngine.formatClock(snapped);
     if (marker.textContent !== state.previewTime) marker.textContent = state.previewTime;
     const clampedContentY = Math.max(minY, Math.min(maxY, centerContentY));
