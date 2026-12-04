@@ -1,4 +1,4 @@
-import { getTimeBeadAxisCenter } from '../timeline/current-time-bead.js?v=20261204-3';
+import { getTimeBeadViewportLeft } from '../timeline/current-time-bead.js?v=20261204-4';
 /**
  * Pointer-driven task drag controller.
  * DOM geometry and gesture lifecycle live here; task mutations remain in app.js
@@ -187,13 +187,9 @@ export function createTaskDragController(deps) {
         marker.style.width = `${width}px`;
         marker.style.transition = 'none';
         document.body.append(marker);
-        const desiredCenter = getTimeBeadAxisCenter(rail, marker, document);
-        if (Number.isFinite(desiredCenter)) {
-          const markerRect = marker.getBoundingClientRect();
-          const viewportWidth = document.documentElement?.clientWidth || window.innerWidth || desiredCenter * 2;
-          const halfWidth = markerRect.width / 2;
-          marker.style.left = `${Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenter))}px`;
-        } else marker.style.left = '0px';
+        const viewportWidth = document.documentElement?.clientWidth || window.innerWidth || 0;
+        const viewportLeft = getTimeBeadViewportLeft(rail, marker, document, viewportWidth);
+        marker.style.left = Number.isFinite(viewportLeft) ? `${viewportLeft}px` : '0px';
         state.marker = marker;
       }
     }

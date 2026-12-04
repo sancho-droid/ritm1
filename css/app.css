@@ -675,7 +675,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 /* Keep the time rail on its grid center: the live bead shares this axis and must not be clamped away from it. */
 
 /* The live-time bead is a child of #dayContent and scrolls with the task cards natively. */
-.current-time-bead{position:absolute!important;z-index:2147483000!important}
+.current-time-bead{position:fixed!important;z-index:2147483000!important}
 .drag-time-bead{position:fixed!important;z-index:2147483003!important}
 .drag-ghost{z-index:2147483002!important}
 
