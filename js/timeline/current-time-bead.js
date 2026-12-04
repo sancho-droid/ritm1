@@ -1,3 +1,22 @@
+/** Measure the exact text-glyph axis used by both the live-time and drag markers. */
+export function getTimeBeadAxisCenter(rail, bead, document) {
+  const colonCenter = element => {
+    const node = element?.firstChild;
+    if (!node || node.nodeType !== 3 || node.textContent.length < 3) return null;
+    const range = document.createRange();
+    range.setStart(node, 2);
+    range.setEnd(node, 3);
+    const rect = range.getBoundingClientRect();
+    return (rect.left + rect.right) / 2;
+  };
+  const railColon = colonCenter(rail);
+  const beadColon = colonCenter(bead);
+  const beadRect = bead?.getBoundingClientRect?.();
+  if (!Number.isFinite(railColon) || !Number.isFinite(beadColon) || !(beadRect?.width > 0)) return null;
+  const beadCenter = (beadRect.left + beadRect.right) / 2;
+  return railColon - (beadColon - beadCenter);
+}
+
 /** Owns the current-time marker lifecycle and its DOM positioning. */
 export function createCurrentTimeBeadController({
   $, document, TimeEngine, key, getSelected, collectTimelineAnchors,
@@ -15,13 +34,9 @@ export function createCurrentTimeBeadController({
   function alignHorizontalAxis(list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
     if (!firstRail || !scrollHost) return;
-    const railRect = firstRail.getBoundingClientRect();
+    const targetCenter = getTimeBeadAxisCenter(firstRail, bead, document);
     const beadRect = bead.getBoundingClientRect();
-    if (!(railRect.width > 0) || !(beadRect.width > 0)) return;
-
-    // Both labels share the center of the rendered time rail, not a glyph-specific
-    // offset. This keeps the live time on the same axis after responsive rail changes.
-    const targetCenter = (railRect.left + railRect.right) / 2;
+    if (!Number.isFinite(targetCenter) || !(beadRect.width > 0)) return;
     const hostRect = scrollHost.getBoundingClientRect();
     const viewportWidth = scrollHost.clientWidth || document.documentElement?.clientWidth || globalThis.window?.innerWidth || targetCenter * 2;
     const halfWidth = beadRect.width / 2;

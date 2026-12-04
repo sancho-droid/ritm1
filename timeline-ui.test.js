@@ -104,9 +104,10 @@ assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:214748300
 assert.match(html, /\.drag-ghost\{z-index:2147483002!important\}/, 'the dragged card remains above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
-assert.match(html, /const targetCenter = \(railRect\.left \+ railRect\.right\) \/ 2/, 'bead alignment measures the geometric center of the rendered time rail');
-assert.doesNotMatch(timeBeadController, /beadColonOffset|railRange|beadRange/, 'bead alignment does not depend on font-specific colon glyph offsets');
-assert.match(html, /const desiredCenterInHost = targetCenter - hostRect\.left - scrollHost\.clientLeft/, 'bead geometric center is converted from viewport measurement into scroll-host content coordinates');
+assert.match(timeBeadController, /getTimeBeadAxisCenter\(firstRail, bead, document\)/, 'live bead uses the shared glyph-axis measurement');
+assert.match(timeBeadController, /export function getTimeBeadAxisCenter/, 'the exact bead-axis measurement is independently reusable');
+assert.match(dragController, /getTimeBeadAxisCenter\(rail, marker, document\)/, 'drag bead uses the same glyph-axis measurement');
+assert.match(timeBeadController, /const desiredCenterInHost = targetCenter - hostRect\.left - scrollHost\.clientLeft/, 'shared glyph-axis coordinate is converted into native scroll-content coordinates');
 assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{position:absolute;z-index:10000;width:41px;min-width:41px;height:22px;padding:0 2px/,
   'mobile bead matches the centered 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');
@@ -137,7 +138,7 @@ assert.match(dragController,/document\.body\.append\(marker\)/, 'drag-time bead 
 assert.match(dragController,/marker\.style\.top = `\$\{markerViewportY\}px`/, 'drag bead stays on the dragged card center inside the scale and clamps to the card edges outside it');
 assert.match(dragController,/const atTop = centerContentY < minY/, 'dragging above the first time anchor pins the bead to 00:00');
 assert.match(dragController,/const atBottom = centerContentY > maxY/, 'dragging below the last time anchor pins the bead to 23:59');
-assert.match(dragController,/const desiredCenter = targetColon - markerColonOffset/, 'fixed drag bead aligns to the actual time-rail colon');
+assert.match(dragController,/getTimeBeadAxisCenter\(rail, marker, document\)/, 'fixed drag bead uses the shared measured glyph axis');
 assert.doesNotMatch(dragController,/event\.clientX < rootRect\.left \|\| event\.clientX > rootRect\.right/, 'drag bead is not hidden when the pointer leaves the timed-list horizontal bounds');
 assert.match(dragController,/Math\.round\(minute \/ 5\) \* 5/, 'drag preview snaps to five-minute increments');
 assert.match(dragController,/const snapped = atTop \? 0 : atBottom \? TimeEngine\.DAY_END_MINUTES : snapDragMinute\(minute\)/,'drag clamps both day boundaries and snaps interior times to five minutes');
