@@ -24,12 +24,6 @@ export function findDragInsertionIndex(items, centerY, getRect) {
   return -1;
 }
 
-export function dragRulerMinuteAtPosition(top, bottom, y) {
-  if (!Number.isFinite(top) || !Number.isFinite(bottom) || !Number.isFinite(y) || bottom <= top) return null;
-  const clampedY = Math.max(top, Math.min(bottom, y));
-  return (clampedY - top) * 1439 / (bottom - top);
-}
-
 export function snapDragMinute(minute) {
   if (!Number.isFinite(minute)) return null;
   return Math.max(0, Math.min(1435, Math.round(minute / 5) * 5));
