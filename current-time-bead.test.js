@@ -79,14 +79,7 @@ const controller = createCurrentTimeBeadController({
   key: date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`,
   getSelected: () => fixedNow,
   getNow: () => fixedNow,
-  collectTimelineAnchors: () => {
-    return cards.length ? [
-      { minute: 0, y: 0 },
-      { minute: 615, y: anchorY },
-      { minute: 675, y: nextAnchorY },
-      { minute: 1439, y: lastAnchorY },
-    ] : [];
-  },
+  collectTimelineAnchors,
   ResizeObserver: Observer,
   requestAnimationFrame: callback => callback(),
 });
