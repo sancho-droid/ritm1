@@ -2,19 +2,29 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as TimeEngine from './time-engine.js';
 import { createCurrentTimeBeadController } from './js/timeline/current-time-bead.js';
+import { collectTimelineAnchors } from './js/timeline/timeline-geometry.js';
 
 let bead = null, observed = [], disconnected = 0, observerCallback;
-let rootVisible = true, scrollTop = 0, anchorY = 100, nextAnchorY = 300, lastAnchorY = 700, railColonLeft = 110;
+let rootVisible = true, scrollTop = 0, firstCardTop = 200, firstCardBottom = 260, secondCardTop = 500, secondCardBottom = 600, railColonLeft = 110;
 const fixedNow = new Date();
 fixedNow.setHours(10, 15, 30, 0);
 const railTextNode = { nodeType: 3, textContent: '10:00' };
 const rail = { firstChild: railTextNode };
-const cardA = { getBoundingClientRect: () => ({ top: 200 - scrollTop, bottom: 260 - scrollTop, left: 20, right: 280, width: 260, height: 60 }) };
-const cardB = { getBoundingClientRect: () => ({ top: 500 - scrollTop, bottom: 600 - scrollTop, left: 20, right: 280, width: 260, height: 100 }) };
+const cardA = { getBoundingClientRect: () => ({ top: firstCardTop - scrollTop, bottom: firstCardBottom - scrollTop, left: 20, right: 280, width: 260, height: firstCardBottom - firstCardTop }) };
+const cardB = { getBoundingClientRect: () => ({ top: secondCardTop - scrollTop, bottom: secondCardBottom - scrollTop, left: 20, right: 280, width: 260, height: secondCardBottom - secondCardTop }) };
 let cards = [cardA, cardB];
-const row = { id: 'rendered-row' };
+const makeTaskRow = (task, card) => ({
+  _task: task,
+  classList: { contains: name => name === 'task' },
+  getBoundingClientRect: () => card.getBoundingClientRect(),
+  querySelector: selector => selector === '.taskbody' ? card : null,
+});
+const rows = [
+  makeTaskRow({ time: '10:15', duration: 60, done: false }, cardA),
+  makeTaskRow({ time: '11:15', duration: 30, done: false }, cardB),
+];
 const list = {
-  children: [row],
+  children: rows,
   querySelector: selector => selector === '.task-time-rail' ? rail : null,
   querySelectorAll: selector => selector === '.taskbody' ? cards : [],
 };
@@ -82,7 +92,7 @@ const controller = createCurrentTimeBeadController({
 });
 controller.mount(list, {});
 assert.ok(bead, 'current-time bead is mounted inside native scroll content');
-assert.equal(observed.length, 5, 'observer tracks list, divider, rendered row and visible task cards');
+assert.equal(observed.length, 6, 'observer tracks list, divider, both rendered task rows and their visible cards');
 assert.equal(bead.style.display, 'flex', 'marker appears when task anchors define the timeline');
 assert.equal(bead.style.left, '114px', 'marker colon aligns to the rail colon in scroll-content coordinates');
 railColonLeft = 0;
@@ -91,7 +101,7 @@ assert.equal(bead.style.left, '24px', 'marker remains fully visible when the rai
 railColonLeft = 110;
 controller.refreshGeometry();
 
-const expectedAtCurrentTime = 100 + anchorY + (0.5 / 60) * (nextAnchorY - anchorY);
+const expectedAtCurrentTime = firstCardTop + (0.5 / 60) * (firstCardBottom - firstCardTop);
 assert.ok(Math.abs(parseFloat(bead.style.top) - expectedAtCurrentTime) < 0.1,
   'current marker follows the non-linear interpolation between real time anchors, not a percentage of list height');
 assert.match(bead.textContent, /^\d{2}:\d{2}$/);
@@ -103,11 +113,12 @@ const viewportTopAfterScroll = scrollHost.getBoundingClientRect().top + scrollHo
 assert.ok(Math.abs(viewportTopAfterScroll - (firstContentTop - 50)) < 0.1,
   'the bead follows cards through native scrolling using the same content coordinate');
 
-anchorY = 120;
-nextAnchorY = 360;
-lastAnchorY = 900;
+firstCardTop = 220;
+firstCardBottom = 280;
+secondCardTop = 520;
+secondCardBottom = 620;
 observerCallback();
-const expectedAfterResize = 100 + anchorY + (0.5 / 60) * (nextAnchorY - anchorY);
+const expectedAfterResize = firstCardTop + (0.5 / 60) * (firstCardBottom - firstCardTop);
 assert.ok(Math.abs(parseFloat(bead.style.top) - expectedAfterResize) < 0.1,
   'resize recalculates the anchor map when task-card geometry changes');
 assert.equal(disconnected, 0, 'geometry refresh keeps the active observer connected');
