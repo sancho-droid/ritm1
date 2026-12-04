@@ -33,16 +33,26 @@ export function createCurrentTimeBeadController({
 
   function alignHorizontalAxis(list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
-    if (!firstRail || !scrollHost) return;
+    if (!firstRail) return;
     const targetCenter = getTimeBeadAxisCenter(firstRail, bead, document);
     const beadRect = bead.getBoundingClientRect();
     if (!Number.isFinite(targetCenter) || !(beadRect.width > 0)) return;
-    const hostRect = scrollHost.getBoundingClientRect();
-    const viewportWidth = scrollHost.clientWidth || document.documentElement?.clientWidth || globalThis.window?.innerWidth || targetCenter * 2;
+    const viewportWidth = document.documentElement?.clientWidth || globalThis.window?.innerWidth || targetCenter * 2;
     const halfWidth = beadRect.width / 2;
-    const desiredCenterInHost = targetCenter - hostRect.left - scrollHost.clientLeft;
-    const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenterInHost));
-    bead.style.left = (clampedCenter + scrollHost.scrollLeft) + 'px';
+    const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, targetCenter));
+    // Both live and drag markers use viewport coordinates. No scroll-host conversion.
+    bead.style.left = clampedCenter + 'px';
+  }
+
+  let lastContentPosition = NaN;
+  function updateViewportTop() {
+    if (!currentBead || !scrollHost || !Number.isFinite(lastContentPosition)) return;
+    const hostRect = scrollHost.getBoundingClientRect();
+    currentBead.style.top = (hostRect.top + scrollHost.clientTop + lastContentPosition - scrollHost.scrollTop) + 'px';
+  }
+
+  function handleScroll() {
+    updateViewportTop();
   }
 
   function measureAnchors(list, root, now) {
@@ -92,7 +102,8 @@ export function createCurrentTimeBeadController({
       bead.style.display = 'none';
       return;
     }
-    bead.style.top = contentPosition + 'px';
+    lastContentPosition = contentPosition;
+    updateViewportTop();
     bead.style.display = 'flex';
   }
 
@@ -140,9 +151,12 @@ export function createCurrentTimeBeadController({
     bead.className = 'current-time-bead';
     bead.setAttribute('aria-hidden', 'false');
     currentBead = bead;
+    scrollHost?.removeEventListener?.('scroll', handleScroll);
     scrollHost = root.closest?.('#dayContent') || document.querySelector?.('#dayContent');
     if (!scrollHost) throw new Error('Current-time marker requires the #dayContent scroll host');
-    scrollHost.append(bead);
+    document.body.append(bead);
+    lastContentPosition = NaN;
+    scrollHost.addEventListener?.('scroll', handleScroll, { passive: true });
     cachedList = null;
     cachedAnchors = null;
     cachedPositionForMinute = null;
@@ -164,7 +178,9 @@ export function createCurrentTimeBeadController({
     resizeObserver = null;
     currentBead?.remove?.();
     currentBead = null;
+    scrollHost?.removeEventListener?.('scroll', handleScroll);
     scrollHost = null;
+    lastContentPosition = NaN;
     cachedList = null;
     cachedAnchors = null;
     cachedPositionForMinute = null;
