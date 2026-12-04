@@ -43,7 +43,7 @@ assert.match(html, /justify-self:stretch;align-self:center[^}]*text-align:center
 assert.match(html, /\.timed-schedule-list>\.task>\.task-time-rail\{width:calc\(100% \+ 1px\)\}/, 'regular-task time labels are centered in the full frame-to-card gutter on desktop');
 assert.match(html, /\.timed-schedule-list>\.overlap-task-group>\.task-time-rail\{width:calc\(100% \+ 6px\)\}/, 'overlap-group time labels are centered in the full frame-to-card gutter on desktop');
 assert.match(html, /\.timed-schedule-list>\.task>\.task-time-rail,[\s\S]*?width:calc\(100% \+ 14px\);[\s\S]*?margin-left:-14px/, 'mobile time rail includes the panel border and padding in the frame-to-card gutter');
-assert.match(html, /\.timed-schedule-list>\.overlap-task-group>\.task-time-rail,[\s\S]*?width:calc\(100% \+ 14px\);[\s\S]*?margin-left:-14px/, 'overlap time rail uses the same frame-edge reference on mobile');
+assert.match(html, /\.timed-schedule-list>\.overlap-task-group>\.task-time-rail\{[\s\S]*?width:calc\(100% \+ 14px\);[\s\S]*?margin-left:-14px/, 'overlap time rail uses the same frame-edge reference on mobile');
 assert.match(html, /range\.className='task-time-range'/, 'task card still renders its planned time range');
 assert.match(html, /range\.textContent=end&&end!==t\.time\?t\.time\+' – '\+end:t\.time/, 'task card shows start and end for timed tasks with a range');
 assert.match(html, /rail\.className='task-time-rail'/);
