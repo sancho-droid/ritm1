@@ -138,7 +138,7 @@ assert.match(dragController,/document\.body\.append\(marker\)/, 'drag-time bead 
 assert.match(dragController,/marker\.style\.top = `\$\{markerViewportY\}px`/, 'drag bead stays on the dragged card center inside the scale and clamps to the card edges outside it');
 assert.match(dragController,/const atTop = centerContentY < minY/, 'dragging above the first time anchor pins the bead to 00:00');
 assert.match(dragController,/const atBottom = centerContentY > maxY/, 'dragging below the last time anchor pins the bead to 23:59');
-assert.match(dragController,/const desiredCenter = targetColon - markerColonOffset/, 'fixed drag bead aligns to the actual time-rail colon');
+assert.match(dragController,/getTimeBeadAxisCenter\(rail, marker, document\)/, 'fixed drag bead uses the shared measured glyph axis');
 assert.doesNotMatch(dragController,/event\.clientX < rootRect\.left \|\| event\.clientX > rootRect\.right/, 'drag bead is not hidden when the pointer leaves the timed-list horizontal bounds');
 assert.match(dragController,/Math\.round\(minute \/ 5\) \* 5/, 'drag preview snaps to five-minute increments');
 assert.match(dragController,/const snapped = atTop \? 0 : atBottom \? TimeEngine\.DAY_END_MINUTES : snapDragMinute\(minute\)/,'drag clamps both day boundaries and snaps interior times to five minutes');
