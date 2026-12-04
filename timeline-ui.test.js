@@ -77,9 +77,9 @@ assert.match(html, /item\.dataset\.startMinute/);
 assert.match(html, /const card = item\.querySelector\('\.taskbody'\) \|\| item/);
 assert.match(html, /new ResizeObserverImpl\(scheduleRefresh\)/, 'bead recalculates after task-card geometry changes');
 assert.match(html, /currentTimeBead\.update\(\);const now=/, 'bead follows the live clock');
-assert.match(html, /document\.body\.append\(bead\)/, 'current-time marker is mounted in the shared viewport overlay layer');
-assert.match(html, /scrollHost\.addEventListener\?\.\('scroll', handleScroll/, 'fixed live bead follows the native scroll host in viewport coordinates');
-assert.match(html, /currentBead\.style\.top = \(hostRect\.top \+ scrollHost\.clientTop \+ lastContentPosition - scrollHost\.scrollTop\) \+ 'px'/, 'live bead converts the stable content position to viewport coordinates during scrolling');
+assert.match(html, /scrollHost\.append\(bead\)/, 'current-time marker is mounted inside the native scroll content');
+assert.match(html, /currentBead\.style\.top = lastContentPosition \+ 'px'/, 'live bead keeps a stable content coordinate while native scrolling moves it with the cards');
+assert.doesNotMatch(html, /scrollHost\.addEventListener\?\.\('scroll', handleScroll/, 'live bead does not chase compositor scrolling with JavaScript scroll events');
 console.log('left time rail UI integration: assertions passed');
 
 const desktopRailRule = html.indexOf('.timed-schedule-list .task{grid-template-columns:52px');
@@ -99,7 +99,7 @@ assert.doesNotMatch(html, /\.current-time-bead\{[^}]*transition:/,
   'current-time bead position changes immediately during scrolling');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:10000;width:48px;min-width:48px;height:22px;padding:0 4px\}/, 'desktop current-time bead matches the drag marker width');
 assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483003!important\}/, 'the dragged-card bead stays above the current-time bead in viewport coordinates');
-assert.match(html, /\.current-time-bead\{position:fixed!important;z-index:2147483000!important\}/, 'current-time bead uses the same fixed viewport layer as the drag-time bead');
+assert.match(html, /\.current-time-bead\{position:absolute!important;z-index:2147483000!important\}/, 'current-time bead uses the native scroll content layer independently of the fixed drag-time bead');
 assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:2147483003!important\}/, 'drag-time bead uses viewport coordinates independently of the live bead');
 assert.match(html, /\.drag-ghost\{z-index:2147483002!important\}/, 'the dragged card remains above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
@@ -107,7 +107,7 @@ assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:
 assert.match(timeBeadController, /getTimeBeadViewportLeft\(firstRail, bead, document, viewportWidth\)/, 'live bead uses the shared clamped viewport-axis measurement');
 assert.match(timeBeadController, /export function getTimeBeadAxisCenter/, 'the exact bead-axis measurement is independently reusable');
 assert.match(dragController, /getTimeBeadViewportLeft\(rail, marker, document, viewportWidth\)/, 'drag bead uses the same clamped viewport-axis measurement');
-assert.match(timeBeadController, /bead\.style\.left = viewportLeft \+ 'px'/, 'live bead uses the shared viewport-left coordinate without a scroll-host conversion');
+assert.match(timeBeadController, /bead\.style\.left = \(viewportLeft - hostRect\.left - scrollHost\.clientLeft \+ scrollHost\.scrollLeft\) \+ 'px'/, 'live bead converts the shared viewport axis into scroll-host content coordinates');
 assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{position:absolute;z-index:10000;width:41px;min-width:41px;height:22px;padding:0 2px/,
   'mobile bead matches the centered 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');
