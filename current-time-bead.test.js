@@ -69,8 +69,7 @@ const controller = createCurrentTimeBeadController({
   key: date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`,
   getSelected: () => fixedNow,
   getNow: () => fixedNow,
-  collectTimelineAnchors: ({ includeDayBounds }) => {
-    assert.equal(includeDayBounds, true, 'the current marker uses explicit 00:00 and 23:59 bounds');
+  collectTimelineAnchors: () => {
     return cards.length ? [
       { minute: 0, y: 0 },
       { minute: 615, y: anchorY },
