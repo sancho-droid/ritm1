@@ -679,3 +679,14 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 .drag-time-bead{position:fixed!important;z-index:2147483003!important}
 .drag-ghost{z-index:2147483002!important}
 
+
+
+/* Center each time label in the complete gutter between the frame edge and task cards.
+   The rail width includes the actual grid gap (and the card's existing -5px expansion),
+   so both sides of the label have equal free space without moving the cards. */
+.timed-schedule-list>.task>.task-time-rail{width:calc(100% + 1px)}
+.timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 6px)}
+@media(max-width:600px){
+  .timed-schedule-list>.task>.task-time-rail{width:100%}
+  .timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 5px)}
+}
