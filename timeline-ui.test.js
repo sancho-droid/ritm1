@@ -52,7 +52,7 @@ assert.match(html, /completionKind:occurrence\.completionKind\?\?task\.completio
 assert.match(html, /\.current-time-bead\{position:absolute/);
 assert.match(html, /function measureAnchors\(list, root, now\)/, 'the live bead measures the full rendered time-anchor map');
 assert.match(html, /TimeEngine\.prepareTimeScalePosition\(cachedAnchors\)/, 'the live bead interpolates from the same task and free-gap anchors as the schedule');
-assert.match(html, /if \(!cachedAnchors\.length/, 'the live bead stays hidden when no measurable timeline anchors exist');
+assert.match(html, /if \(cachedAnchors\.length < 2\)/, 'the live bead stays hidden when fewer than two measurable time anchors exist');
 assert.match(html, /TimeEngine\.timeScaleOverlapGroups\(timed, now\)/,
   'overlapping tasks are grouped before they are rendered');
 assert.match(html, /groupEl\.className='overlap-task-group'/,
