@@ -118,7 +118,7 @@ secondCardTop = 520;
 secondCardBottom = 620;
 observerCallback();
 const expectedAfterResize = firstCardTop + (0.5 / 60) * (firstCardBottom - firstCardTop);
-assert.ok(Math.abs(parseFloat(bead.style.top) - (expectedAfterResize - scrollTop)) < 0.1,
+assert.ok(Math.abs(parseFloat(bead.style.top) - expectedAfterResize) < 0.1,
   'resize recalculates the anchor map when task-card geometry changes');
 assert.equal(disconnected, 0, 'geometry refresh keeps the active observer connected');
 
@@ -145,4 +145,4 @@ assert.ok(appCss.includes('.modalback{z-index:10000!important}'), 'modal overlay
 assert.ok(appCss.includes('width:48px;min-width:48px;height:22px;padding:0 4px'), 'desktop current-time bead keeps its existing dimensions');
 assert.ok(appCss.includes('width:41px;min-width:41px;height:22px;padding:0 2px'), 'mobile current-time bead keeps its existing dimensions');
 assert.equal(beadParent, null, 'disconnect removes the marker from the scroll host');
-console.log('current-time bead: shared viewport axis, non-linear anchors and synchronized scroll passed');
+console.log('current-time bead: shared viewport axis, non-linear anchors and native scroll positioning passed');
