@@ -29,7 +29,7 @@ assert.ok(css.includes('#dayContent{min-height:0;flex:1 1 auto;overflow-y:auto;o
 assert.ok(css.includes('#dayContent,.panel{scrollbar-width:none!important;-ms-overflow-style:none!important}'), 'mobile scrollbars are visually hidden without disabling scrolling');
 assert.match(css,/\.timed-schedule-list \.taskbody\{width:calc\(100% \+ 15px\);margin-left:-5px\}/,'timed task cards reduce their leftward expansion by five pixels while preserving the right-side expansion');
 assert.match(css,/\.current-time-bead\{[^}]*width:48px;min-width:48px;height:22px;padding:0 4px/,'desktop current-time bead matches the drag marker width');
-assert.match(css,/\.timed-schedule-list \.task-time-rail\{[^}]*justify-self:stretch;[^}]*text-align:center/,'time labels are centered in the rail so the bead anchor and rail colon share a center');
+assert.match(css,/\.timed-schedule-list \.task-time-rail\{[^}]*justify-self:stretch;[^}]*text-align:center/,'time labels and the live bead share the geometric center of the rail');
 assert.ok(css.includes('.timed-schedule-list>.task>.task-time-rail{width:calc(100% + 1px)}'), 'regular-task time label is centered across the full desktop frame-to-card gutter');
 assert.ok(css.includes('.timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 6px)}'), 'overlap-group time label is centered across the full desktop frame-to-card gutter');
 assert.ok(css.includes('width:calc(100% + 14px);') && css.includes('margin-left:-14px;'), 'mobile rail spans from the panel frame edge to the card edge');
@@ -38,7 +38,7 @@ assert.ok(!css.includes('.timed-schedule-list .task-time-rail{transform:translat
 assert.ok(timeBead.includes('const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenterInHost))'), 'current-time marker remains fully visible inside the viewport edges');
 assert.match(css,/@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41px;min-width:41px;height:22px;padding:0 2px/,'mobile current-time bead matches the drag marker width');
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
-assert.ok(timeBead.includes('const desiredCenterInHost = desiredCenter - hostRect.left - scrollHost.clientLeft') && timeBead.includes('scrollHost.scrollLeft'), 'current-time bead aligns to the time rail in scroll-host content coordinates');
+assert.ok(timeBead.includes('const targetCenter = (railRect.left + railRect.right) / 2') && timeBead.includes('const desiredCenterInHost = targetCenter - hostRect.left - scrollHost.clientLeft') && timeBead.includes('scrollHost.scrollLeft'), 'current-time bead aligns its center to the time rail in scroll-host content coordinates');
 assert.ok(timeBead.includes('scrollHost.append(bead)') && !timeBead.includes('document.body.append(bead)'), 'current-time bead is mounted inside the native scroll-content layer');
 assert.ok(timeBead.includes('TimeEngine.prepareTimeScalePosition(cachedAnchors)') && timeBead.includes('collectTimelineAnchors'), 'current-time bead uses the shared non-linear task and free-gap anchor map');
 assert.ok(!timeBead.includes('CARD_EDGE_GAP'), 'current-time scale endpoints match the exact task-card edges');
