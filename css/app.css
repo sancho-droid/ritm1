@@ -687,6 +687,11 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 .timed-schedule-list>.task>.task-time-rail{width:calc(100% + 1px)}
 .timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 6px)}
 @media(max-width:600px){
-  .timed-schedule-list>.task>.task-time-rail{width:100%}
-  .timed-schedule-list>.overlap-task-group>.task-time-rail{width:calc(100% + 5px)}
+  /* The panel's 1px border + 13px inner padding are part of the left gutter.
+     Extend the rail to the frame edge so its center is the midpoint to the card. */
+  .timed-schedule-list>.task>.task-time-rail,
+  .timed-schedule-list>.overlap-task-group>.task-time-rail{
+    width:calc(100% + 14px);
+    margin-left:-14px;
+  }
 }
