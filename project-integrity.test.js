@@ -36,7 +36,7 @@ assert.match(css,/@media\(max-width:600px\)\{\.current-time-bead\{[^}]*width:41p
 assert.ok(css.includes('#dayContent::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'), 'WebKit scrollbars are hidden on mobile scroll surfaces');
 assert.ok(timeBead.includes('const desiredCenterInHost = desiredCenter - hostRect.left - scrollHost.clientLeft') && timeBead.includes('scrollHost.scrollLeft'), 'current-time bead aligns to the time rail in scroll-host content coordinates');
 assert.ok(timeBead.includes('scrollHost.append(bead)') && !timeBead.includes('document.body.append(bead)'), 'current-time bead is mounted inside the native scroll-content layer');
-assert.ok(timeBead.includes('const ratio = minute / TimeEngine.DAY_END_MINUTES'), 'current-time bead maps the full day onto the measured card edges');
+assert.ok(timeBead.includes('TimeEngine.prepareTimeScalePosition(cachedAnchors)') && timeBead.includes('collectTimelineAnchors'), 'current-time bead uses the shared non-linear task and free-gap anchor map');
 assert.ok(!timeBead.includes('CARD_EDGE_GAP'), 'current-time scale endpoints match the exact task-card edges');
 assert.ok(!taskDrag.includes('cardEdgeGap'), 'drag-time scale endpoints match the exact task-card edges');
 assert.ok(!timeBead.includes('scheduleViewportUpdate') && !timeBead.includes('scrollHost.addEventListener'), 'current-time bead relies on native content scrolling instead of per-scroll JavaScript positioning');
