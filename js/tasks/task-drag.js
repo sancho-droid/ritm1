@@ -133,7 +133,7 @@ export function createTaskDragController(deps) {
       const hostRect = host?.getBoundingClientRect();
       const now = new Date();
       const localAnchors = list && rootRect && typeof collectTimelineAnchors === 'function'
-        ? collectTimelineAnchors({ items: list.children, rootTop: rootRect.top, now, TimeEngine, includeDayBounds: true })
+        ? collectTimelineAnchors({ items: list.children, rootTop: rootRect.top, now, TimeEngine })
         : [];
       const contentOffset = host && hostRect
         ? rootRect.top - hostRect.top - host.clientTop + host.scrollTop
