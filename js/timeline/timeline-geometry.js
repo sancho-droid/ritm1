@@ -1,5 +1,5 @@
 /** Collect time-to-pixel anchors from the rendered timeline without mutating DOM. */
-export function collectTimelineAnchors({ items, rootTop, now, TimeEngine }) {
+export function collectTimelineAnchors({ items, rootTop, now, TimeEngine, includeDayBounds = false }) {
   const anchors = [];
   const addLocalAnchor = (time, y) => {
     if (!Number.isFinite(time) || !Number.isFinite(y)) return;
@@ -8,6 +8,21 @@ export function collectTimelineAnchors({ items, rootTop, now, TimeEngine }) {
   };
   const addViewportAnchor = (time, y) => addLocalAnchor(time, y - rootTop);
   const rows = [...(items || [])];
+  const renderedCards = [];
+  for (const item of rows) {
+    const cards = item.matches?.('.taskbody')
+      ? [item]
+      : [...(item.querySelectorAll?.('.taskbody') || [])];
+    for (const card of cards) {
+      const rect = card.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) renderedCards.push(rect);
+    }
+  }
+
+  // A full-day ruler exists only when at least one timed card is rendered.
+  if (includeDayBounds && !renderedCards.length) return [];
+  if (includeDayBounds) addViewportAnchor(TimeEngine.DAY_START_MINUTES, renderedCards[0].top);
+
   let previousPointTask = false;
   for (const item of rows) {
     const rect = item.getBoundingClientRect();
@@ -51,5 +66,8 @@ export function collectTimelineAnchors({ items, rootTop, now, TimeEngine }) {
     }
   }
 
+  if (includeDayBounds) {
+    addViewportAnchor(TimeEngine.DAY_END_MINUTES, renderedCards[renderedCards.length - 1].bottom);
+  }
   return anchors;
 }
