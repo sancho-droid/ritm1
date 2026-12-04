@@ -12,7 +12,7 @@ function item({ classes = [], top = 0, bottom = 0, dataset = {}, task = null, bo
     querySelectorAll: selector => selector === '.taskbody' && body ? [body] : [],
   };
 }
-const body = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom, height: bottom - top }) });
+const body = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom, left: 20, right: 280, width: 260, height: bottom - top }) });
 const now = new Date('2026-12-02T12:15:00');
 
 const timed = item({ classes: ['task'], top: 120, bottom: 180, task: { time: '12:00', duration: 30 }, body: body(120, 180) });
