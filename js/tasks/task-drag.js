@@ -135,7 +135,7 @@ export function createTaskDragController(deps) {
       const localAnchors = list && rootRect && typeof collectTimelineAnchors === 'function'
         ? collectTimelineAnchors({ items: list.children, rootTop: rootRect.top, now, TimeEngine })
         : [];
-      const contentOffset = host && hostRect
+      const contentOffset = rootRect && host && hostRect
         ? rootRect.top - hostRect.top - host.clientTop + host.scrollTop
         : window.scrollY;
       state.dragScaleAnchors = localAnchors.map(point => ({ minute: point.minute, y: point.y + contentOffset }));
