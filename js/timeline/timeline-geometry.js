@@ -2,9 +2,7 @@
 export function collectTimelineAnchors({ items, rootTop, now, TimeEngine }) {
   const anchors = [];
   const addLocalAnchor = (time, y) => {
-    if (!Number.isFinite(time) || !Number.isFinite(y)) return;
-    const minute = Math.max(TimeEngine.DAY_START_MINUTES, Math.min(TimeEngine.DAY_END_MINUTES, time));
-    anchors.push({ minute, y });
+    if (Number.isFinite(time) && Number.isFinite(y)) anchors.push({ minute: time, y });
   };
   const addViewportAnchor = (time, y) => addLocalAnchor(time, y - rootTop);
   const rows = [...(items || [])];
