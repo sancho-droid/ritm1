@@ -4,7 +4,7 @@ import * as TimeEngine from './time-engine.js';
 import { createCurrentTimeBeadController, getTimeBeadAxisCenter } from './js/timeline/current-time-bead.js';
 import { collectTimelineAnchors } from './js/timeline/timeline-geometry.js';
 
-let bead = null, observed = [], disconnected = 0, observerCallback;
+let bead = null, observed = [], disconnected = 0, observerCallback, scrollHandler = null;
 let rootVisible = true, scrollTop = 0, firstCardTop = 200, firstCardBottom = 260, secondCardTop = 500, secondCardBottom = 600, railCenter = 110, railColonCenter = 116, beadColonOffset = 4;
 const fixedNow = new Date();
 fixedNow.setHours(10, 15, 30, 0);
@@ -33,7 +33,8 @@ const list = {
 const scrollHost = {
   scrollLeft: 0, clientTop: 0, clientLeft: 0, clientWidth: 320,
   get scrollTop() { return scrollTop; },
-  append(node) { bead = node; },
+  addEventListener(type, handler) { if (type === 'scroll') scrollHandler = handler; },
+  removeEventListener(type) { if (type === 'scroll') scrollHandler = null; },
   getBoundingClientRect: () => ({ top: 0, left: 0 }),
 };
 const root = {
@@ -44,7 +45,7 @@ const root = {
 globalThis.window = { addEventListener() {}, removeEventListener() {} };
 const document = {
   documentElement: { clientWidth: 320 },
-  body: { append() { throw new Error('live bead must stay inside native scroll content'); } },
+  body: { append(node) { bead = node; } },
   querySelector: selector => selector === '#dayContent' ? scrollHost : null,
   createRange: () => {
     let selectedNode;
@@ -84,10 +85,11 @@ const controller = createCurrentTimeBeadController({
   requestAnimationFrame: callback => callback(),
 });
 controller.mount(list, {});
-assert.ok(bead, 'current-time bead is mounted inside native scroll content');
+assert.ok(bead, 'current-time bead is mounted in the viewport overlay layer');
+assert.equal(typeof scrollHandler, 'function', 'live marker tracks the native scroll host to preserve its viewport position');
 assert.equal(observed.length, 6, 'observer tracks list, divider, both rendered task rows and their visible cards');
 assert.equal(bead.style.display, 'flex', 'marker appears when task anchors define the timeline');
-assert.equal(bead.style.left, '112px', 'live marker uses the same measured colon axis as the drag marker, not the rail box center');
+assert.equal(bead.style.left, '112px', 'live marker uses the exact viewport axis measured from the time-label colon');
 const dragMarkerProbe = { firstChild: { nodeType: 3, textContent: '10:15' }, getBoundingClientRect: () => ({ left: 0, right: 48, width: 48 }) };
 assert.equal(getTimeBeadAxisCenter(rail, dragMarkerProbe, document), getTimeBeadAxisCenter(rail, bead, document), 'live and drag markers resolve the exact same shared axis');
 railCenter = 20;
@@ -103,12 +105,11 @@ assert.ok(Math.abs(parseFloat(bead.style.top) - expectedAtCurrentTime) < 0.1,
   'current marker follows the non-linear interpolation between real time anchors, not a percentage of list height');
 assert.match(bead.textContent, /^\d{2}:\d{2}$/);
 
-const firstContentTop = parseFloat(bead.style.top);
+const firstViewportTop = parseFloat(bead.style.top);
 scrollTop = 50;
-assert.equal(parseFloat(bead.style.top), firstContentTop, 'native scrolling does not require JavaScript to reposition the bead');
-const viewportTopAfterScroll = scrollHost.getBoundingClientRect().top + scrollHost.clientTop + firstContentTop - scrollTop;
-assert.ok(Math.abs(viewportTopAfterScroll - (firstContentTop - 50)) < 0.1,
-  'the bead follows cards through native scrolling using the same content coordinate');
+scrollHandler();
+assert.ok(Math.abs(parseFloat(bead.style.top) - (firstViewportTop - 50)) < 0.1,
+  'fixed live marker is explicitly translated with native scroll so it remains over the same timeline position');
 
 firstCardTop = 220;
 firstCardBottom = 280;
@@ -136,10 +137,11 @@ assert.equal(disconnected, 1, 'observer can be disconnected cleanly');
 assert.equal(bead, null, 'disconnect removes the marker from the scroll-content layer');
 
 const appCss = readFileSync(new URL('./css/app.css', import.meta.url), 'utf8');
-assert.ok(appCss.includes('.current-time-bead{position:absolute!important;z-index:2147483000!important}'), 'current-time bead remains a high-layer child of native scroll content');
+assert.ok(appCss.includes('.current-time-bead{position:fixed!important;z-index:2147483000!important}'), 'current-time bead uses the viewport coordinate system shared with the drag marker');
 assert.ok(appCss.includes('.drag-time-bead{position:fixed!important;z-index:2147483003!important}'), 'drag-time bead stays above the dragged task card');
 assert.ok(appCss.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged task card remains below the drag-time bead');
 assert.ok(appCss.includes('.modalback{z-index:10000!important}'), 'modal overlays remain above the day-content stacking context');
 assert.ok(appCss.includes('width:48px;min-width:48px;height:22px;padding:0 4px'), 'desktop current-time bead keeps its existing dimensions');
 assert.ok(appCss.includes('width:41px;min-width:41px;height:22px;padding:0 2px'), 'mobile current-time bead keeps its existing dimensions');
-console.log('current-time bead: shared drag-marker glyph axis, non-linear anchors and native scrolling passed');
+assert.equal(scrollHandler, null, 'disconnect removes the scroll listener');
+console.log('current-time bead: shared viewport axis, non-linear anchors and synchronized scroll passed');
