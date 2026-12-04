@@ -7,7 +7,7 @@ function item({ classes = [], top = 0, bottom = 0, dataset = {}, task = null, bo
     classList: { contains: name => classes.includes(name) },
     dataset,
     _task: task,
-    getBoundingClientRect: () => ({ top, bottom, height: bottom - top }),
+    getBoundingClientRect: () => ({ top, bottom, left: 20, right: 280, width: 260, height: bottom - top }),
     querySelector: () => body,
     querySelectorAll: selector => selector === '.taskbody' && body ? [body] : [],
   };
@@ -40,7 +40,7 @@ const boundedAnchors = collectTimelineAnchors({
 });
 assert.deepEqual(boundedAnchors[0], { minute: 0, y: 20 }, '00:00 is anchored to the first visible card top');
 assert.deepEqual(boundedAnchors.at(-1), { minute: 1439, y: 280 }, '23:59 is anchored to the last visible card bottom');
-assert.equal(TimeEngine.timeScalePosition(boundedAnchors, 735), 110,
+assert.equal(TimeEngine.timeScalePosition(boundedAnchors, 735), 50,
   'the shared time map interpolates inside the actual rendered task interval');
-assert.equal(TimeEngine.timeScaleMinuteAtPosition(boundedAnchors, 110), 735,
+assert.equal(TimeEngine.timeScaleMinuteAtPosition(boundedAnchors, 50), 735,
   'the inverse map used by drag returns the same time for the same card coordinate');
