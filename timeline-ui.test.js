@@ -29,6 +29,7 @@ const dayScreen = readFileSync(new URL('./js/screens/day-screen.js', import.meta
 const dragController = readFileSync(new URL('./js/tasks/task-drag.js', import.meta.url), 'utf8');
 const taskDeletion = readFileSync(new URL('./js/tasks/task-deletion.js', import.meta.url), 'utf8');
 const serviceWorker = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
+const timeBeadController = readFileSync(new URL('./js/timeline/current-time-bead.js', import.meta.url), 'utf8');
 assert.match(html, /const seed=\{tasks:\[\],family:\[\],lists:\[\]\}/, 'a fresh install starts with empty personal and family lists, not demo records');
 assert.match(html, /import \* as TimeEngine from '\.\.\/time-engine\.js\?v=20261202-3'/);
 assert.match(serviceWorker, /'\.\/time-engine\.js\?v=20261202-3'/, 'service worker precaches the versioned module URL used by the app');
@@ -103,9 +104,9 @@ assert.match(html, /\.drag-time-bead\{position:fixed!important;z-index:214748300
 assert.match(html, /\.drag-ghost\{z-index:2147483002!important\}/, 'the dragged card remains above the current-time bead');
 assert.match(html, /\.current-time-bead\{position:absolute;z-index:7;left:0;top:0;/,
   'bead horizontal position is measured from the real grid track rather than hardcoded');
-assert.match(html, /const railColon = railRange\.getBoundingClientRect\(\)/, 'bead alignment measures the actual colon glyph in the task time rail');
-assert.match(html, /const beadColonOffset = \(beadColon\.left \+ beadColon\.right\) \/ 2 - \(beadRect\.left \+ beadRect\.right\) \/ 2/, 'bead alignment compensates for its own colon glyph offset');
-assert.match(html, /const desiredCenterInHost = desiredCenter - hostRect\.left - scrollHost\.clientLeft/, 'bead geometric center is converted from viewport measurement into scroll-host content coordinates');
+assert.match(html, /const targetCenter = \(railRect\.left \+ railRect\.right\) \/ 2/, 'bead alignment measures the geometric center of the rendered time rail');
+assert.doesNotMatch(timeBeadController, /beadColonOffset|railRange|beadRange/, 'bead alignment does not depend on font-specific colon glyph offsets');
+assert.match(html, /const desiredCenterInHost = targetCenter - hostRect\.left - scrollHost\.clientLeft/, 'bead geometric center is converted from viewport measurement into scroll-host content coordinates');
 assert.match(html, /@media\(max-width:600px\)\{\.current-time-bead\{position:absolute;z-index:10000;width:41px;min-width:41px;height:22px;padding:0 2px/,
   'mobile bead matches the centered 43px time rail');
 console.log('proportional bead geometry and centered rail integration: assertions passed');

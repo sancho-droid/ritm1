@@ -15,28 +15,17 @@ export function createCurrentTimeBeadController({
   function alignHorizontalAxis(list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
     if (!firstRail || !scrollHost) return;
-    const railNode = firstRail.firstChild;
-    const textNodeType = globalThis.Node?.TEXT_NODE ?? 3;
-    if (!railNode || railNode.nodeType !== textNodeType || railNode.textContent.length < 3) return;
-    const railRange = document.createRange();
-    railRange.setStart(railNode, 2);
-    railRange.setEnd(railNode, 3);
-    const railColon = railRange.getBoundingClientRect();
-
-    const beadNode = bead.firstChild;
-    if (!beadNode || beadNode.nodeType !== textNodeType || beadNode.textContent.length < 3) return;
-    const beadRange = document.createRange();
-    beadRange.setStart(beadNode, 2);
-    beadRange.setEnd(beadNode, 3);
-    const beadColon = beadRange.getBoundingClientRect();
+    const railRect = firstRail.getBoundingClientRect();
     const beadRect = bead.getBoundingClientRect();
-    const beadColonOffset = (beadColon.left + beadColon.right) / 2 - (beadRect.left + beadRect.right) / 2;
-    const targetColon = (railColon.left + railColon.right) / 2;
-    const desiredCenter = targetColon - beadColonOffset;
+    if (!(railRect.width > 0) || !(beadRect.width > 0)) return;
+
+    // Both labels share the center of the rendered time rail, not a glyph-specific
+    // offset. This keeps the live time on the same axis after responsive rail changes.
+    const targetCenter = (railRect.left + railRect.right) / 2;
     const hostRect = scrollHost.getBoundingClientRect();
-    const viewportWidth = scrollHost.clientWidth || document.documentElement?.clientWidth || globalThis.window?.innerWidth || desiredCenter * 2;
+    const viewportWidth = scrollHost.clientWidth || document.documentElement?.clientWidth || globalThis.window?.innerWidth || targetCenter * 2;
     const halfWidth = beadRect.width / 2;
-    const desiredCenterInHost = desiredCenter - hostRect.left - scrollHost.clientLeft;
+    const desiredCenterInHost = targetCenter - hostRect.left - scrollHost.clientLeft;
     const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenterInHost));
     bead.style.left = (clampedCenter + scrollHost.scrollLeft) + 'px';
   }
