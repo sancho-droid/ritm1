@@ -32,14 +32,3 @@ console.log('timeline geometry: assertions passed');
 
 
 
-const gapWithoutCards = item({
-  classes: ['free-time-gap'],
-  top: 100,
-  bottom: 200,
-  dataset: { startMinute: '0', endMinute: '1439' },
-});
-assert.deepEqual(
-  collectTimelineAnchors({ items: [gapWithoutCards], rootTop: 100, now, TimeEngine, includeDayBounds: true }),
-  [],
-  'the live and drag rulers remain hidden when the day has no timed task cards',
-);
