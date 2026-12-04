@@ -1,3 +1,4 @@
+import { getTimeBeadAxisCenter } from '../timeline/current-time-bead.js?v=20261204-3';
 /**
  * Pointer-driven task drag controller.
  * DOM geometry and gesture lifecycle live here; task mutations remain in app.js
@@ -186,25 +187,12 @@ export function createTaskDragController(deps) {
         marker.style.width = `${width}px`;
         marker.style.transition = 'none';
         document.body.append(marker);
-        const railNode = rail?.firstChild;
-        if (railNode && railNode.nodeType === 3 && railNode.textContent.length >= 3) {
-          const railRange = document.createRange();
-          railRange.setStart(railNode, 2);
-          railRange.setEnd(railNode, 3);
-          const railColon = railRange.getBoundingClientRect();
-          const markerNode = marker.firstChild;
-          if (markerNode && markerNode.nodeType === 3 && markerNode.textContent.length >= 3) {
-            const markerRange = document.createRange();
-            markerRange.setStart(markerNode, 2);
-            markerRange.setEnd(markerNode, 3);
-            const markerColon = markerRange.getBoundingClientRect(), markerRect = marker.getBoundingClientRect();
-            const markerColonOffset = (markerColon.left + markerColon.right) / 2 - (markerRect.left + markerRect.right) / 2;
-            const targetColon = (railColon.left + railColon.right) / 2;
-            const desiredCenter = targetColon - markerColonOffset;
-            const viewportWidth = document.documentElement?.clientWidth || window.innerWidth || desiredCenter * 2;
-            const halfWidth = markerRect.width / 2;
-            marker.style.left = `${Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenter))}px`;
-          } else marker.style.left = '0px';
+        const desiredCenter = getTimeBeadAxisCenter(rail, marker, document);
+        if (Number.isFinite(desiredCenter)) {
+          const markerRect = marker.getBoundingClientRect();
+          const viewportWidth = document.documentElement?.clientWidth || window.innerWidth || desiredCenter * 2;
+          const halfWidth = markerRect.width / 2;
+          marker.style.left = `${Math.max(halfWidth, Math.min(viewportWidth - halfWidth, desiredCenter))}px`;
         } else marker.style.left = '0px';
         state.marker = marker;
       }
