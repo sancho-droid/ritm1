@@ -706,6 +706,3 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     box-sizing:border-box;
   }
 }
-
-/* Shape-only adjustment: make the live current-time marker elliptical. */
-.current-time-bead{border-radius:50%!important}
