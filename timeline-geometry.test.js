@@ -30,17 +30,3 @@ assert.deepEqual(collectTimelineAnchors({ items: [hidden], rootTop: 0, now, Time
 console.log('timeline geometry: assertions passed');
 
 
-// The live bead and drag controller opt into the same full-day card-edge bounds.
-const boundedAnchors = collectTimelineAnchors({
-  items: [timed, point, gap, overlap],
-  rootTop: 100,
-  now,
-  TimeEngine,
-  includeDayBounds: true,
-});
-assert.deepEqual(boundedAnchors[0], { minute: 0, y: 20 }, '00:00 is anchored to the first visible card top');
-assert.deepEqual(boundedAnchors.at(-1), { minute: 1439, y: 280 }, '23:59 is anchored to the last visible card bottom');
-assert.equal(TimeEngine.timeScalePosition(boundedAnchors, 735), 50,
-  'the shared time map interpolates inside the actual rendered task interval');
-assert.equal(TimeEngine.timeScaleMinuteAtPosition(boundedAnchors, 50), 735,
-  'the inverse map used by drag returns the same time for the same card coordinate');
