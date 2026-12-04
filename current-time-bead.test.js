@@ -53,8 +53,8 @@ const document = {
       setStart(node) { selectedNode = node; },
       setEnd() {},
       getBoundingClientRect() {
-        if (selectedNode === rail.firstChild) return { left: railColonCenter - 1, right: railColonCenter + 1 };
-        return { left: 24 + beadColonOffset - 1, right: 24 + beadColonOffset + 1 };
+        if (selectedNode === rail.firstChild) return { left: railColonCenter - 1, right: railColonCenter + 1, width: 2 };
+        return { left: 24 + beadColonOffset - 1, right: 24 + beadColonOffset + 1, width: 2 };
       },
     };
   },
