@@ -119,7 +119,7 @@ secondCardTop = 520;
 secondCardBottom = 620;
 observerCallback();
 const expectedAfterResize = firstCardTop + (0.5 / 60) * (firstCardBottom - firstCardTop);
-assert.ok(Math.abs(parseFloat(bead.style.top) - expectedAfterResize) < 0.1,
+assert.ok(Math.abs(parseFloat(bead.style.top) - (expectedAfterResize - scrollTop)) < 0.1,
   'resize recalculates the anchor map when task-card geometry changes');
 assert.equal(disconnected, 0, 'geometry refresh keeps the active observer connected');
 
