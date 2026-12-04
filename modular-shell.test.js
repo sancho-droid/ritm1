@@ -83,7 +83,7 @@ assert.match(app,/createTimelineModel/,'day renderer consumes the extracted time
 assert.match(timelineModel,/export function createTimelineModel/,'timeline data derivation is isolated');
 assert.match(currentTimeBead,/function measureAnchors\(list, root, now\)/,'current-time marker measures shared task and free-gap anchors');
 assert.match(app,/collectTimelineAnchors/,'live and drag markers share the extracted timeline geometry');
-assert.match(timelineGeometry,/export function collectTimelineAnchors/,'timeline geometry is independently testable');
+assert.match(timelineGeometry,/export function collectTimelineAnchors/,'timeline geometry is independently testable');\nassert.match(app,/from '\.\/timeline\/timeline-geometry\.js\?v=20261204-1'/,'application imports the shared time geometry module');\nassert.match(sw,/\.\/js\/timeline\/timeline-geometry\.js\?v=20261204-1/,'offline cache includes shared time geometry');
 assert.match(app,/createCurrentTimeBeadController/,'application uses the extracted current-time marker controller');
 assert.match(currentTimeBead,/export function createCurrentTimeBeadController/,'current-time marker lifecycle and positioning are isolated');
 assert.match(app,/createTimelineRenderIndex/,'day renderer uses pre-indexed timeline render lookups');
@@ -145,7 +145,8 @@ assert.match(sw,/\.\/js\/calendar\/calendar-ui\.js\?v=20261202-2/,'offline cache
 assert.match(sw,/\.\/js\/calendar\/move-calendar-ui\.js\?v=20261202-1/,'offline cache includes move calendar UI');
 assert.match(sw,/\.\/js\/ui\/mobile-keyboard\.js\?v=20261202-3/,'offline cache includes mobile keyboard UI');
 assert.match(sw,/\.\/js\/timeline\/timeline-model\.js\?v=20261202-2/,'offline cache includes timeline model');
-assert.match(sw,/\.\/js\/timeline\/current-time-bead\.js\?v=20261204-1/,'offline cache includes current-time marker controller');\nassert.match(sw,/\.\/js\/timeline\/timeline-geometry\.js\?v=20261204-1/,'offline cache includes shared timeline geometry');
+assert.match(sw,/\.\/js\/timeline\/current-time-bead\.js\?v=20261204-1/,'offline cache includes current-time marker controller');
+assert.match(sw,/\.\/js\/timeline\/timeline-geometry\.js\?v=20261204-1/,'offline cache includes shared timeline geometry');
 assert.match(sw,/\.\/js\/timeline\/timeline-render-index\.js\?v=20261202-1/,'offline cache includes timeline render index');
 console.log('modular shell: assertions passed');
 
