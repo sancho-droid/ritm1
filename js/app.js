@@ -14,7 +14,7 @@ import { createMoveCalendarUI } from './calendar/move-calendar-ui.js?v=20261202-
 import { installMobileKeyboardUi } from './ui/mobile-keyboard.js?v=20261202-3';
 import { createTimelineModel } from './timeline/timeline-model.js?v=20261202-2';
 import { collectTimelineAnchors } from './timeline/timeline-geometry.js?v=20261204-1';
-import { createCurrentTimeBeadController } from './timeline/current-time-bead.js?v=20261204-4';
+import { createCurrentTimeBeadController } from './timeline/current-time-bead.js?v=20261204-5';
 import { createTimelineRenderIndex } from './timeline/timeline-render-index.js?v=20261202-1';
 import { createSecondaryScreenRenderers } from './screens/secondary-screens.js?v=20261202-1';
 import { createFamilyScreenRenderer } from './screens/family-screen.js?v=20261202-1';
@@ -179,7 +179,7 @@ function cancelDaySwipe(eventId){
 // Pointer events cover mouse/stylus; native touch events retain the iOS Safari path.
 // One Pointer Events path keeps day paging and task dragging on the same gesture ID.
 daySwipeHost.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;startDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId,e.target)});
-daySwipeHost.addEventListener('pointermove',e=>moveDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId));
+daySwipeHost.addEventListener('pointermove',e=>{const eventId='pointer:'+e.pointerId;moveDaySwipe(e.clientX,e.clientY,eventId);if(daySwipeStart?.eventId===eventId&&gestureArbiter.get(daySwipeStart.gestureId)?.mode==='horizontal')e.preventDefault()});
 daySwipeHost.addEventListener('pointerup',e=>finishDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId));
 daySwipeHost.addEventListener('pointercancel',e=>cancelDaySwipe('pointer:'+e.pointerId));
 function render(){screenRouter.render()}
