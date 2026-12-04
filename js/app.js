@@ -60,7 +60,7 @@ const openTaskActionMenu=createTaskActionMenu({document,setTimeout,openTask,open
 const {applyTaskCompletion}=createTaskCompletionDomain({parseClock:TimeEngine.parseClock,dateObj});
 const gestureArbiter=createGestureArbiter();
 const taskDrag=createTaskDragController({
-  document,window,TimeEngine,gestureArbiter,
+  document,window,TimeEngine,gestureArbiter,collectTimelineAnchors,
   onDropToUnscheduled:moveDraggedTaskToUnscheduled,
   onDropToTime:moveDraggedTaskToTime,
   onReorder:persistUnscheduledOrder,
