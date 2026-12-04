@@ -46,7 +46,7 @@ assert.match(html, /rail\.className='task-time-rail'/);
 assert.match(html, /TimeEngine\.timelineTimeForTask\(t,new Date\(\)\)/);
 assert.match(html, /TimeEngine\.timeScaleBounds\(timed, now\)/, 'the visible timeline bounds use one consistent render timestamp');
 assert.doesNotMatch(dayScreen, /schedule-day-boundary|dayStartBoundary|dayEndBoundary|00:00|23:59/, 'the schedule contains no visible or spacer boundary labels');
-assert.match(dragController, /collectTimelineAnchors\(\{ items: list\.children, rootTop: rootRect\.top, now, TimeEngine, includeDayBounds: true \}\)/, 'drag captures the same rendered timeline anchors as the live marker');
+assert.match(dragController, /collectTimelineAnchors\(\{ items: list\.children, rootTop: rootRect\.top, now, TimeEngine \}\)/, 'drag captures the same rendered timeline anchors as the live marker');
 assert.match(html, /completionKind:occurrence\?\.completionKind\?\?task\.completionKind/);
 assert.match(html, /completionKind:occurrence\.completionKind\?\?task\.completionKind/);
 assert.match(html, /\.current-time-bead\{position:absolute/);
@@ -136,7 +136,6 @@ assert.match(dragController,/const desiredCenter = targetColon - markerColonOffs
 assert.doesNotMatch(dragController,/event\.clientX < rootRect\.left \|\| event\.clientX > rootRect\.right/, 'drag bead is not hidden when the pointer leaves the timed-list horizontal bounds');
 assert.match(dragController,/Math\.round\(minute \/ 5\) \* 5/, 'drag preview snaps to five-minute increments');
 assert.match(dragController,/const snapped = atTop \? 0 : atBottom \? TimeEngine\.DAY_END_MINUTES : snapDragMinute\(minute\)/,'drag clamps both day boundaries and snaps interior times to five minutes');
-assert.match(dragController,/includeDayBounds: true/, 'drag and live marker share explicit 00:00 and 23:59 bounds');
 assert.doesNotMatch(dragController,/TimeEngine\.timeScalePosition\(anchors, snapped\)/, 'preview time snapping does not reposition the bead away from the dragged card');
 assert.match(dragController,/function dragItemRect\(item\)/, 'drag geometry can ignore temporary visual transforms');
 assert.match(dragController,/while \(node && node !== list\)/, 'drag geometry removes transforms from the full ancestor chain');
