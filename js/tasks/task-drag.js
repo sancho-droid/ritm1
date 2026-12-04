@@ -1,4 +1,4 @@
-import { getTimeBeadViewportLeft } from '../timeline/current-time-bead.js?v=20261204-4';
+import { getTimeBeadViewportLeft } from '../timeline/current-time-bead.js?v=20261204-5';
 /**
  * Pointer-driven task drag controller.
  * DOM geometry and gesture lifecycle live here; task mutations remain in app.js
