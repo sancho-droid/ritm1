@@ -102,7 +102,7 @@ export function createCurrentTimeBeadController({
     cachedList = list;
     cachedAnchors = measureAnchors(list, root, now);
     cachedPositionForMinute = TimeEngine.prepareTimeScalePosition(cachedAnchors);
-    if (!cachedAnchors.length || !cachedPositionForMinute(0) && !cachedPositionForMinute(TimeEngine.DAY_END_MINUTES)) {
+    if (!cachedAnchors.length || !Number.isFinite(cachedPositionForMinute(TimeEngine.DAY_START_MINUTES)) || !Number.isFinite(cachedPositionForMinute(TimeEngine.DAY_END_MINUTES))) {
       bead.style.display = 'none';
       return;
     }
