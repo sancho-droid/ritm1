@@ -679,6 +679,3 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 .drag-time-bead{position:fixed!important;z-index:2147483003!important}
 .drag-ghost{z-index:2147483002!important}
 
-
-/* Mobile: align the time labels with the shared left edge of the date, week strip and schedule heading. The live bead measures the rail colon and follows it without changing its appearance or scroll behavior. */
-@media(max-width:600px){.timed-schedule-list .task-time-rail{text-align:left;padding-left:0}}
