@@ -143,13 +143,13 @@ assert.match(sw,/\.\/js\/storage\/state-normalizer\.js\?v=20261202-4/,'offline c
 assert.match(sw,/\.\/js\/tasks\/task-domain\.js\?v=20261202-3/,'offline cache includes task module');
 assert.match(sw,/\.\/js\/tasks\/task-completion\.js\?v=20261202-1/,'offline cache includes task completion module');
 assert.match(sw,/\.\/js\/tasks\/task-card\.js\?v=20261203-1/,'offline cache includes task card module');
-assert.match(sw,/\.\/js\/tasks\/task-drag\.js\?v=20261204-2/,'offline cache includes task drag module');
+assert.match(sw,/\.\/js\/tasks\/task-drag\.js\?v=20261204-4/,'offline cache includes task drag module');
 assert.match(sw,/\.\/js\/calendar\/date-utils\.js\?v=20261202-2/,'offline cache includes calendar date utilities');
 assert.match(sw,/\.\/js\/calendar\/calendar-ui\.js\?v=20261202-2/,'offline cache includes calendar UI');
 assert.match(sw,/\.\/js\/calendar\/move-calendar-ui\.js\?v=20261202-1/,'offline cache includes move calendar UI');
 assert.match(sw,/\.\/js\/ui\/mobile-keyboard\.js\?v=20261202-3/,'offline cache includes mobile keyboard UI');
 assert.match(sw,/\.\/js\/timeline\/timeline-model\.js\?v=20261202-2/,'offline cache includes timeline model');
-assert.match(sw,/\.\/js\/timeline\/current-time-bead\.js\?v=20261204-3/,'offline cache includes current-time marker controller');
+assert.match(sw,/\.\/js\/timeline\/current-time-bead\.js\?v=20261204-4/,'offline cache includes current-time marker controller');
 assert.match(sw,/\.\/js\/timeline\/timeline-geometry\.js\?v=20261204-1/,'offline cache includes shared timeline geometry');
 assert.match(sw,/\.\/js\/timeline\/timeline-render-index\.js\?v=20261202-1/,'offline cache includes timeline render index');
 console.log('modular shell: assertions passed');
