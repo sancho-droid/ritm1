@@ -4,7 +4,7 @@ import * as TimeEngine from './time-engine.js';
 import { createCurrentTimeBeadController, getTimeBeadAxisCenter, getTimeBeadViewportLeft } from './js/timeline/current-time-bead.js';
 import { collectTimelineAnchors } from './js/timeline/timeline-geometry.js';
 
-let bead = null, observed = [], disconnected = 0, observerCallback, scrollHandler = null;
+let bead = null, beadParent = null, observed = [], disconnected = 0, observerCallback;
 let rootVisible = true, scrollTop = 0, firstCardTop = 200, firstCardBottom = 260, secondCardTop = 500, secondCardBottom = 600, railCenter = 110, railColonCenter = 116, beadColonOffset = 4;
 const fixedNow = new Date();
 fixedNow.setHours(10, 15, 30, 0);
@@ -33,8 +33,8 @@ const list = {
 const scrollHost = {
   scrollLeft: 0, clientTop: 0, clientLeft: 0, clientWidth: 320,
   get scrollTop() { return scrollTop; },
-  addEventListener(type, handler) { if (type === 'scroll') scrollHandler = handler; },
-  removeEventListener(type) { if (type === 'scroll') scrollHandler = null; },
+  children: [],
+  append(node) { beadParent = this; this.children.push(node); bead = node; },
   getBoundingClientRect: () => ({ top: 0, left: 0 }),
 };
 const root = {
@@ -45,7 +45,7 @@ const root = {
 globalThis.window = { addEventListener() {}, removeEventListener() {} };
 const document = {
   documentElement: { clientWidth: 320 },
-  body: { append(node) { bead = node; } },
+  body: { append() { throw new Error('live bead must not be attached to body'); } },
   querySelector: selector => selector === '#dayContent' ? scrollHost : null,
   createRange: () => {
     let selectedNode;
@@ -64,7 +64,7 @@ const document = {
     firstChild: { nodeType: 3, textContent: '12:34' },
     style: {},
     setAttribute() {},
-    remove() { if (bead === this) bead = null; },
+    remove() { if (bead === this) { bead = null; beadParent = null; } },
     getBoundingClientRect: () => ({ left: 0, right: 48, width: 48 }),
   }),
 };
@@ -85,8 +85,8 @@ const controller = createCurrentTimeBeadController({
   requestAnimationFrame: callback => callback(),
 });
 controller.mount(list, {});
-assert.ok(bead, 'current-time bead is mounted in the viewport overlay layer');
-assert.equal(typeof scrollHandler, 'function', 'live marker tracks the native scroll host to preserve its viewport position');
+assert.ok(bead, 'current-time bead is mounted');
+assert.equal(beadParent, scrollHost, 'live marker is a child of the native scroll host');
 assert.equal(observed.length, 6, 'observer tracks list, divider, both rendered task rows and their visible cards');
 assert.equal(bead.style.display, 'flex', 'marker appears when task anchors define the timeline');
 assert.equal(bead.style.left, '112px', 'live marker uses the exact viewport axis measured from the time-label colon');
@@ -109,9 +109,8 @@ assert.match(bead.textContent, /^\d{2}:\d{2}$/);
 
 const firstViewportTop = parseFloat(bead.style.top);
 scrollTop = 50;
-scrollHandler();
-assert.ok(Math.abs(parseFloat(bead.style.top) - (firstViewportTop - 50)) < 0.1,
-  'fixed live marker is explicitly translated with native scroll so it remains over the same timeline position');
+assert.ok(Math.abs(parseFloat(bead.style.top) - firstViewportTop) < 0.1,
+  'live marker keeps its content coordinate while native momentum scrolling moves it with the task cards');
 
 firstCardTop = 220;
 firstCardBottom = 280;
@@ -145,5 +144,5 @@ assert.ok(appCss.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged
 assert.ok(appCss.includes('.modalback{z-index:10000!important}'), 'modal overlays remain above the day-content stacking context');
 assert.ok(appCss.includes('width:48px;min-width:48px;height:22px;padding:0 4px'), 'desktop current-time bead keeps its existing dimensions');
 assert.ok(appCss.includes('width:41px;min-width:41px;height:22px;padding:0 2px'), 'mobile current-time bead keeps its existing dimensions');
-assert.equal(scrollHandler, null, 'disconnect removes the scroll listener');
+assert.equal(beadParent, null, 'disconnect removes the marker from the scroll host');
 console.log('current-time bead: shared viewport axis, non-linear anchors and synchronized scroll passed');

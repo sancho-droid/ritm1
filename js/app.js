@@ -177,19 +177,11 @@ function cancelDaySwipe(eventId){
   if(daySwipeStart&&(eventId===undefined||daySwipeStart.eventId===eventId))resetDaySwipe();
 }
 // Pointer events cover mouse/stylus; native touch events retain the iOS Safari path.
-daySwipeHost.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;startDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId,e.target)});
-daySwipeHost.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;moveDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId)});
-daySwipeHost.addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;finishDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId)});
-daySwipeHost.addEventListener('pointercancel',e=>{if(e.pointerType==='touch')return;cancelDaySwipe('pointer:'+e.pointerId)});
-daySwipeHost.addEventListener('touchstart',e=>{if(e.touches.length!==1){cancelDaySwipe();return}const t=e.touches[0];startDaySwipe(t.clientX,t.clientY,'touch:'+t.identifier,e.target)},{passive:true});
-daySwipeHost.addEventListener('touchmove',e=>{
-  if(e.touches.length!==1){cancelDaySwipe();return}
-  const t=e.touches[0],eventId='touch:'+t.identifier;
-  moveDaySwipe(t.clientX,t.clientY,eventId);
-  if(daySwipeStart?.eventId===eventId&&gestureArbiter.get(daySwipeStart.gestureId)?.mode==='horizontal')e.preventDefault();
-},{passive:false});
-daySwipeHost.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(x=>'touch:'+x.identifier===daySwipeStart?.eventId);if(t)finishDaySwipe(t.clientX,t.clientY,'touch:'+t.identifier)},{passive:true});
-daySwipeHost.addEventListener('touchcancel',()=>cancelDaySwipe(),{passive:true});
+// One Pointer Events path keeps day paging and task dragging on the same gesture ID.
+daySwipeHost.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;startDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId,e.target)});
+daySwipeHost.addEventListener('pointermove',e=>moveDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId));
+daySwipeHost.addEventListener('pointerup',e=>finishDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId));
+daySwipeHost.addEventListener('pointercancel',e=>cancelDaySwipe('pointer:'+e.pointerId));
 function render(){screenRouter.render()}
 function occurrenceFields(task){return {name:task.name,time:task.time||'',endTime:task.endTime||'',duration:Number(task.duration)||0,scheduleMode:task.scheduleMode||'fixed',category:task.category||'Личное',icon:task.icon||'',note:task.note||''}}
 function preservePastOccurrences(task,until){if(!task?.repeat||task.repeat.type==='none')return;for(let d=dateObj(task.date),k=key(d);k<=until;d=addDays(d,1),k=key(d)){if(!occursOn(task,k))continue;const id=occurrenceKey(task.id,k),existing=db.occurrences[id]||{};if(existing.skipped)continue;db.occurrences[id]={...occurrenceFields(task),...existing,preserved:true,done:existing.done??false}}}
