@@ -1,13 +1,25 @@
 /** Measure the exact text-glyph axis used by both the live-time and drag markers. */
 export function getTimeBeadAxisCenter(rail, bead, document) {
   const colonCenter = element => {
-    const node = element?.firstChild;
-    if (!node || node.nodeType !== 3 || node.textContent.length < 3) return null;
+    const findColon = node => {
+      if (node?.nodeType === 3) {
+        const index = node.textContent.indexOf(':');
+        return index >= 0 ? { node, index } : null;
+      }
+      const children = node?.childNodes || (node?.firstChild ? [node.firstChild] : []);
+      for (const child of children) {
+        const match = findColon(child);
+        if (match) return match;
+      }
+      return null;
+    };
+    const match = findColon(element);
+    if (!match) return null;
     const range = document.createRange();
-    range.setStart(node, 2);
-    range.setEnd(node, 3);
+    range.setStart(match.node, match.index);
+    range.setEnd(match.node, match.index + 1);
     const rect = range.getBoundingClientRect();
-    return (rect.left + rect.right) / 2;
+    return rect?.width > 0 ? (rect.left + rect.right) / 2 : null;
   };
   const railColon = colonCenter(rail);
   const beadColon = colonCenter(bead);
@@ -15,6 +27,15 @@ export function getTimeBeadAxisCenter(rail, bead, document) {
   if (!Number.isFinite(railColon) || !Number.isFinite(beadColon) || !(beadRect?.width > 0)) return null;
   const beadCenter = (beadRect.left + beadRect.right) / 2;
   return railColon - (beadColon - beadCenter);
+}
+
+/** Return the exact clamped viewport left coordinate shared by live and drag markers. */
+export function getTimeBeadViewportLeft(rail, bead, document, viewportWidth) {
+  const axisCenter = getTimeBeadAxisCenter(rail, bead, document);
+  const beadWidth = bead?.getBoundingClientRect?.().width;
+  if (!Number.isFinite(axisCenter) || !(beadWidth > 0) || !(viewportWidth > 0)) return null;
+  const halfWidth = beadWidth / 2;
+  return Math.max(halfWidth, Math.min(viewportWidth - halfWidth, axisCenter));
 }
 
 /** Owns the current-time marker lifecycle and its DOM positioning. */
@@ -34,14 +55,11 @@ export function createCurrentTimeBeadController({
   function alignHorizontalAxis(list, bead) {
     const firstRail = list.querySelector('.task-time-rail');
     if (!firstRail) return;
-    const targetCenter = getTimeBeadAxisCenter(firstRail, bead, document);
-    const beadRect = bead.getBoundingClientRect();
-    if (!Number.isFinite(targetCenter) || !(beadRect.width > 0)) return;
-    const viewportWidth = document.documentElement?.clientWidth || globalThis.window?.innerWidth || targetCenter * 2;
-    const halfWidth = beadRect.width / 2;
-    const clampedCenter = Math.max(halfWidth, Math.min(viewportWidth - halfWidth, targetCenter));
-    // Both live and drag markers use viewport coordinates. No scroll-host conversion.
-    bead.style.left = clampedCenter + 'px';
+    const viewportWidth = document.documentElement?.clientWidth || globalThis.window?.innerWidth || 0;
+    const viewportLeft = getTimeBeadViewportLeft(firstRail, bead, document, viewportWidth);
+    if (!Number.isFinite(viewportLeft)) return;
+    // Both live and drag markers use the same clamped viewport coordinate.
+    bead.style.left = viewportLeft + 'px';
   }
 
   let lastContentPosition = NaN;
