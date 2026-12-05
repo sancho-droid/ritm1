@@ -27,7 +27,7 @@ assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavio
 assert.ok(css.includes('body{padding-bottom:0!important}'), 'fixed mobile dock does not create document overflow');
 assert.ok(css.includes('.app{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}'), 'mobile app shell is constrained to the viewport');
 assert.ok(css.includes('.layout{flex:1 1 auto;min-height:0;overflow:hidden}'), 'mobile layout cannot extend the document');
-assert.match(css, /#dayContent\\{\\s*position:absolute;\\s*inset:0 auto 0 0;\\s*z-index:1;\\s*isolation:isolate;/, 'day schedule scroll viewport extends behind the stationary header in its own stacking context');
+assert.ok(css.includes('#dayContent{\n    position:absolute;\n    inset:0 auto 0 0;\n    z-index:1;\n    isolation:isolate;'), 'day schedule scroll viewport extends behind the stationary header in its own stacking context');
 assert.ok(css.includes('overflow-y:auto;') && css.includes('overscroll-behavior:contain;') && css.includes('touch-action:pan-y;'), 'day schedule retains native vertical scrolling and gesture boundaries');
 assert.match(app, /new ResizeObserver\(syncPlannerHeaderHeight\)/, 'the overlay reserves the real responsive header height');
 assert.ok(css.includes('#dayContent,.panel{scrollbar-width:none!important;-ms-overflow-style:none!important}'), 'mobile scrollbars are visually hidden without disabling scrolling');
