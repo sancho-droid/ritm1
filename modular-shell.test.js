@@ -37,7 +37,7 @@ const taskFormUi=readFileSync('js/ui/task-form-ui.js','utf8');
 const taskVisuals=readFileSync('js/ui/task-visuals.js','utf8');
 const sw=readFileSync('sw.js','utf8');
 assert.match(html,/href="\.\/css\/app\.css\?v=20261204-6"/,'HTML loads the extracted stylesheet');
-assert.match(html,/src="\.\/js\/app\.js\?v=20261204-3"/,'HTML loads the extracted app module');
+assert.match(html,/src="\.\/js\/app\.js\?v=20261205-1"/,'HTML loads the extracted app module');
 assert.doesNotMatch(html,/<style\s*>/,'HTML no longer embeds the stylesheet');
 assert.doesNotMatch(html,/<script type="module">/,'HTML no longer embeds the application script');
 assert.ok(css.length>50000,'stylesheet extraction preserves substantial styling content');
@@ -109,6 +109,7 @@ assert.match(sw,/\.\/js\/ui\/time-input\.js\?v=20261202-1/,'offline cache includ
 assert.match(taskActionMenu,/export function createTaskActionMenu/,'task action menu lifecycle is isolated');
 assert.match(sw,/\.\/js\/tasks\/task-action-menu\.js\?v=20261202-1/,'offline cache includes task action menu');
 assert.match(app,/createTaskDragController/,'application uses the extracted task drag controller');
+assert.match(app,/function clearDaySwipePreview\(\)\{daySwipeEl\.style\.transform='';daySwipeEl\.classList\.remove\('swipe-preview'\)\}/,'day swipe transform is cleared while transition suppression is still active, before marker geometry is remeasured');
 assert.match(taskActionMenu,/document\.removeEventListener\('pointerdown',onOutsidePointerDown\)/,'task action selection releases its document-level outside-click listener');
 
 const renderFunction=screenRouter.slice(screenRouter.indexOf('function render(){'),screenRouter.indexOf('function setTab('));
@@ -136,7 +137,7 @@ assert.match(storageFacade,/storage\/indexed-db\.js/, 'storage facade delegates 
 assert.match(stateNormalizer,/export function normalizeState/,'persisted state normalization is isolated');
 assert.doesNotMatch(stateNormalizer,/dayBoundaryMigrationVersion|assignDayBoundaryRoles/,'state normalizer does not add sleep/wake boundary metadata');
 assert.match(sw,/\.\/css\/app\.css\?v=20261204-6/,'offline cache includes stylesheet');
-assert.match(sw,/\.\/js\/app\.js\?v=20261204-3/,'offline cache includes application module');
+assert.match(sw,/\.\/js\/app\.js\?v=20261205-1/,'offline cache includes application module');
 assert.match(sw,/\.\/js\/storage\.js\?v=20261202-2/,'offline cache includes storage module');
 assert.match(sw,/\.\/js\/storage\/indexed-db\.js\?v=20261202-1/,'offline cache includes the preserved IndexedDB adapter');
 assert.match(sw,/\.\/js\/storage\/state-normalizer\.js\?v=20261202-4/,'offline cache includes state normalizer');
