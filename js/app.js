@@ -147,6 +147,11 @@ function addChildMoney(kind){const amount=Number(prompt(kind==='in'?'Сколь�
 $('#childAddMoney').onclick=()=>addChildMoney('in');$('#childSpendMoney').onclick=()=>addChildMoney('out');
 $('#childSetGoal').onclick=()=>{const name=prompt('На что копим?');if(!name?.trim())return;const amount=Number(prompt('Сколько нужно накопить?'));if(!Number.isFinite(amount)||amount<=0)return;db.childGoal={name:name.trim(),amount};persist()};
 
+const plannerHeader=$('.planner-date-sticky'),plannerDayView=$('#dayView');
+const syncPlannerHeaderHeight=()=>{if(!plannerHeader||!plannerDayView)return;plannerDayView.style.setProperty('--ritm-planner-header-height',Math.ceil(plannerHeader.getBoundingClientRect().height)+'px')};
+if(typeof ResizeObserver!=='undefined'&&plannerHeader){const plannerHeaderObserver=new ResizeObserver(syncPlannerHeaderHeight);plannerHeaderObserver.observe(plannerHeader)}
+window.addEventListener('resize',syncPlannerHeaderHeight,{passive:true});
+syncPlannerHeaderHeight();
 let daySwipeStart=null;const daySwipeHost=$('#dayView'),daySwipeEl=$('#dayContent');
 const daySwipeExcluded='.planner-date-sticky,button,input,textarea,select,.drag-ghost,.tasktools,.free-time-action,.task-action-menu';
 function clearDaySwipePreview(){daySwipeEl.style.transition='none';daySwipeEl.style.transform='';void daySwipeEl.offsetWidth;daySwipeEl.style.removeProperty('transition');daySwipeEl.classList.remove('swipe-preview')}
