@@ -708,36 +708,45 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 }
 
 
-/* Softly dissolve the top of the scrolling schedule beneath the existing weekday header.
-   This visual layer extends outside the header without adding layout height or changing scrolling. */
+
+/* Weekday fade: the overlay belongs to the week strip, not the whole planner header.
+   It extends over the full schedule width, including the time rail, without adding layout space. */
 @media(max-width:600px){
   .planner-date-sticky{
     position:relative!important;
     z-index:4;
-    isolation:isolate;
   }
-  .planner-date-sticky .datebar,
   .planner-date-sticky #weekStrip{
     position:relative!important;
-    z-index:1;
+    z-index:0;
+    overflow:visible!important;
+    isolation:isolate;
   }
-  .planner-date-sticky::after{
+  .planner-date-sticky #weekStrip::after{
     content:"";
     position:absolute;
-    top:0;
-    left:0;
+    left:-14px;
     right:0;
-    bottom:calc(-1 * clamp(112px,22vw,164px));
-    z-index:0;
+    top:0;
+    bottom:-156px;
+    z-index:-1;
     pointer-events:none;
     background:linear-gradient(to bottom,
-      color-mix(in srgb,var(--panel) 96%,transparent) 0%,
-      color-mix(in srgb,var(--panel) 96%,transparent) 52%,
-      color-mix(in srgb,var(--panel) 70%,transparent) 76%,
+      transparent 0px,
+      color-mix(in srgb,var(--panel) 62%,transparent) 12px,
+      color-mix(in srgb,var(--panel) 62%,transparent) 36%,
+      transparent 43%,
+      transparent 51%,
+      color-mix(in srgb,var(--panel) 62%,transparent) 58%,
+      color-mix(in srgb,var(--panel) 22%,transparent) 76%,
       transparent 100%);
-    -webkit-backdrop-filter:blur(12px) saturate(115%);
-    backdrop-filter:blur(12px) saturate(115%);
-    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 52%,transparent 100%);
-    mask-image:linear-gradient(to bottom,#000 0%,#000 52%,transparent 100%);
+    -webkit-backdrop-filter:blur(14px) saturate(115%);
+    backdrop-filter:blur(14px) saturate(115%);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0px,#000 12px,#000 36%,transparent 43%,transparent 51%,#000 58%,#000 76%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0px,#000 12px,#000 36%,transparent 43%,transparent 51%,#000 58%,#000 76%,transparent 100%);
+  }
+  .planner-date-sticky #weekStrip .week-day{
+    position:relative;
+    z-index:1;
   }
 }
