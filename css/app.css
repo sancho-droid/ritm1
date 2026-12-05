@@ -707,3 +707,43 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   }
 }
 
+
+
+/* Weekday fade: the overlay belongs to the week strip, not the whole planner header.
+   It extends over the full schedule width, including the time rail, without adding layout space. */
+@media(max-width:600px){
+  .planner-date-sticky{
+    position:relative!important;
+    z-index:4;
+  }
+  .planner-date-sticky #weekStrip{
+    position:relative!important;
+    z-index:0;
+    overflow:visible!important;
+    isolation:isolate;
+  }
+  .planner-date-sticky #weekStrip::after{
+    content:"";
+    position:absolute;
+    left:-14px;
+    right:0;
+    top:0;
+    bottom:-156px;
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(to bottom,
+      transparent 0%,
+      transparent 48%,
+      color-mix(in srgb,var(--panel) 62%,transparent) 72%,
+      color-mix(in srgb,var(--panel) 22%,transparent) 88%,
+      transparent 100%);
+    -webkit-backdrop-filter:blur(14px) saturate(115%);
+    backdrop-filter:blur(14px) saturate(115%);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 48%,#000 66%,#000 76%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0%,transparent 48%,#000 66%,#000 76%,transparent 100%);
+  }
+  .planner-date-sticky #weekStrip .week-day{
+    position:relative;
+    z-index:1;
+  }
+}
