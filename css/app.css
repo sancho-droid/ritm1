@@ -706,3 +706,38 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     box-sizing:border-box;
   }
 }
+
+
+/* Softly dissolve the top of the scrolling schedule beneath the existing weekday header.
+   This visual layer extends outside the header without adding layout height or changing scrolling. */
+@media(max-width:600px){
+  .planner-date-sticky{
+    position:relative!important;
+    z-index:4;
+    isolation:isolate;
+  }
+  .planner-date-sticky .datebar,
+  .planner-date-sticky #weekStrip{
+    position:relative!important;
+    z-index:1;
+  }
+  .planner-date-sticky::after{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:calc(-1 * clamp(112px,22vw,164px));
+    z-index:0;
+    pointer-events:none;
+    background:linear-gradient(to bottom,
+      color-mix(in srgb,var(--panel) 96%,transparent) 0%,
+      color-mix(in srgb,var(--panel) 96%,transparent) 52%,
+      color-mix(in srgb,var(--panel) 70%,transparent) 76%,
+      transparent 100%);
+    -webkit-backdrop-filter:blur(12px) saturate(115%);
+    backdrop-filter:blur(12px) saturate(115%);
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 52%,transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 0%,#000 52%,transparent 100%);
+  }
+}
