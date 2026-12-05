@@ -11,6 +11,6 @@ assert.match(css,/\.planner-date-sticky #weekStrip::after\{[\s\S]*?backdrop-filt
 assert.match(css,/\.planner-date-sticky #weekStrip \.week-day\{[\s\S]*?z-index:1/,'weekday buttons remain sharp above the fade layer');
 assert.match(css,/#dayContent\{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;\}/,'native schedule scrolling remains unchanged');
 assert.ok(html.includes('css/app.css?v=20261205-5'),'HTML loads the refreshed stylesheet');
-assert.ok(sw.includes('ritm-v1170-weekday-fade-early') && sw.includes('css/app.css?v=20261205-4'),'service worker cache is refreshed');
+assert.ok(sw.includes('ritm-v1170-weekday-fade-early') && sw.includes('css/app.css?v=20261205-5'),'service worker cache is refreshed');
 assert.match(css,/transparent 0px,#000 12px/,'fade begins five pixels before the weekday buttons, accounting for the six-pixel strip inset');
 console.log('weekday fade zone: placement, width, mask, controls and native scroll passed');
