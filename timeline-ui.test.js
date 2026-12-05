@@ -33,7 +33,7 @@ const timeBeadController = readFileSync(new URL('./js/timeline/current-time-bead
 assert.match(html, /const seed=\{tasks:\[\],family:\[\],lists:\[\]\}/, 'a fresh install starts with empty personal and family lists, not demo records');
 assert.match(html, /import \* as TimeEngine from '\.\.\/time-engine\.js\?v=20261202-3'/);
 assert.match(serviceWorker, /'\.\/time-engine\.js\?v=20261202-3'/, 'service worker precaches the versioned module URL used by the app');
-assert.match(html, /\.planner-date-sticky\{[^}]*background:color-mix\(in srgb,var\(--panel\) 92%,transparent\)[^}]*-webkit-backdrop-filter:blur\(12px\) saturate\(125%\)[^}]*backdrop-filter:blur\(12px\) saturate\(125%\)/, 'the fixed weekday header uses a translucent blurred backdrop without changing child opacity');
+assert.match(html, /\.planner-date-sticky\{[^}]*background:color-mix\(in srgb,var\(--panel\) 78%,transparent\)[^}]*-webkit-backdrop-filter:blur\(12px\) saturate\(125%\)[^}]*backdrop-filter:blur\(12px\) saturate\(125%\)/, 'the fixed weekday header uses a translucent blurred backdrop without changing child opacity');
 assert.match(html, /\.week-day\{[^}]*background:var\(--panel2\)/, 'weekday buttons retain their own opaque surfaces above the glass backdrop');
 assert.match(html, /\.timed-schedule-list \.task\{grid-template-columns:52px minmax\(0,1fr\) auto\}/);
 assert.match(html, /\.timed-schedule-list \.taskbody\{grid-column:2\}/);
