@@ -16,7 +16,7 @@ const appEntry = html.match(/<script\s+type="module"\s+src="([^"]*js\/app\.js\?v
 assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
-assert.match(sw, /const CACHE = 'ritm-v1190-paper-layer'/, 'native-scroll marker update increments the Service Worker cache generation');
+assert.match(sw, /const CACHE = 'ritm-v1200-soft-header-edges'/, 'native-scroll marker update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
 assert.ok(html.includes('./css/app.css?v=20261205-8'), 'HTML loads the current stylesheet version');
 assert.ok(html.includes('./js/app.js?v=20261205-3'), 'HTML loads the measured-header application version');
