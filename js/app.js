@@ -149,7 +149,7 @@ $('#childSetGoal').onclick=()=>{const name=prompt('На что копим?');if(
 
 let daySwipeStart=null;const daySwipeHost=$('#dayView'),daySwipeEl=$('#dayContent');
 const daySwipeExcluded='.planner-date-sticky,button,input,textarea,select,.drag-ghost,.tasktools,.free-time-action,.task-action-menu';
-function clearDaySwipePreview(){daySwipeEl.style.transform='';daySwipeEl.classList.remove('swipe-preview')}
+function clearDaySwipePreview(){daySwipeEl.style.transition='none';daySwipeEl.style.transform='';void daySwipeEl.offsetWidth;daySwipeEl.style.removeProperty('transition');daySwipeEl.classList.remove('swipe-preview')}
 function resetDaySwipe(){const active=daySwipeStart;daySwipeStart=null;clearDaySwipePreview();if(active)gestureArbiter.release(active.gestureId)}
 function startDaySwipe(x,y,eventId,target){
   if(target?.closest?.(daySwipeExcluded))return;
