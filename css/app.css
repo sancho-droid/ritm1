@@ -731,6 +731,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     flex:none;
     isolation:isolate;
   }
+  .planner-date-sticky .week-day{background:transparent;}
   .planner-date-sticky .datebar,
   .planner-date-sticky #weekStrip{
     position:relative;
