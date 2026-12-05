@@ -177,8 +177,7 @@ input,select,textarea{font-size:16px}
   #taskModal .task-modal-form .field>input,
   #taskModal .task-modal-form .field>select,
   #taskModal .task-modal-form .field>textarea{width:100%;min-width:0;min-inline-size:0;max-width:100%}
-  #taskModal .task-modal-form .modalfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:16px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);z-index:2}
-}
+  #taskModal .task-modal-form .modalfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:16px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);z-index:2}}
 
 
 /* v0.7.2 native date/time control alignment */
@@ -357,8 +356,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   outline:0!important;
   box-shadow:none!important;
   text-decoration:none!important;
-}
-.free-time-gap{
+}.free-time-gap{
   display:grid!important;
   grid-template-columns:40px minmax(0,1fr) 28px!important;
   grid-template-rows:auto auto!important;
@@ -537,8 +535,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   width:100%!important;
   min-width:0!important;
   max-width:100%!important;
-  min-height:38px!important;
-  padding:2px 1px!important;
+  min-height:38px!important;  padding:2px 1px!important;
   border:0!important;
   border-radius:0!important;
   outline:0!important;
@@ -603,7 +600,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 /* Fixed mobile schedule frame: scroll only the interior, not the frame */
 @media(max-width:600px){
   #dayView::before{content:none!important;display:none!important;}
-  .planner-date-sticky{position:static!important;top:auto!important;border-bottom:0!important;background:var(--panel);background:color-mix(in srgb,var(--panel) 78%,transparent);-webkit-backdrop-filter:blur(12px) saturate(125%);backdrop-filter:blur(12px) saturate(125%);padding-top:7px;flex:none;}
+  .planner-date-sticky{position:static!important;top:auto!important;border-bottom:0!important;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(12px) saturate(125%);backdrop-filter:blur(12px) saturate(125%);padding-top:7px;flex:none;}
   .planner-date-sticky #weekStrip{position:static;background:transparent;padding:6px 0 8px;margin:0 0 8px;}
   main.panel:has(#dayView:not(.hidden)){height:var(--ritm-day-panel-height,auto);max-height:var(--ritm-day-panel-height,none);overflow:hidden;}
   #dayView:not(.hidden){height:100%;min-height:0;display:flex;flex-direction:column;}
@@ -704,5 +701,26 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     margin-left:-14px;
     padding-left:14px;
     box-sizing:border-box;
+  }
+}
+
+/* Fade the scrolling schedule into the calendar header.
+   The header is a sibling of the native scroll host, so backdrop-filter alone
+   cannot see task cards. This sticky overlay sits at the scrollport edge and
+   gently veils cards as they pass beneath it without changing layout geometry. */
+@media(max-width:600px){
+  #dayContent::before{
+    content:"";
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:block;
+    height:26px;
+    margin-bottom:-26px;
+    pointer-events:none;
+    background:linear-gradient(to bottom,
+      color-mix(in srgb,var(--panel) 96%,transparent) 0%,
+      color-mix(in srgb,var(--panel) 72%,transparent) 42%,
+      color-mix(in srgb,var(--panel) 0%,transparent) 100%);
   }
 }
