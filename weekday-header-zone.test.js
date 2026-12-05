@@ -3,11 +3,16 @@ import { readFileSync } from 'node:fs';
 
 const css=readFileSync('css/app.css','utf8');
 const html=readFileSync('index.html','utf8');
+const app=readFileSync('js/app.js','utf8');
 const sw=readFileSync('sw.js','utf8');
 
-assert.doesNotMatch(css,/backdrop-filter|filter:\s*blur|#weekStrip::after|Weekday fade/i,'all blur and weekday fade layers are removed');
-assert.ok(css.includes('.planner-date-sticky{position:static!important;top:auto!important;border-bottom:0!important;background:var(--panel);background:color-mix(in srgb,var(--panel) 78%,transparent);padding-top:7px;flex:none;}'),'weekday header keeps its original layout without an overlay stacking context');
-assert.ok(css.includes('#dayContent{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;}'),'native schedule scrolling remains unchanged');
-assert.ok(html.includes('css/app.css?v=20261205-6'),'HTML loads the reset stylesheet');
-assert.ok(sw.includes('ritm-v1180-no-blur-reset') && sw.includes('css/app.css?v=20261205-6'),'service worker cache is refreshed for existing clients');
-console.log('no-blur reset: all blur layers removed; calendar layout and native scroll preserved');
+assert.match(css,/\.planner-date-sticky\{[\s\S]*?position:absolute!important;[\s\S]*?z-index:20!important;[\s\S]*?backdrop-filter:blur\(14px\) saturate\(125%\)/,'the date and weekday header forms an anchored translucent glass layer');
+assert.match(css,/\.planner-date-sticky::after\{[\s\S]*?bottom:-18px;[\s\S]*?linear-gradient\(to bottom,[\s\S]*?transparent 100%\)/,'the lower edge dissolves gradually into the scrolling schedule');
+assert.match(css,/#dayContent\{[\s\S]*?position:absolute;[\s\S]*?inset:0 auto 0 0;[\s\S]*?isolation:isolate;[\s\S]*?padding:calc\(var\(--ritm-planner-header-height,104px\) \+ 8px\)[\s\S]*?overflow-y:auto;/,'the schedule scroll viewport extends behind the header while retaining its own native scroll surface');
+assert.match(app,/new ResizeObserver\(syncPlannerHeaderHeight\)/,'header height is measured rather than hardcoded for different screen widths');
+assert.match(app,/plannerDayView\.style\.setProperty\('--ritm-planner-header-height'/,'measured header height reserves the initial content position');
+assert.match(html,/class="planner-date-sticky"[\s\S]*?id="dayContent"/,'the existing DOM order and independent header/content elements are preserved');
+assert.ok(html.includes('css/app.css?v=20261205-7')&&html.includes('js/app.js?v=20261205-3'),'HTML loads the refreshed stylesheet and header measurement');
+assert.ok(sw.includes('ritm-v1190-paper-layer')&&sw.includes('css/app.css?v=20261205-7')&&sw.includes('js/app.js?v=20261205-3'),'service worker refreshes both updated assets');
+assert.match(css,/#dayContent\{[\s\S]*?touch-action:pan-y/,'native vertical touch scrolling remains enabled');
+console.log('paper-layer header: anchored glass, measured overlap, fade edge and native scrolling passed');
