@@ -12,7 +12,7 @@ assert.doesNotMatch(css,/\.planner-date-sticky::before\{|\.planner-date-sticky::
 assert.match(css,/\.planner-date-sticky \.week-day\{background:transparent;\}/,'weekday buttons reveal the single gradient behind the header');
 assert.match(css,/\.planner-date-sticky \.week-day\.selected\{background:var\(--accent\);/,'selected weekday buttons retain their full accent fill above the header gradient');
 assert.match(css,/\.planner-date-sticky \.week-day\.today:not\(\.selected\)\{border-color:var\(--accent\);box-shadow:inset 0 0 0 1px var\(--accent\);\}/,'the unselected current weekday is outlined independently');
-assert.match(calendar,/dateString===key\(getSelected\(\)\)\?' selected':' '\)\+\(dateString===key\(getToday\(\)\)\?' today':' '\)/,'the weekday strip renders current-day and selected-day states independently');
+assert.ok(calendar.includes("dateString===key(getSelected())?' selected':'')+(dateString===key(getToday())?' today':'')"),'the weekday strip renders current-day and selected-day states independently');
 assert.match(css,/#dayContent\{[\s\S]*?position:absolute;[\s\S]*?inset:0 auto 0 0;[\s\S]*?isolation:isolate;[\s\S]*?padding:calc\(var\(--ritm-planner-header-height,104px\) \+ 8px\)[\s\S]*?overflow-y:auto;/,'the schedule scroll viewport extends behind the header while retaining its own native scroll surface');
 assert.match(app,/new ResizeObserver\(syncPlannerHeaderHeight\)/,'header height is measured rather than hardcoded for different screen widths');
 assert.match(app,/plannerDayView\.style\.setProperty\('--ritm-planner-header-height'/,'measured header height reserves the initial content position');
