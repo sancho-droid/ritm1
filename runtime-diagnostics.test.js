@@ -21,7 +21,7 @@ assert.match(diagnostics, /textContent\s*=\s*report/, 'diagnostic details are re
 assert.match(diagnostics, /navigator\.clipboard\.writeText/, 'diagnostics can be copied from supported browsers');
 assert.match(diagnostics, /parsed\.search\s*=\s*''/, 'query strings are removed from diagnostic URLs');
 assert.doesNotMatch(diagnostics, /indexedDB|localStorage|sessionStorage|fetch\s*\(/, 'diagnostics do not read or transmit planner data');
-assert.match(sw, /const CACHE = 'ritm-v1211-shorter-weekday-fade'/, 'new cache generation refreshes the native-scroll marker on existing clients');
+assert.match(sw, /const CACHE = 'ritm-v1212-weekday-selection-states'/, 'new cache generation refreshes the native-scroll marker on existing clients');
 assert.match(storage, /DB_NAME='ritm-local',DB_VERSION=1,STORE='app'/, 'existing IndexedDB identity remains unchanged');
 assert.doesNotMatch(storage, /deleteDatabase|\.clear\s*\(/, 'diagnostic change does not add destructive storage operations');
 console.log('runtime diagnostics: early error capture, safe rendering, URL redaction and storage isolation passed');

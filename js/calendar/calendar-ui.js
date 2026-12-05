@@ -43,7 +43,7 @@ export function createCalendarUI({$,getDb,getSelected,setSelected,getToday,key,d
     const root=$('#weekStrip');root.replaceChildren();const names=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],selected=getSelected(),bounds=weekBounds(selected),start=dateObj(bounds.start);
     for(let i=0;i<7;i++){
       const date=addDays(start,i),dateString=key(date),button=document.createElement('button'),count=countForDate(date);
-      button.type='button';button.className='week-day'+(dateString===key(getSelected())?' selected':'')+(count?' has-tasks':'')+(hasImportantTaskOnDate(date)?' has-important-task':'');
+      button.type='button';button.className='week-day'+(dateString===key(getSelected())?' selected':'')+(dateString===key(getToday())?' today':'')+(count?' has-tasks':'')+(hasImportantTaskOnDate(date)?' has-important-task':'');
       button.setAttribute('aria-label',labelDate(date));const number=document.createElement('span');number.className='week-number';number.textContent=date.getDate();const name=document.createElement('span');name.className='week-name';name.textContent=names[i];const dot=document.createElement('i');dot.className='week-dot';button.append(number,name,dot);button.onclick=()=>{setSelected(date);render()};root.append(button);
     }
   }
