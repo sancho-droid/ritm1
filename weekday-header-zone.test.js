@@ -7,7 +7,8 @@ const app=readFileSync('js/app.js','utf8');
 const sw=readFileSync('sw.js','utf8');
 
 assert.match(css,/\.planner-date-sticky\{[\s\S]*?position:absolute!important;[\s\S]*?z-index:20!important;[\s\S]*?backdrop-filter:blur\(14px\) saturate\(125%\)/,'the date and weekday header forms an anchored translucent glass layer');
-assert.match(css,/\.planner-date-sticky::after\{[\s\S]*?bottom:-18px;[\s\S]*?linear-gradient\(to bottom,[\s\S]*?transparent 100%\)/,'the lower edge dissolves gradually into the scrolling schedule');
+assert.match(css,/\.planner-date-sticky::before\{[\s\S]*?height:32px;[\s\S]*?backdrop-filter:blur\(18px\)[\s\S]*?transparent 0%/,'the upper rounded edge fades into the glass header without a hard cutoff');
+assert.match(css,/\.planner-date-sticky::after\{[\s\S]*?bottom:-38px;[\s\S]*?height:48px;[\s\S]*?backdrop-filter:blur\(20px\)[\s\S]*?transparent 100%/,'the lower edge uses a wider, softer blur fade into the scrolling schedule');
 assert.match(css,/#dayContent\{[\s\S]*?position:absolute;[\s\S]*?inset:0 auto 0 0;[\s\S]*?isolation:isolate;[\s\S]*?padding:calc\(var\(--ritm-planner-header-height,104px\) \+ 8px\)[\s\S]*?overflow-y:auto;/,'the schedule scroll viewport extends behind the header while retaining its own native scroll surface');
 assert.match(app,/new ResizeObserver\(syncPlannerHeaderHeight\)/,'header height is measured rather than hardcoded for different screen widths');
 assert.match(app,/plannerDayView\.style\.setProperty\('--ritm-planner-header-height'/,'measured header height reserves the initial content position');
