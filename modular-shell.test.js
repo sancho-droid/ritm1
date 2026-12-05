@@ -36,7 +36,7 @@ const modalController=readFileSync('js/ui/modal-controller.js','utf8');
 const taskFormUi=readFileSync('js/ui/task-form-ui.js','utf8');
 const taskVisuals=readFileSync('js/ui/task-visuals.js','utf8');
 const sw=readFileSync('sw.js','utf8');
-assert.match(html,/href="\.\/css\/app\.css\?v=20261205-8"/,'HTML loads the extracted stylesheet');
+assert.match(html,/href="\.\/css\/app\.css\?v=20261205-9"/,'HTML loads the extracted stylesheet');
 assert.match(html,/src="\.\/js\/app\.js\?v=20261205-3"/,'HTML loads the extracted app module');
 assert.doesNotMatch(html,/<style\s*>/,'HTML no longer embeds the stylesheet');
 assert.doesNotMatch(html,/<script type="module">/,'HTML no longer embeds the application script');
