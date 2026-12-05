@@ -18,9 +18,9 @@ assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the a
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
 assert.match(sw, /const CACHE = 'ritm-v1210-simple-weekday-gradient'/, 'native-scroll marker update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
-assert.ok(html.includes('./css/app.css?v=20261205-9'), 'HTML loads the current stylesheet version');
+assert.ok(html.includes('./css/app.css?v=20261205-10'), 'HTML loads the current stylesheet version');
 assert.ok(html.includes('./js/app.js?v=20261205-3'), 'HTML loads the measured-header application version');
-assert.ok(sw.includes("'./css/app.css?v=20261205-9'"), 'Service Worker precaches the current stylesheet URL');
+assert.ok(sw.includes("'./css/app.css?v=20261205-10'"), 'Service Worker precaches the current stylesheet URL');
 assert.ok(sw.includes("'./js/app.js?v=20261205-3'"), 'Service Worker precaches the measured-header application version');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261204-5'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
