@@ -34,9 +34,9 @@ assert.match(html, /const seed=\{tasks:\[\],family:\[\],lists:\[\]\}/, 'a fresh 
 assert.match(html, /import \* as TimeEngine from '\.\.\/time-engine\.js\?v=20261202-3'/);
 assert.match(serviceWorker, /'\.\/time-engine\.js\?v=20261202-3'/, 'service worker precaches the versioned module URL used by the app');
 assert.match(html, /\.planner-date-sticky\{[^}]*background:var\(--panel\)/, 'the weekday header retains its normal panel background');
-assert.match(html, /\\.planner-date-sticky\\{[^}]*-webkit-backdrop-filter:blur\\(14px\\) saturate\\(125%\\)[^}]*backdrop-filter:blur\\(14px\\) saturate\\(125%\\)/, 'only the planner date header restores a translucent blurred surface');
-assert.match(html, /\\.planner-date-sticky::after\\{[^}]*backdrop-filter:blur\\(12px\\)/, 'the header edge uses a separately masked blur fade');
-assert.match(html, /#dayContent\\{[^}]*isolation:isolate/, 'scroll content stays in a lower stacking context than the glass header');
+assert.match(html, /\.planner-date-sticky\{[^}]*-webkit-backdrop-filter:blur\(14px\) saturate\(125%\)[^}]*backdrop-filter:blur\(14px\) saturate\(125%\)/, 'only the planner date header restores a translucent blurred surface');
+assert.match(html, /\.planner-date-sticky::after\{[^}]*backdrop-filter:blur\(12px\)/, 'the header edge uses a separately masked blur fade');
+assert.match(html, /#dayContent\{[^}]*isolation:isolate/, 'scroll content stays in a lower stacking context than the glass header');
 assert.match(html, /\.week-day\{[^}]*background:var\(--panel2\)/, 'weekday buttons retain their own opaque surfaces above the glass backdrop');
 assert.match(html, /\.timed-schedule-list \.task\{grid-template-columns:52px minmax\(0,1fr\) auto\}/);
 assert.match(html, /\.timed-schedule-list \.taskbody\{grid-column:2\}/);
