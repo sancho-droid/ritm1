@@ -716,23 +716,28 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     z-index:4;
     isolation:isolate;
   }
+  .planner-date-sticky .datebar,
+  .planner-date-sticky #weekStrip{
+    position:relative!important;
+    z-index:1;
+  }
   .planner-date-sticky::after{
     content:"";
     position:absolute;
-    top:calc(100% - 1px);
+    top:0;
     left:0;
     right:0;
-    height:clamp(112px,22vw,164px);
-    z-index:3;
+    bottom:calc(-1 * clamp(112px,22vw,164px));
+    z-index:0;
     pointer-events:none;
     background:linear-gradient(to bottom,
-      color-mix(in srgb,var(--panel) 94%,transparent) 0%,
-      color-mix(in srgb,var(--panel) 72%,transparent) 30%,
-      color-mix(in srgb,var(--panel) 34%,transparent) 66%,
+      color-mix(in srgb,var(--panel) 96%,transparent) 0%,
+      color-mix(in srgb,var(--panel) 96%,transparent) 52%,
+      color-mix(in srgb,var(--panel) 70%,transparent) 76%,
       transparent 100%);
     -webkit-backdrop-filter:blur(12px) saturate(115%);
     backdrop-filter:blur(12px) saturate(115%);
-    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 10%,transparent 100%);
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 52%,transparent 100%);
     mask-image:linear-gradient(to bottom,#000 0%,#000 10%,transparent 100%);
   }
 }
