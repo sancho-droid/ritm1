@@ -13,7 +13,7 @@ assert.match(css,/#dayContent\{[\s\S]*?position:absolute;[\s\S]*?inset:0 auto 0 
 assert.match(app,/new ResizeObserver\(syncPlannerHeaderHeight\)/,'header height is measured rather than hardcoded for different screen widths');
 assert.match(app,/plannerDayView\.style\.setProperty\('--ritm-planner-header-height'/,'measured header height reserves the initial content position');
 assert.match(html,/class="planner-date-sticky"[\s\S]*?id="dayContent"/,'the existing DOM order and independent header/content elements are preserved');
-assert.ok(html.includes('css/app.css?v=20261205-9')&&html.includes('js/app.js?v=20261205-3'),'HTML loads the refreshed stylesheet and header measurement');
-assert.ok(sw.includes('ritm-v1210-simple-weekday-gradient')&&sw.includes('css/app.css?v=20261205-9')&&sw.includes('js/app.js?v=20261205-3'),'service worker refreshes both updated assets');
+assert.ok(html.includes('css/app.css?v=20261205-10')&&html.includes('js/app.js?v=20261205-3'),'HTML loads the refreshed stylesheet and header measurement');
+assert.ok(sw.includes('ritm-v1211-shorter-weekday-fade')&&sw.includes('css/app.css?v=20261205-10')&&sw.includes('js/app.js?v=20261205-3'),'service worker refreshes both updated assets');
 assert.match(css,/#dayContent\{[\s\S]*?touch-action:pan-y/,'native vertical touch scrolling remains enabled');
 console.log('paper-layer header: anchored glass, measured overlap, fade edge and native scrolling passed');
