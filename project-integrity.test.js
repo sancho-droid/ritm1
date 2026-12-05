@@ -29,7 +29,7 @@ assert.ok(css.includes('.app{height:100vh;height:100dvh;min-height:0;overflow:hi
 assert.ok(css.includes('.layout{flex:1 1 auto;min-height:0;overflow:hidden}'), 'mobile layout cannot extend the document');
 assert.ok(css.includes('#dayContent{position:absolute;inset:0 auto 0 0;z-index:1;isolation:isolate;'), 'day schedule scroll viewport extends behind the stationary header in its own stacking context');
 assert.ok(css.includes('overflow-y:auto;') && css.includes('overscroll-behavior:contain;') && css.includes('touch-action:pan-y;'), 'day schedule retains native vertical scrolling and gesture boundaries');
-assert.match(app, /new ResizeObserver\\(syncPlannerHeaderHeight\\)/, 'the overlay reserves the real responsive header height');
+assert.match(app, /new ResizeObserver\(syncPlannerHeaderHeight\)/, 'the overlay reserves the real responsive header height');
 assert.ok(css.includes('#dayContent,.panel{scrollbar-width:none!important;-ms-overflow-style:none!important}'), 'mobile scrollbars are visually hidden without disabling scrolling');
 assert.match(css,/\.timed-schedule-list \.taskbody\{width:calc\(100% \+ 15px\);margin-left:-5px\}/,'timed task cards reduce their leftward expansion by five pixels while preserving the right-side expansion');
 assert.match(css,/\.current-time-bead\{[^}]*width:48px;min-width:48px;height:22px;padding:0 4px/,'desktop current-time bead matches the drag marker width');
