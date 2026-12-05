@@ -733,7 +733,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   }
   .planner-date-sticky .week-day{background:transparent;}
   .planner-date-sticky .week-day.selected{background:var(--accent);border-color:var(--accent);color:#fff;}
-  .planner-date-sticky .week-day.today:not(.selected){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+  .planner-date-sticky .week-day.today:not(.selected){border-color:var(--accent);box-shadow:none;}
   .planner-date-sticky .datebar,
   .planner-date-sticky #weekStrip{
     position:relative;
