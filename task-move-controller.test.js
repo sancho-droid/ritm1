@@ -84,9 +84,9 @@ const conflictController=createTaskMoveController({
   warnTaskConflict:()=>{},setPendingDragMove:()=>{},setSelected:()=>{},setMovingTask:()=>{},setPlanningCalendarMode:()=>{},
   closeModal:()=>{},persist:()=>{},
 });
-assert.equal(conflictController.moveDraggedTaskToTime({id:'task',time:'09:00',date:'2026-12-06'},'10:00').status,'conflict');
+assert.equal(conflictController.moveDraggedTaskToTime({id:'conflict',time:'09:00',date:'2026-12-06'},'10:00').status,'conflict');
 assert.equal(conflictDb.tasks.length,1,'overlap conflict does not mutate task state');
-assert.equal(conflictController.moveDraggedTaskToTime({id:'task',time:'09:00',date:'2026-12-06'},'10:00',{allowOverlap:true}).status,'saved');
+assert.equal(conflictController.moveDraggedTaskToTime({id:'conflict',time:'09:00',date:'2026-12-06'},'10:00',{allowOverlap:true}).status,'saved');
 
 const moveDb={
   tasks:[{id:'plain',date:'2026-12-06',time:'08:00',duration:45,endTime:'08:45'}],
