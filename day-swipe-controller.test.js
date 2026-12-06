@@ -82,6 +82,17 @@ assert.equal(canceled.renders.length,0);
 assert.equal(canceled.released.length,1);
 assert.equal(canceled.daySwipeEl.style.transform,'');
 
+
+const concurrent=setup();
+concurrent.pointer('pointerdown',{id:1});
+concurrent.pointer('pointerdown',{id:2});
+concurrent.pointer('pointermove',{id:2,x:220,y:100});
+concurrent.pointer('pointerup',{id:2,x:220,y:100});
+assert.equal(concurrent.current.getDate(),6,'a second primary pointer cannot borrow or release the active gesture');
+concurrent.pointer('pointermove',{id:1,x:190,y:100});
+concurrent.pointer('pointerup',{id:1,x:190,y:100});
+assert.equal(concurrent.current.getDate(),5,'the original pointer retains ownership until it ends');
+
 const unavailable=setup({gestureAvailable:false});
 unavailable.pointer('pointerdown');
 assert.equal(unavailable.classes.size,0,'a swipe cannot start when another gesture owns the arbiter');
