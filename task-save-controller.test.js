@@ -106,6 +106,15 @@ assert.deepEqual(weeklyDates,[
   'weekly-series@2026-12-11','weekly-series@2026-12-12','weekly-series@2026-12-13',
 ],'week scope updates only current and future occurrences in the selected week');
 
+const expiredWeekDb={
+  tasks:[{id:'monday-series',name:'Понедельник',date:'2026-11-30',repeat:{type:'weekly',weekdays:[1]}}],
+  family:[],lists:[],occurrences:{},
+};
+const expiredWeek=harness(expiredWeekDb,{editing:'monday-series',occurrenceDate:'2026-12-01',scope:'2'});
+assert.equal((await expiredWeek.controller.saveTask({id:'monday-series',date:'2026-12-01'})).status,'no-occurrences');
+assert.deepEqual(expiredWeekDb.occurrences,{},'a past week with no remaining occurrences is left unchanged');
+assert.equal(expiredWeek.persisted,0);
+
 const pastSeriesDb={
   tasks:[{id:'past-series',name:'Старая серия',date:'2026-12-01',repeat:{type:'daily'}}],
   family:[{id:'past-projection',sourceTaskId:'past-series'}],
