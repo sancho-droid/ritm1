@@ -34,7 +34,7 @@ import { createTaskFormTimeController } from './ui/task-form-time.js?v=20261202-
 import { createTaskFormController } from './ui/task-form-controller.js?v=20261202-1';
 import { createTaskDeletionController } from './tasks/task-deletion.js?v=20261202-1';
 import { createTaskSaveController } from './tasks/task-save-controller.js?v=20261206-1';
-import { createTaskMoveController } from './tasks/task-move-controller.js?v=20261206-1';
+import { createTaskMoveController } from './tasks/task-move-controller.js?v=20261206-2';
 import { createTaskFormSubmitController } from './ui/task-form-submit.js?v=20261206-1';
 import { createDaySwipeController } from './ui/day-swipe-controller.js?v=20261206-1';
 import { createStorageLifecycleController } from './storage/lifecycle-controller.js?v=20261206-1';
@@ -253,7 +253,7 @@ $('#moveForm').onsubmit=e=>{
   if(!moveSelectedDate)return;
   if(planningCalendarMode){const target=dateObj(moveSelectedDate);closeModal('moveModal');openQuickAdd('day','',target);return}
   if(!movingTask)return;
-  if(!taskMoveController.moveTaskToDate(movingTask,moveSelectedDate,$('#moveTime').value))alert('Задача больше не найдена. Закрой календарь переноса и обнови расписание.');
+  if(!taskMoveController.moveTaskToDate(movingTask,moveSelectedDate,$('#moveTime').value))alert('Задача или выбранное выполнение больше недоступны. Закрой календарь переноса и обнови расписание.');
 };
 function deleteSingleTask(item){taskDeletion.deleteSingleTask(item)}
 function askDelete(t){taskDeletion.askDelete(t)}
