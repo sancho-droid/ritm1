@@ -9,7 +9,6 @@ export function createTaskMoveController(deps){
   }=deps;
 
   function isRecurringTask(task){return !!task?.repeat&&task.repeat.type!=='none'}
-  function recurrenceStateMatches(projected,original){return isRecurringTask(projected)===isRecurringTask(original)}
 
   function commitDraggedTaskTime(task,date,time){
     const duration=taskDurationMinutes(task),start=parseClock(time);
@@ -19,15 +18,10 @@ export function createTaskMoveController(deps){
     const db=getDb();
     if(task.seriesId){
       const original=db.tasks.find(item=>item.id===task.seriesId);
-      if(!original||!recurrenceStateMatches(task,original))return false;
-      if(isRecurringTask(original)){
-        const occurrenceDate=task.occurrenceDate||date||task.displayDate||task.date||key(getSelected());
-        const id=occurrenceKey(task.seriesId,occurrenceDate);
-        db.occurrences[id]={...(db.occurrences[id]||{}),time,endTime:newEnd};
-      }else{
-        original.time=time;
-        original.endTime=newEnd;
-      }
+      if(!original||!isRecurringTask(original))return false;
+      const occurrenceDate=task.occurrenceDate||date||task.displayDate||task.date||key(getSelected());
+      const id=occurrenceKey(task.seriesId,occurrenceDate);
+      db.occurrences[id]={...(db.occurrences[id]||{}),time,endTime:newEnd};
     }else{
       const original=db.tasks.find(item=>item.id===task.id);
       if(!original)return false;
@@ -46,15 +40,10 @@ export function createTaskMoveController(deps){
     const db=getDb();
     if(task.seriesId){
       const original=db.tasks.find(item=>item.id===task.seriesId);
-      if(!original||!recurrenceStateMatches(task,original))return false;
-      if(isRecurringTask(original)){
-        const date=task.occurrenceDate||task.displayDate||task.date||key(getSelected());
-        const id=occurrenceKey(task.seriesId,date);
-        db.occurrences[id]={...(db.occurrences[id]||{}),time:'',endTime:''};
-      }else{
-        original.time='';
-        original.endTime='';
-      }
+      if(!original||!isRecurringTask(original))return false;
+      const date=task.occurrenceDate||task.displayDate||task.date||key(getSelected());
+      const id=occurrenceKey(task.seriesId,date);
+      db.occurrences[id]={...(db.occurrences[id]||{}),time:'',endTime:''};
     }else{
       const original=db.tasks.find(item=>item.id===task.id);
       if(!original)return false;
@@ -79,7 +68,7 @@ export function createTaskMoveController(deps){
     const db=getDb();
     const original=db.tasks.find(item=>item.id===(task?.seriesId||task?.id));
     if(!original)return false;
-    if(task.seriesId&&(!task.occurrenceDate||!recurrenceStateMatches(task,original)))return false;
+    if(task.seriesId&&(!task.occurrenceDate||!isRecurringTask(original)))return false;
     const duration=taskDurationMinutes(task),start=taskStartMinutes({time:newTime})??0;
     const newEnd=newTime&&(Number(task.duration)>0||task.endTime)
       ?minutesToClock((start+duration)%1440)
