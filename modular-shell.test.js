@@ -127,7 +127,7 @@ assert.match(sw,/\.\/js\/ui\/time-input\.js\?v=20261202-1/,'offline cache includ
 assert.match(taskActionMenu,/export function createTaskActionMenu/,'task action menu lifecycle is isolated');
 assert.match(sw,/\.\/js\/tasks\/task-action-menu\.js\?v=20261202-1/,'offline cache includes task action menu');
 assert.match(app,/createTaskDragController/,'application uses the extracted task drag controller');
-assert.match(app,/function clearDaySwipePreview\(\)\{daySwipeEl\.style\.transition='none';daySwipeEl\.style\.transform='';void daySwipeEl\.offsetWidth;daySwipeEl\.style\.removeProperty\('transition'\);daySwipeEl\.classList\.remove\('swipe-preview'\)\}/,'day swipe reset forces the translated layout to settle before transitions are re-enabled');
+assert.match(daySwipe,/function clearDaySwipePreview\(\)\{daySwipeEl\.style\.transition='none';daySwipeEl\.style\.transform='';void daySwipeEl\.offsetWidth;daySwipeEl\.style\.removeProperty\('transition'\);daySwipeEl\.classList\.remove\('swipe-preview'\)\}/,'day swipe reset forces the translated layout to settle before transitions are re-enabled');
 assert.match(taskActionMenu,/document\.removeEventListener\('pointerdown',onOutsidePointerDown\)/,'task action selection releases its document-level outside-click listener');
 
 const renderFunction=screenRouter.slice(screenRouter.indexOf('function render(){'),screenRouter.indexOf('function setTab('));
