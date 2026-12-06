@@ -29,6 +29,8 @@ assert.match(app,/createTaskSaveController\(/,'task save transitions are delegat
 assert.match(readFileSync('js/ui/task-form-submit.js','utf8'),/taskSaveController\.saveTask\(task,\{allowOverlap\}\)/,'UI form submit delegates persistence transitions to the Tasks module');
 assert.match(app,/createTaskMoveController\(/,'drag and calendar move transitions are delegated to the Tasks module');
 assert.match(app,/taskMoveController\.moveTaskToDate\(movingTask,moveSelectedDate/,'calendar move form delegates state changes to the Tasks module');
+assert.match(readFileSync('js/tasks/task-save-controller.js','utf8'),/if\(editing&&!old\)return \{status:'missing-task'\}/,'stale task editors fail closed instead of silently dropping a save');
+assert.match(readFileSync('js/tasks/task-move-controller.js','utf8'),/if\(!original\)return false/,'stale task moves cannot create orphan occurrence records');
 assert.match(app,/createTaskOccurrenceEditor\(/,'occurrence editing and historical snapshots are delegated to the Tasks domain');
 assert.match(app,/taskOccurrenceEditor=createTaskOccurrenceEditor/,'app composes the task occurrence editor');
 assert.match(app,/from '\.\/tasks\/task-save-controller\.js\?v=20261206-1'/,'app imports the versioned task save module');
