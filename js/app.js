@@ -37,6 +37,7 @@ import { createTaskSaveController } from './tasks/task-save-controller.js?v=2026
 import { createTaskMoveController } from './tasks/task-move-controller.js?v=20261206-1';
 import { createTaskFormSubmitController } from './ui/task-form-submit.js?v=20261206-1';
 import { createDaySwipeController } from './ui/day-swipe-controller.js?v=20261206-1';
+import { createStorageLifecycleController } from './storage/lifecycle-controller.js?v=20261206-1';
 import { createStorageReadinessGate } from './storage/readiness-gate.js?v=20261206-1';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
 const storageReadiness=createStorageReadinessGate(document.querySelectorAll('.app, #quickFab, #mobileDock'));
@@ -49,8 +50,9 @@ const {occurrenceKey,occursOn,tasksForDate}=createTaskDomain({getDb:()=>db,key,d
 const taskOccurrenceEditor=createTaskOccurrenceEditor({getDb:()=>db,key,dateObj,addDays,occursOn,occurrenceKey});
 const {preservePastOccurrences,applyOccurrenceEdit}=taskOccurrenceEditor;
 const writeStateSnapshot=createSerializedStateWriter(writeLocalState);
-async function bootStorage(){let stored;try{stored=await readLocalState()}catch(error){console.error('Не удалось прочитать локальную базу Ритма:',{name:error?.name,message:error?.message,code:error?.code,error});alert('Не удалось прочитать локальную базу. Данные не удалены. Не очищайте данные сайта. Закройте другие вкладки Ритма и повторите попытку.');render();return}try{if(validState(stored)){db=normalizeState(stored);/* Нормализация выполняется в памяти. Не переписываем пользовательскую базу при каждом запуске. */render();storageReadiness.release();return}else{if(stored!==null&&stored!==undefined)throw new Error('В IndexedDB найдена сохранённая запись, но её структура не прошла проверку. Запись оставлена без изменений для защиты данных.');let legacy=null;try{legacy=JSON.parse(localStorage.getItem('ritm_v2_demo')||'null')}catch{};if(validState(legacy)){db=normalizeState(legacy)}else{let oldTasks=[];try{oldTasks=JSON.parse(localStorage.getItem('ritm_tasks_v1')||'[]')}catch{};db=normalizeState({...seed,tasks:Array.isArray(oldTasks)?oldTasks.map(t=>({...t,shared:false})):[],occurrences:{}})}await writeLocalState(db);render();storageReadiness.release()}}catch(error){const detail=[error?.name,error?.message,error?.code!==undefined?'code='+error.code:null].filter(Boolean).join(' | ');console.error('Не удалось подготовить локальную базу Ритма:',{name:error?.name,message:error?.message,code:error?.code,error});alert('Не удалось подготовить локальную базу. Существующие данные не изменены. Причина: '+(detail||'неизвестная ошибка')+'. Не очищайте данные сайта.');render()}}
-function persist(){if(!storageReadiness.isReady()){console.error('Изменения заблокированы: локальное хранилище ещё не готово.');return}render();if($('#moveModal')?.classList.contains('show')&&moveSelectedDate)renderMoveDay();writeStateSnapshot(db).catch(error=>{console.error('Не удалось сохранить снимок состояния Ритма:',error);alert('Не удалось сохранить изменения в локальную базу. Проверьте свободное место и обновите страницу.')})}
+let storageLifecycle;
+function bootStorage(){return storageLifecycle.bootStorage()}
+function persist(){return storageLifecycle.persist()}
 
 const secondaryScreens=createSecondaryScreenRenderers({getDb:()=>db,persist,key,dateObj});
 const {renderShelf,renderLists,moneyTotal,renderDiary,renderHabits,renderChild}=secondaryScreens;
@@ -236,6 +238,12 @@ const {renderMoveDay,renderMoveCalendar}=createMoveCalendarUI({
   getPlanningCalendarMode:()=>planningCalendarMode,getMovingTask:()=>movingTask,getToday:()=>today,
   key,dateObj,addDays,labelDate,tasksForMoveDate,sameMovingOccurrence,hasImportantTaskOnDate,
   taskDurationMinutes,formatDuration,openTaskActionMenu
+});
+storageLifecycle=createStorageLifecycleController({
+  readLocalState,writeLocalState,validState,normalizeState,seed,
+  getDb:()=>db,setDb:value=>{db=value},storageReadiness,writeStateSnapshot,
+  render,afterRender:()=>{if($('#moveModal')?.classList.contains('show')&&moveSelectedDate)renderMoveDay()},
+  localStorage,alertUser:message=>alert(message),logger:console,
 });
 function openMove(t){planningCalendarMode=false;movingTask=t;moveSelectedDate=t.displayDate||t.occurrenceDate||t.date||key(selected);moveMonthDate=new Date(dateObj(moveSelectedDate).getFullYear(),dateObj(moveSelectedDate).getMonth(),1);$('#moveModalTitle').textContent='Перенести задачу';$('#moveTimeField').classList.remove('hidden');$('#moveScopeHint').classList.remove('hidden');$('#moveTime').value=t.time||'';$('#moveScopeHint').textContent=t.seriesId&&db.tasks.find(x=>x.id===t.seriesId)?.repeat?'Переносится только выбранное выполнение. Остальные даты серии не изменятся.':'Выбранная задача будет перенесена на новую дату.';$('#moveSubmit').textContent='Перенести';renderMoveDay();showModal('moveModal')}
 function openPlanningCalendar(){planningCalendarMode=true;movingTask=null;moveSelectedDate=key(selected);moveMonthDate=new Date(selected.getFullYear(),selected.getMonth(),1);$('#moveModalTitle').textContent='Планирование';$('#moveTimeField').classList.add('hidden');$('#moveScopeHint').classList.add('hidden');$('#moveSubmit').textContent='Добавить';renderMoveDay();showModal('moveModal')}
