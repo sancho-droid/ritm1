@@ -22,6 +22,7 @@ const fields={
   '#durationField .duration-presets':new FakeElement(),
 };
 const presets=[15,30,45,60,120].map(value=>{const button=new FakeElement();button.dataset.durationMin=String(value);return button});
+fields['#taskDurationPicker'].id='taskDurationPicker';
 const clearButtons=['taskTime','taskEndTime','taskDurationPicker'].map(id=>{const button=new FakeElement();button.dataset.clearTime=id;return button});
 const document={querySelectorAll:selector=>selector==='#durationField [data-duration-min]'?presets:selector==='[data-clear-time]'?clearButtons:[]};
 const {minutesToClock}=createTaskTimeHelpers(TimeEngine);
