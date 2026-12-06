@@ -16,19 +16,20 @@ export function createTaskMoveController(deps){
     const db=getDb();
     if(task.seriesId){
       const original=db.tasks.find(item=>item.id===task.seriesId);
-      if(original?.repeat&&original.repeat.type!=='none'){
-        const id=occurrenceKey(task.seriesId,task.occurrenceDate);
+      if(!original)return false;
+      if(original.repeat&&original.repeat.type!=='none'){
+        const occurrenceDate=task.occurrenceDate||date||task.displayDate||task.date||key(getSelected());
+        const id=occurrenceKey(task.seriesId,occurrenceDate);
         db.occurrences[id]={...(db.occurrences[id]||{}),time,endTime:newEnd};
-      }else if(original){
+      }else{
         original.time=time;
         original.endTime=newEnd;
       }
     }else{
       const original=db.tasks.find(item=>item.id===task.id);
-      if(original){
-        original.time=time;
-        original.endTime=newEnd;
-      }
+      if(!original)return false;
+      original.time=time;
+      original.endTime=newEnd;
     }
     setPendingDragMove(null);
     closeModal('dragConflictModal');
