@@ -253,7 +253,7 @@ $('#moveForm').onsubmit=e=>{
   if(!moveSelectedDate)return;
   if(planningCalendarMode){const target=dateObj(moveSelectedDate);closeModal('moveModal');openQuickAdd('day','',target);return}
   if(!movingTask)return;
-  taskMoveController.moveTaskToDate(movingTask,moveSelectedDate,$('#moveTime').value);
+  if(!taskMoveController.moveTaskToDate(movingTask,moveSelectedDate,$('#moveTime').value))alert('Задача больше не найдена. Закрой календарь переноса и обнови расписание.');
 };
 function deleteSingleTask(item){taskDeletion.deleteSingleTask(item)}
 function askDelete(t){taskDeletion.askDelete(t)}
