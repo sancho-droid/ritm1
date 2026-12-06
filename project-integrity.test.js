@@ -9,6 +9,7 @@ const sw = readFileSync('sw.js', 'utf8');
 const css = readFileSync('css/app.css', 'utf8');
 const timeBead = readFileSync('js/timeline/current-time-bead.js', 'utf8');
 const taskDrag = readFileSync('js/tasks/task-drag.js', 'utf8');
+const daySwipe = readFileSync('js/ui/day-swipe-controller.js', 'utf8');
 const gestureArbiter = readFileSync('js/ui/gesture-arbiter.js', 'utf8');
 const workflow = readFileSync('.github/workflows/time-engine-tests.yml', 'utf8');
 
@@ -59,21 +60,21 @@ const unscheduledDropBranch = taskDrag.slice(unscheduledDropStart, taskDrag.inde
 assert.ok(unscheduledDropBranch.includes('updateTimedDragPreview(state, event)') && !unscheduledDropBranch.includes("marker.style.display = 'none'"), 'drag marker remains clamped at 23:59 while crossing unscheduled task cards');
 assert.ok(css.includes('.drag-ghost{z-index:2147483002!important}'), 'dragged task card stays below the drag-time bead');
 assert.match(app, /createSerializedStateWriter/, 'application keeps serialized state writes');
-assert.match(app, /daySwipeHost\.addEventListener\('pointerdown'/, 'day swipe uses Pointer Events for touch, mouse and stylus');
-assert.match(app, /daySwipeHost\.addEventListener\('pointermove'/, 'pointer movement updates the day swipe preview');
-assert.match(app, /gestureArbiter\.resolve\(daySwipeStart\.gestureId,dx,dy\)/, 'day paging uses the shared gesture owner');
+assert.match(daySwipe, /daySwipeHost\.addEventListener\('pointerdown'/, 'day swipe uses Pointer Events for touch, mouse and stylus');
+assert.match(daySwipe, /daySwipeHost\.addEventListener\('pointermove'/, 'pointer movement updates the day swipe preview');
+assert.match(daySwipe, /gestureArbiter\.resolve\(daySwipeStart\.gestureId,dx,dy\)/, 'day paging uses the shared gesture owner');
 assert.match(taskDrag, /gestureArbiter\.claim\(state\.gestureId, 'drag'\)/, 'task drag claims ownership before activating');
 assert.match(taskDrag, /if \(mode === 'vertical'\)[\s\S]*queueDragScroll\(deltaY\)/, 'vertical scrolling is routed only to the vertical gesture owner');
 assert.match(taskDrag, /innerCanScroll = !!scrollHost && scrollHost\.scrollHeight > scrollHost\.clientHeight \+ 1/, 'drag auto-scroll selects the actual inner scroll viewport when it can scroll');
 assert.match(taskDrag, /scrollRect\.top \+ 64[\s\S]*scrollRect\.bottom - 64/, 'active task drag retains edge-triggered schedule auto-scroll');
 assert.match(gestureArbiter, /active\.mode !== 'pending'/, 'a claimed gesture cannot be replaced by another action');
-assert.match(app, /daySwipeHost\.addEventListener\('pointerup'/, 'pointer end commits a horizontal day change');
-assert.match(app, /daySwipeHost\.addEventListener\('pointerdown',e=>\{if\(!e\.isPrimary\)return;startDaySwipe\(e\.clientX,e\.clientY,'pointer:'\+e\.pointerId,e\.target\)\}\)/, 'day paging and task drag share one pointer gesture identifier');
-assert.match(app, /daySwipeExcluded='\.planner-date-sticky,button,input,textarea,select,\.drag-ghost,\.tasktools/, 'day swipe can begin on task cards while controls and drag overlays remain excluded');
+assert.match(daySwipe, /daySwipeHost\.addEventListener\('pointerup'/, 'pointer end commits a horizontal day change');
+assert.match(daySwipe, /if\(!event\.isPrimary\)return;[\s\S]*?start\(event\.clientX,event\.clientY,'pointer:'\+event\.pointerId,event\.target\)/, 'day paging and task drag share one pointer gesture identifier');
+assert.match(daySwipe, /\.planner-date-sticky,button,input,textarea,select,\.drag-ghost,\.tasktools/, 'day swipe can begin on task cards while controls and drag overlays remain excluded');
 assert.match(taskDrag, /scrollHost\.scrollTop \+= pendingDragScroll/, 'touch scrolling on task cards targets the inner day viewport');
 assert.match(gestureArbiter, /axisRatio = 1\.15/, 'gesture arbitration uses a deliberate axis threshold');
 assert.match(gestureArbiter, /active\.mode = 'vertical'/, 'ambiguous movement defaults to vertical scrolling rather than starting a second action');
-assert.match(app, /gestureArbiter\.get\(daySwipeStart\.gestureId\)\?\.mode==='horizontal'\)e\.preventDefault\(\)/, 'horizontal paging suppresses native vertical scroll once it owns the gesture');
+assert.match(daySwipe, /gestureArbiter\.get\(daySwipeStart\.gestureId\)\?\.mode==='horizontal'\)event\.preventDefault\(\)/, 'horizontal paging suppresses native vertical scroll once it owns the gesture');
 assert.match(css, /#dayView\{touch-action:pan-y\}/, 'the full day workspace preserves native vertical scrolling while accepting horizontal gestures');
 
 assert.match(storage, /DB_NAME='ritm-local',DB_VERSION=1,STORE='app'/, 'existing IndexedDB identity and version remain stable');
