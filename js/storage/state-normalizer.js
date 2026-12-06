@@ -15,7 +15,7 @@ export function validState(value){
   if(!value.lists.every(list=>Array.isArray(list.items)&&isRecordArray(list.items)))return false;
   if(value.categories!==undefined&&(!Array.isArray(value.categories)||!value.categories.every(category=>typeof category==='string')))return false;
   if(value.categoryColors!==undefined&&!isRecord(value.categoryColors))return false;
-  if(value.occurrences!==undefined&&!isRecord(value.occurrences))return false;
+  if(value.occurrences!==undefined&&(!isRecord(value.occurrences)||!Object.values(value.occurrences).every(isRecord)))return false;
   for(const key of ['shelf','diary','habits','childTasks','childMoney']){
     if(value[key]!==undefined&&!isRecordArray(value[key]))return false;
   }
