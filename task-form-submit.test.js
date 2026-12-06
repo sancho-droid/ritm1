@@ -78,6 +78,6 @@ override.controller.allowOverlapOnce();
 await override.form.onsubmit(event());
 await override.form.onsubmit(event());
 assert.equal(override.saved[1].options.allowOverlap,true);
-assert.equal(override.saved[2].options.allowOverlap,false,'overlap override is consumed by one submission only');
+assert.equal(override.saved[3].options.allowOverlap,false,'overlap override is consumed by one submission only');
 
 console.log('task form submit: creation, recurrence, validation, occurrence metadata, conflict and one-shot override assertions passed');
