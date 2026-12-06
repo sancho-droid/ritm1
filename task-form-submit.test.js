@@ -72,7 +72,7 @@ assert.equal(invalid.alerts.length,1);
 const missingTask=setup({saveResult:{status:'missing-task'}});
 await missingTask.form.onsubmit(event());
 assert.equal(missingTask.alerts.length,1,'a stale task editor reports that its source task disappeared');
-assert.equal(missingTask.saved.filter(item=>item.task).length,0);
+assert.equal(missingTask.saved.filter(item=>item.task).length,1,'the form submits once and lets the Tasks controller reject the stale source');
 
 const conflict=setup({saveResult:{status:'conflict',conflicts:[{task:{id:'other'}}]}});
 await conflict.form.onsubmit(event());
