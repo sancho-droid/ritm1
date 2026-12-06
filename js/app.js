@@ -34,6 +34,7 @@ import { createTaskFormTimeController } from './ui/task-form-time.js?v=20261202-
 import { createTaskFormController } from './ui/task-form-controller.js?v=20261202-1';
 import { createTaskDeletionController } from './tasks/task-deletion.js?v=20261202-1';
 import { createTaskSaveController } from './tasks/task-save-controller.js?v=20261206-1';
+import { createTaskMoveController } from './tasks/task-move-controller.js?v=20261206-1';
 import { createStorageReadinessGate } from './storage/readiness-gate.js?v=20261206-1';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
 const storageReadiness=createStorageReadinessGate(document.querySelectorAll('.app, #quickFab, #mobileDock'));
@@ -76,24 +77,14 @@ const taskCard=createTaskCardRenderer({
 });
 let pendingDragMove=null;
 function showDragConflict(task,date,time,conflicts){pendingDragMove={task,date,time};const list=$('#dragConflictList');list.replaceChildren();conflicts.forEach(({task:other,date:conflictDate})=>{const row=document.createElement('div');row.className='drag-conflict-item';const name=document.createElement('strong');name.textContent=other.name||'Без названия';const meta=document.createElement('span');meta.textContent=(other.time||'Без времени')+(other.endTime&&other.endTime!==other.time?' – '+other.endTime:'')+' · '+labelDate(dateObj(conflictDate));row.append(name,meta);list.append(row)});$('#dragConflictTitle').textContent='Пересечение по времени';$('#dragConflictIntro').textContent='«'+task.name+'» пересекается с '+conflicts.length+' '+(conflicts.length===1?'задачей':'задачами')+'. Выбери, как поступить.';showModal('dragConflictModal')}
-function commitDraggedTaskTime(task,date,time){const duration=taskDurationMinutes(task),start=TimeEngine.parseClock(time);if(start===null)return false;const hasDuration=Number(task.duration)>0||!!task.endTime,newEnd=hasDuration?minutesToClock((start+duration)%1440):'';if(task.seriesId){const original=db.tasks.find(x=>x.id===task.seriesId);if(original?.repeat&&original.repeat.type!=='none'){const k=occurrenceKey(task.seriesId,task.occurrenceDate);db.occurrences[k]={...(db.occurrences[k]||{}),time,endTime:newEnd}}else if(original){original.time=time;original.endTime=newEnd}}else{const original=db.tasks.find(x=>x.id===task.id);if(original){original.time=time;original.endTime=newEnd}}pendingDragMove=null;closeModal('dragConflictModal');closeModal('dragTimeModal');persist();return true}
-function commitDraggedTaskWithoutTime(task){
-  if(!task?.time)return false;
-  if(task.seriesId){
-    const original=db.tasks.find(x=>x.id===task.seriesId);
-    if(original?.repeat&&original.repeat.type!=='none'){
-      const occurrenceDate=task.occurrenceDate||task.displayDate||task.date||key(selected),k=occurrenceKey(task.seriesId,occurrenceDate);
-      db.occurrences[k]={...(db.occurrences[k]||{}),time:'',endTime:''};
-    }else if(original){original.time='';original.endTime='';}
-    else return false;
-  }else{
-    const original=db.tasks.find(x=>x.id===task.id);if(!original)return false;
-    original.time='';original.endTime='';
-  }
-  pendingDragMove=null;persist();return true;
-}
+function commitDraggedTaskTime(task,date,time){return taskMoveController.commitDraggedTaskTime(task,date,time)}
+function commitDraggedTaskWithoutTime(task){return taskMoveController.commitDraggedTaskWithoutTime(task)}
 function moveDraggedTaskToUnscheduled(task){return commitDraggedTaskWithoutTime(task)}
-function moveDraggedTaskToTime(task,time,{allowOverlap=false}={}){if(!task||!time)return false;if(time===task.time)return true;const date=task.displayDate||task.occurrenceDate||task.date||key(selected),conflicts=findTaskConflicts(task,date,time);if(conflicts.length&&!allowOverlap){showDragConflict(task,date,time,conflicts);return false}return commitDraggedTaskTime(task,date,time)}
+function moveDraggedTaskToTime(task,time,{allowOverlap=false}={}){
+  const result=taskMoveController.moveDraggedTaskToTime(task,time,{allowOverlap});
+  if(result.status==='conflict'){showDragConflict(task,result.date,time,result.conflicts);return false}
+  return result.status==='saved'||result.status==='unchanged';
+}
 function openDragTimeEditor(){if(!pendingDragMove)return;closeModal('dragConflictModal');const task=pendingDragMove.task,duration=Number(task.duration)>0||!!task.endTime?formatDuration(taskDurationMinutes(task)):'Без длительности';$('#dragTimeTaskName').textContent=task.name;$('#dragTimeDuration').textContent='Длительность: '+duration;$('#dragTimeValue').value=pendingDragMove.time;showModal('dragTimeModal')}
 $('#dragConflictCombine').onclick=()=>{if(pendingDragMove)moveDraggedTaskToTime(pendingDragMove.task,pendingDragMove.time,{allowOverlap:true})};
 $('#dragConflictChange').onclick=openDragTimeEditor;
@@ -275,6 +266,14 @@ function sameMovingOccurrence(a,b){if(movingTask?.seriesId)return a.seriesId===m
 function tasksForMoveDate(date){const k=key(date),personal=tasksForDate(date),family=db.family.filter(x=>x.state==='active'&&!x.hidden&&!x.sourceTaskId&&x.date===k).map(x=>({id:'family-'+x.id,sourceId:x.id,isFamily:true,name:x.name,date:x.date,time:x.time,endTime:x.endTime||'',duration:0,scheduleMode:'fixed',category:'Семья',done:!!x.personalDone,note:'Семейное событие'}));return [...personal,...family]}
 const {findTaskConflicts,findTaskConflict}=createTaskConflictDomain({key,dateObj,addDays,tasksForMoveDate,conflictInterval:TimeEngine.conflictInterval});
 function warnTaskConflict(task,date,time){const conflict=findTaskConflict(task,date,time);if(conflict)alert('Внимание: «'+task.name+'» пересекается по времени с задачей «'+conflict.task.name+'» ('+(conflict.task.time||'без времени')+'). Сохранение продолжится, но расписание будет пересекаться.')}
+const taskMoveController=createTaskMoveController({
+  getDb:()=>db,key,dateObj,occurrenceKey,getSelected:()=>selected,
+  taskDurationMinutes,taskStartMinutes,parseClock:TimeEngine.parseClock,minutesToClock,
+  findTaskConflicts,warnTaskConflict,
+  setPendingDragMove:value=>{pendingDragMove=value},setSelected:value=>{selected=value},
+  setMovingTask:value=>{movingTask=value},setPlanningCalendarMode:value=>{planningCalendarMode=value},
+  closeModal,persist,
+});
 
 
 
@@ -298,7 +297,13 @@ const {renderMoveDay,renderMoveCalendar}=createMoveCalendarUI({
 function openMove(t){planningCalendarMode=false;movingTask=t;moveSelectedDate=t.displayDate||t.occurrenceDate||t.date||key(selected);moveMonthDate=new Date(dateObj(moveSelectedDate).getFullYear(),dateObj(moveSelectedDate).getMonth(),1);$('#moveModalTitle').textContent='Перенести задачу';$('#moveTimeField').classList.remove('hidden');$('#moveScopeHint').classList.remove('hidden');$('#moveTime').value=t.time||'';$('#moveScopeHint').textContent=t.seriesId&&db.tasks.find(x=>x.id===t.seriesId)?.repeat?'Переносится только выбранное выполнение. Остальные даты серии не изменятся.':'Выбранная задача будет перенесена на новую дату.';$('#moveSubmit').textContent='Перенести';renderMoveDay();showModal('moveModal')}
 function openPlanningCalendar(){planningCalendarMode=true;movingTask=null;moveSelectedDate=key(selected);moveMonthDate=new Date(selected.getFullYear(),selected.getMonth(),1);$('#moveModalTitle').textContent='Планирование';$('#moveTimeField').classList.add('hidden');$('#moveScopeHint').classList.add('hidden');$('#moveSubmit').textContent='Добавить';renderMoveDay();showModal('moveModal')}
 $('#movePrevMonth').onclick=()=>{moveMonthDate=new Date(moveMonthDate.getFullYear(),moveMonthDate.getMonth()-1,1);renderMoveCalendar()};$('#moveNextMonth').onclick=()=>{moveMonthDate=new Date(moveMonthDate.getFullYear(),moveMonthDate.getMonth()+1,1);renderMoveCalendar()};
-$('#moveForm').onsubmit=e=>{e.preventDefault();if(!moveSelectedDate)return;if(planningCalendarMode){const target=dateObj(moveSelectedDate);closeModal('moveModal');openQuickAdd('day','',target);return}if(!movingTask)return;const target=moveSelectedDate,newTime=$('#moveTime').value,t=movingTask,duration=taskDurationMinutes(t),start=taskStartMinutes({time:newTime})??0,newEnd=newTime&&(Number(t.duration)>0||t.endTime)?minutesToClock((start+duration)%1440):'';warnTaskConflict(t,target,newTime);if(t.seriesId){const k=occurrenceKey(t.seriesId,t.occurrenceDate);db.occurrences[k]={...(db.occurrences[k]||{}),movedTo:target,movedFrom:true,time:newTime,endTime:newEnd};}else{const original=db.tasks.find(x=>x.id===t.id);if(original){original.date=target;original.time=newTime;original.endTime=newEnd;}}selected=dateObj(target);movingTask=null;planningCalendarMode=false;closeModal('moveModal');persist()};
+$('#moveForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!moveSelectedDate)return;
+  if(planningCalendarMode){const target=dateObj(moveSelectedDate);closeModal('moveModal');openQuickAdd('day','',target);return}
+  if(!movingTask)return;
+  taskMoveController.moveTaskToDate(movingTask,moveSelectedDate,$('#moveTime').value);
+};
 function deleteSingleTask(item){taskDeletion.deleteSingleTask(item)}
 function askDelete(t){taskDeletion.askDelete(t)}
 function deleteRepeatScope(item,scope){taskDeletion.deleteRepeatScope(item,scope)}
