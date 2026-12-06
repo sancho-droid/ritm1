@@ -28,6 +28,8 @@ assert.match(app,/createTaskSaveController\(/,'task save transitions are delegat
 assert.match(app,/taskSaveController\.saveTask\(task,\{allowOverlap\}\)/,'task form delegates persistence transitions to the Tasks module');
 assert.match(app,/createTaskMoveController\(/,'drag and calendar move transitions are delegated to the Tasks module');
 assert.match(app,/taskMoveController\.moveTaskToDate\(movingTask,moveSelectedDate/,'calendar move form delegates state changes to the Tasks module');
+assert.match(app,/createTaskOccurrenceEditor\(/,'occurrence editing and historical snapshots are delegated to the Tasks domain');
+assert.match(app,/taskOccurrenceEditor=createTaskOccurrenceEditor/,'app composes the task occurrence editor');
 assert.match(app,/from '\.\/tasks\/task-save-controller\.js\?v=20261206-1'/,'app imports the versioned task save module');
 assert.match(app,/function deleteRepeatScope\(/,'repeat deletion scope logic remains protected');
 assert.match(app,/function openMove\(/,'task move entry remains in the protected coordination layer');
