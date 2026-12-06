@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict';
 import { normalizeState, validState } from './js/storage/state-normalizer.js';
 
+const validFixture={tasks:[],family:[],lists:[]};
 assert.equal(validState(null),false,'null is not a valid persisted state');
-assert.equal(validState({tasks:[],family:[],lists:[]}),true,'required collections define a valid state');
+assert.equal(validState(validFixture),true,'empty required collections define a valid state');
 assert.equal(validState({tasks:[],family:[]}),false,'missing required collections are rejected');
+assert.equal(validState({...validFixture,tasks:[null]}),false,'null task records are rejected');
+assert.equal(validState({...validFixture,tasks:['task']}),false,'primitive task records are rejected');
+assert.equal(validState({...validFixture,family:[[]]}),false,'array family records are rejected');
+assert.equal(validState({...validFixture,lists:[{name:'List'}]}),false,'lists without an items collection are rejected');
+assert.equal(validState({...validFixture,lists:[{name:'List',items:[null]}]}),false,'malformed list items are rejected');
+assert.equal(validState({...validFixture,lists:[{name:'List',items:[{id:'item-1'}]}]}),true,'well-formed list records are accepted');
+assert.equal(validState({...validFixture,occurrences:[]}),false,'occurrence map must be a record');
+assert.equal(validState({...validFixture,categoryColors:'blue'}),false,'category colors must be a record');
+assert.equal(validState({...validFixture,categories:[null]}),false,'categories must contain strings');
+assert.equal(validState({...validFixture,diary:[false]}),false,'known optional record collections reject malformed entries');
 
 const source={
   tasks:[{id:'task-1',name:'Existing task',date:'2026-12-02',category:'Новая категория'}],
