@@ -112,6 +112,18 @@ movedOccurrence.controller.moveTaskToDate({id:'series',seriesId:'series',occurre
 assert.deepEqual(movedOccurrenceDb.occurrences['series@2026-12-06'],{note:'retain',movedTo:'2026-12-10',movedFrom:true,time:'12:00',endTime:'12:30'});
 assert.equal(movedOccurrenceDb.tasks[0].date,'2026-12-01','moving one occurrence leaves the series template date unchanged');
 
+const missingMoveDb={tasks:[],family:[],lists:[],occurrences:{}};
+const missingMove=harness(missingMoveDb);
+assert.equal(missingMove.controller.moveTaskToDate({id:'deleted-task',time:'08:00'},'2026-12-10','10:00'),false);
+assert.deepEqual(missingMoveDb.occurrences,{},'a stale move cannot create an orphan occurrence');
+assert.equal(missingMove.persisted.length,0,'a stale move does not persist');
+assert.equal(key(missingMove.selected),'2026-12-06','a stale move does not change the selected date');
+
+const missingSeriesMove=harness(missingMoveDb);
+assert.equal(missingSeriesMove.controller.moveTaskToDate({id:'deleted@2026-12-06',seriesId:'deleted',occurrenceDate:'2026-12-06',time:'08:00'},'2026-12-10','10:00'),false);
+assert.deepEqual(missingMoveDb.occurrences,{},'a missing recurring parent cannot receive orphan occurrence metadata');
+assert.equal(missingSeriesMove.persisted.length,0);
+
 const invalidDb={tasks:[{id:'plain',time:'09:00'}],family:[],lists:[],occurrences:{}};
 const invalid=harness(invalidDb);
 assert.equal(invalid.controller.commitDraggedTaskTime({id:'plain',time:'09:00'},'2026-12-06','bad'),false);
