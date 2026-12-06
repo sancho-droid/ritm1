@@ -13,8 +13,7 @@ export function createDaySwipeController({
   }
   function start(x,y,eventId,target){
     if(target?.closest?.('.planner-date-sticky,button,input,textarea,select,.drag-ghost,.tasktools,.free-time-action,.task-action-menu'))return;
-    const active=gestureArbiter.get();
-    const gesture=active||gestureArbiter.begin(eventId);
+    const gesture=gestureArbiter.begin(eventId);
     if(!gesture)return;
     daySwipeStart={x,y,eventId,gestureId:gesture.id};
     daySwipeEl.classList.add('swipe-preview');
