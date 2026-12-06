@@ -67,7 +67,7 @@ const occurrenceDb={
   },
 };
 const occurrenceEditor=createTaskOccurrenceEditor({
-  getDb:()=>occurrenceDb,key:value=>typeof value==='string'?value:key(value),
+  getDb:()=>occurrenceDb,key:value=>typeof value==='string'?value:`${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,'0')}-${String(value.getDate()).padStart(2,'0')}`,
   dateObj,addDays,occursOn:domain.occursOn,
   occurrenceKey:(id,date)=>id+'@'+date,
 });
