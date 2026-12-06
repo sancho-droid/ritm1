@@ -74,7 +74,10 @@ export function createTaskMoveController(deps){
   }
 
   function moveTaskToDate(task,target,newTime){
-    const db=getDb(),duration=taskDurationMinutes(task),start=taskStartMinutes({time:newTime})??0;
+    const db=getDb();
+    const original=db.tasks.find(item=>item.id===(task?.seriesId||task?.id));
+    if(!original)return false;
+    const duration=taskDurationMinutes(task),start=taskStartMinutes({time:newTime})??0;
     const newEnd=newTime&&(Number(task.duration)>0||task.endTime)
       ?minutesToClock((start+duration)%1440)
       :'';
@@ -83,12 +86,9 @@ export function createTaskMoveController(deps){
       const id=occurrenceKey(task.seriesId,task.occurrenceDate);
       db.occurrences[id]={...(db.occurrences[id]||{}),movedTo:target,movedFrom:true,time:newTime,endTime:newEnd};
     }else{
-      const original=db.tasks.find(item=>item.id===task.id);
-      if(original){
-        original.date=target;
-        original.time=newTime;
-        original.endTime=newEnd;
-      }
+      original.date=target;
+      original.time=newTime;
+      original.endTime=newEnd;
     }
     setSelected(dateObj(target));
     setMovingTask(null);
