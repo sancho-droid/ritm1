@@ -26,6 +26,7 @@ assert.match(app,/if\(!validState\(v\)\)throw Error\('Резервная коп�
 assert.match(app,/function openTask\(/,'task editor remains in the protected coordination layer');
 assert.match(app,/createTaskSaveController\(/,'task save transitions are delegated to the Tasks module');
 assert.match(app,/taskSaveController\.saveTask\(task,\{allowOverlap\}\)/,'task form delegates persistence transitions to the Tasks module');
+assert.match(app,/from '\.\/tasks\/task-save-controller\.js\?v=20261206-1'/,'app imports the versioned task save module');
 assert.match(app,/function deleteRepeatScope\(/,'repeat deletion scope logic remains protected');
 assert.match(app,/function openMove\(/,'task move entry remains in the protected coordination layer');
 const taskOrderSetup=app.indexOf('const persistUnscheduledOrder=createTaskOrderController(');
