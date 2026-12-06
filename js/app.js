@@ -36,7 +36,7 @@ import { createTaskDeletionController } from './tasks/task-deletion.js?v=2026120
 import { createTaskSaveController } from './tasks/task-save-controller.js?v=20261206-1';
 import { createTaskMoveController } from './tasks/task-move-controller.js?v=20261206-2';
 import { createTaskFormSubmitController } from './ui/task-form-submit.js?v=20261206-1';
-import { createDaySwipeController } from './ui/day-swipe-controller.js?v=20261206-1';
+import { createDaySwipeController } from './ui/day-swipe-controller.js?v=20261206-2';
 import { createStorageLifecycleController } from './storage/lifecycle-controller.js?v=20261206-1';
 import { createStorageReadinessGate } from './storage/readiness-gate.js?v=20261206-1';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
