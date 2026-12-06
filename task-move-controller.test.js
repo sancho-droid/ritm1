@@ -41,7 +41,7 @@ const recurringDb={
   family:[],lists:[],occurrences:{'series@2026-12-06':{note:'keep',done:true}},
 };
 const recurring=harness(recurringDb);
-assert.equal(recurring.controller.commitDraggedTaskTime({id:'series',seriesId:'series',occurrenceDate:'2026-12-06',time:'08:00',duration:30,endTime:'08:30'},'2026-12-06','09:15'),true);
+assert.equal(recurring.controller.commitDraggedTaskTime({id:'series',seriesId:'series',occurrenceDate:'2026-12-06',repeat:{type:'daily'},time:'08:00',duration:30,endTime:'08:30'},'2026-12-06','09:15'),true);
 assert.deepEqual(recurringDb.occurrences['series@2026-12-06'],{note:'keep',done:true,time:'09:15',endTime:'09:45'});
 assert.equal(recurringDb.tasks[0].time,'08:00','moving one occurrence does not mutate the series template');
 
@@ -51,7 +51,7 @@ const fallbackOccurrenceDb={
 };
 const fallbackOccurrence=harness(fallbackOccurrenceDb);
 assert.equal(fallbackOccurrence.controller.commitDraggedTaskTime({
-  id:'fallback-series',seriesId:'fallback-series',time:'08:00',duration:30,
+  id:'fallback-series',seriesId:'fallback-series',repeat:{type:'daily'},time:'08:00',duration:30,
 },'2026-12-07','09:00'),true);
 assert.deepEqual(fallbackOccurrenceDb.occurrences['fallback-series@2026-12-07'],{
   time:'09:00',endTime:'09:30',
@@ -88,7 +88,7 @@ const unscheduledDb={
   family:[],lists:[],occurrences:{'series@2026-12-06':{note:'keep',time:'08:00',endTime:'08:30'}},
 };
 const unscheduled=harness(unscheduledDb);
-assert.equal(unscheduled.controller.commitDraggedTaskWithoutTime({id:'series',seriesId:'series',occurrenceDate:'2026-12-06',time:'08:00'}),true);
+assert.equal(unscheduled.controller.commitDraggedTaskWithoutTime({id:'series',seriesId:'series',occurrenceDate:'2026-12-06',repeat:{type:'daily'},time:'08:00'}),true);
 assert.deepEqual(unscheduledDb.occurrences['series@2026-12-06'],{note:'keep',time:'',endTime:''});
 assert.equal(unscheduledDb.tasks[0].time,'08:00');
 assert.equal(unscheduled.persisted.length,1);
@@ -127,7 +127,7 @@ const movedOccurrenceDb={
   family:[],lists:[],occurrences:{'series@2026-12-06':{note:'retain'}},
 };
 const movedOccurrence=harness(movedOccurrenceDb);
-movedOccurrence.controller.moveTaskToDate({id:'series',seriesId:'series',occurrenceDate:'2026-12-06',time:'08:00',duration:30},'2026-12-10','12:00');
+movedOccurrence.controller.moveTaskToDate({id:'series',seriesId:'series',occurrenceDate:'2026-12-06',repeat:{type:'weekly'},time:'08:00',duration:30},'2026-12-10','12:00');
 assert.deepEqual(movedOccurrenceDb.occurrences['series@2026-12-06'],{note:'retain',movedTo:'2026-12-10',movedFrom:true,time:'12:00',endTime:'12:30'});
 assert.equal(movedOccurrenceDb.tasks[0].date,'2026-12-01','moving one occurrence leaves the series template date unchanged');
 
