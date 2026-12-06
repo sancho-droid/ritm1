@@ -88,7 +88,7 @@ const reloaded=normalizeState(savedSnapshots.at(-1));
 assert.equal(validState(reloaded),true,'the persisted integration snapshot passes storage validation');
 assert.equal(reloaded.tasks[0].customTaskField,'preserve','unknown task fields survive persistence and normalization');
 const reloadedDomain=createTaskDomain({getDb:()=>reloaded,key,dateObj});
-const moved=reloadedDomain.tasksForDate('2026-12-09').find(task=>task.seriesId==='series');
+const moved=reloadedDomain.tasksForDate('2026-12-09').find(task=>task.seriesId==='series'&&task.occurrenceDate==='2026-12-07');
 assert.ok(moved,'moved recurring occurrence is projected on its destination date after reload');
 assert.equal(moved.occurrenceDate,'2026-12-07','source occurrence identity is retained after transfer');
 assert.equal(moved.displayDate,'2026-12-09','destination display date is retained after transfer');
