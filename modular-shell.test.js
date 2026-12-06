@@ -42,7 +42,7 @@ const taskFormUi=readFileSync('js/ui/task-form-ui.js','utf8');
 const taskVisuals=readFileSync('js/ui/task-visuals.js','utf8');
 const sw=readFileSync('sw.js','utf8');
 assert.match(html,/href="\.\/css\/app\.css\?v=20261205-13"/,'HTML loads the extracted stylesheet');
-assert.match(html,/src="\.\/js\/app\.js\?v=20261206-10"/,'HTML loads the extracted app module');
+assert.match(html,/src="\.\/js\/app\.js\?v=20261206-11"/,'HTML loads the extracted app module');
 assert.doesNotMatch(html,/<style\s*>/,'HTML no longer embeds the stylesheet');
 assert.doesNotMatch(html,/<script type="module">/,'HTML no longer embeds the application script');
 assert.ok(css.length>50000,'stylesheet extraction preserves substantial styling content');
@@ -78,7 +78,7 @@ assert.match(taskFormSubmit,/export function createTaskFormSubmitController/,'ta
 assert.match(sw,/\.\/js\/ui\/task-form-submit\.js\?v=20261206-1/,'offline cache includes task form submit module');
 assert.match(app,/createDaySwipeController/,'application delegates day paging gestures');
 assert.match(daySwipe,/export function createDaySwipeController/,'day swipe gesture logic is isolated');
-assert.match(sw,/\.\/js\/ui\/day-swipe-controller\.js\?v=20261206-1/,'offline cache includes day swipe controller');
+assert.match(sw,/\.\/js\/ui\/day-swipe-controller\.js\?v=20261206-2/,'offline cache includes day swipe controller');
 assert.match(app,/createStorageLifecycleController/,'application delegates boot and persistence to storage lifecycle');
 assert.match(storageLifecycle,/export function createStorageLifecycleController/,'storage lifecycle is isolated');
 assert.match(sw,/\.\/js\/storage\/lifecycle-controller\.js\?v=20261206-1/,'offline cache includes storage lifecycle controller');
