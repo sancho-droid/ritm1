@@ -36,6 +36,7 @@ import { createTaskDeletionController } from './tasks/task-deletion.js?v=2026120
 import { createTaskSaveController } from './tasks/task-save-controller.js?v=20261206-1';
 import { createTaskMoveController } from './tasks/task-move-controller.js?v=20261206-1';
 import { createTaskFormSubmitController } from './ui/task-form-submit.js?v=20261206-1';
+import { createDaySwipeController } from './ui/day-swipe-controller.js?v=20261206-1';
 import { createStorageReadinessGate } from './storage/readiness-gate.js?v=20261206-1';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
 const storageReadiness=createStorageReadinessGate(document.querySelectorAll('.app, #quickFab, #mobileDock'));
@@ -149,41 +150,10 @@ const syncPlannerHeaderHeight=()=>{if(!plannerHeader||!plannerDayView)return;pla
 if(typeof ResizeObserver!=='undefined'&&plannerHeader){const plannerHeaderObserver=new ResizeObserver(syncPlannerHeaderHeight);plannerHeaderObserver.observe(plannerHeader)}
 window.addEventListener('resize',syncPlannerHeaderHeight,{passive:true});
 syncPlannerHeaderHeight();
-let daySwipeStart=null;const daySwipeHost=$('#dayView'),daySwipeEl=$('#dayContent');
-const daySwipeExcluded='.planner-date-sticky,button,input,textarea,select,.drag-ghost,.tasktools,.free-time-action,.task-action-menu';
-function clearDaySwipePreview(){daySwipeEl.style.transition='none';daySwipeEl.style.transform='';void daySwipeEl.offsetWidth;daySwipeEl.style.removeProperty('transition');daySwipeEl.classList.remove('swipe-preview')}
-function resetDaySwipe(){const active=daySwipeStart;daySwipeStart=null;clearDaySwipePreview();if(active)gestureArbiter.release(active.gestureId)}
-function startDaySwipe(x,y,eventId,target){
-  if(target?.closest?.(daySwipeExcluded))return;
-  const active=gestureArbiter.get();
-  const gesture=active||gestureArbiter.begin(eventId);
-  if(!gesture)return;
-  daySwipeStart={x,y,eventId,gestureId:gesture.id};
-  daySwipeEl.classList.add('swipe-preview');
-}
-function moveDaySwipe(x,y,eventId){
-  if(!daySwipeStart||daySwipeStart.eventId!==eventId)return;
-  const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;
-  const mode=gestureArbiter.resolve(daySwipeStart.gestureId,dx,dy);
-  if(mode==='horizontal')daySwipeEl.style.transform='translateX('+dx+'px)';
-  else clearDaySwipePreview();
-}
-function finishDaySwipe(x,y,eventId){
-  if(!daySwipeStart||daySwipeStart.eventId!==eventId)return;
-  const active=daySwipeStart,dx=x-active.x,dy=y-active.y;
-  const mode=gestureArbiter.get(active.gestureId)?.mode;
-  resetDaySwipe();
-  if(mode==='horizontal'&&Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){selected=addDays(selected,dx<0?1:-1);render()}
-}
-function cancelDaySwipe(eventId){
-  if(daySwipeStart&&(eventId===undefined||daySwipeStart.eventId===eventId))resetDaySwipe();
-}
-// Pointer events cover mouse/stylus; native touch events retain the iOS Safari path.
-// One Pointer Events path keeps day paging and task dragging on the same gesture ID.
-daySwipeHost.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;startDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId,e.target)});
-daySwipeHost.addEventListener('pointermove',e=>{const eventId='pointer:'+e.pointerId;moveDaySwipe(e.clientX,e.clientY,eventId);if(daySwipeStart?.eventId===eventId&&gestureArbiter.get(daySwipeStart.gestureId)?.mode==='horizontal')e.preventDefault()});
-daySwipeHost.addEventListener('pointerup',e=>finishDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId));
-daySwipeHost.addEventListener('pointercancel',e=>cancelDaySwipe('pointer:'+e.pointerId));
+const daySwipeController=createDaySwipeController({
+  daySwipeHost:$('#dayView'),daySwipeEl:$('#dayContent'),gestureArbiter,addDays,
+  getSelected:()=>selected,setSelected:value=>{selected=value},render,
+});
 function render(){screenRouter.render()}
 const taskDeletion=createTaskDeletionController({getDb:()=>db,key,dateObj,addDays,weekBounds,occursOn,occurrenceKey,getNow:()=>new Date(),chooseDeleteScope,preservePastOccurrences,setDeletingTask:value=>{deletingTask=value},closeModal,persist});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));document.querySelectorAll('.modalback').forEach(m=>m.onclick=e=>{if(e.target===m)closeModal(m.id)});
