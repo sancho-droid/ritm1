@@ -22,6 +22,7 @@ assert.match(app,/if\(!storageReadiness\.isReady\(\)\)\{/,'persistence refuses w
 const bootStorageBody=app.slice(app.indexOf('async function bootStorage'),app.indexOf('function persist'));
 assert.equal((bootStorageBody.match(/storageReadiness\.release\(\)/g)||[]).length,2,'storage readiness is released only after a valid read or successful migration write');
 assert.match(app,/function persist\(/,'serialized persistence coordinator remains in app');
+assert.match(app,/if\(!validState\(v\)\)throw Error\('Резервная копия содержит некорректную структуру данных\.'\)/,'backup imports use the same nested state validation as IndexedDB reads');
 assert.match(app,/function openTask\(/,'task editor remains in the protected coordination layer');
 assert.match(app,/function deleteRepeatScope\(/,'repeat deletion scope logic remains protected');
 assert.match(app,/function openMove\(/,'task move entry remains in the protected coordination layer');
