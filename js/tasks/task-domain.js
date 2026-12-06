@@ -85,3 +85,30 @@ export function createTaskConflictDomain({key,dateObj,addDays,tasksForMoveDate,c
   function findTaskConflict(task,date,time){return findTaskConflicts(task,date,time)[0]||null}
   return {taskSegments,sameTaskOccurrence,findTaskConflicts,findTaskConflict};
 }
+
+
+/** Owns occurrence snapshots and edits while preserving unknown occurrence metadata. */
+export function createTaskOccurrenceEditor({getDb,key,dateObj,addDays,occursOn,occurrenceKey}){
+  function occurrenceFields(task){
+    return {
+      name:task.name,time:task.time||'',endTime:task.endTime||'',
+      duration:Number(task.duration)||0,scheduleMode:task.scheduleMode||'fixed',
+      category:task.category||'Личное',icon:task.icon||'',note:task.note||'',
+    };
+  }
+  function preservePastOccurrences(task,until){
+    if(!task?.repeat||task.repeat.type==='none')return;
+    const db=getDb();
+    for(let date=dateObj(task.date),dateString=key(date);dateString<=until;date=addDays(date,1),dateString=key(date)){
+      if(!occursOn(task,dateString))continue;
+      const id=occurrenceKey(task.id,dateString),existing=db.occurrences[id]||{};
+      if(existing.skipped)continue;
+      db.occurrences[id]={...occurrenceFields(task),...existing,preserved:true,done:existing.done??false};
+    }
+  }
+  function applyOccurrenceEdit(task,date,values){
+    const db=getDb(),id=occurrenceKey(task.id,date),existing=db.occurrences[id]||{};
+    db.occurrences[id]={...existing,...occurrenceFields(values),preserved:!!existing.preserved};
+  }
+  return {occurrenceFields,preservePastOccurrences,applyOccurrenceEdit};
+}
