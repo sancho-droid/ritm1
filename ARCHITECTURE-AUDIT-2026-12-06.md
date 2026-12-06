@@ -4,7 +4,7 @@
 
 - Базовый `main` на момент начала проверки: `29466dbb2c5b76d88367afb2cd711a26230ac3ea` (после PR #242).
 - Проверка исправления защиты загрузки выполняется отдельным PR #243, без изменений `main`.
-- В рабочей ветке после добавления readiness gate: 36 JavaScript-файлов внутри `js/` и 44 тестовых файла `*.test.js`.
+- В рабочей ветке после добавления readiness gate: 37 JavaScript-файлов внутри `js/` и 45 тестовых файла `*.test.js`.
 - Общие модули, используемые приложением, остаются в корне: `time-engine.js`, `quick-add-parser.js`, `state-write-queue.js`.
 
 ## Фактическая структура
@@ -13,7 +13,7 @@
 |---|---|
 | Точка входа | `js/app.js`: состояние приложения, композиция модулей, обработчики верхнего уровня и координация межмодульных сценариев |
 | Storage | `js/storage.js` (совместимый фасад), `js/storage/indexed-db.js` (IndexedDB), `js/storage/state-normalizer.js` (нормализация), `js/storage/readiness-gate.js` (блокировка взаимодействия до безопасной загрузки) |
-| Tasks | `js/tasks/task-domain.js` (повторения, occurrence и конфликты), `task-completion.js`, `task-deletion.js`, `task-save-controller.js` (сохранение и повторения), `task-card.js`, `task-action-menu.js`, `task-drag.js`, `task-order.js`, `task-time.js` |
+| Tasks | `js/tasks/task-domain.js` (повторения, occurrence и конфликты), `task-completion.js`, `task-deletion.js`, `task-save-controller.js` (сохранение и повторения), `task-move-controller.js` (переносы и drag-перемещения), `task-card.js`, `task-action-menu.js`, `task-drag.js`, `task-order.js`, `task-time.js` |
 | Calendar | `js/calendar/date-utils.js`, `calendar-ui.js`, `move-calendar-ui.js` |
 | UI | `js/ui/gesture-arbiter.js`, `mobile-keyboard.js`, `modal-controller.js`, `task-form-controller.js`, `task-form-time.js`, `task-form-ui.js`, `task-visuals.js`, `time-input.js` |
 | Timeline | `js/timeline/timeline-model.js`, `timeline-geometry.js`, `timeline-render-index.js`, `current-time-bead.js` |
@@ -40,7 +40,7 @@
 
 `app.js` остаётся координатором состояния и нескольких чувствительных сценариев: сохранения формы задачи, редактирования повторений, переноса, конфликтов, drag-and-drop и подключения обработчиков. Это не повод механически перемещать код. Ошибка на этих границах может вернуть уже исправленные проблемы с датами, временем и occurrence.
 
-**Статус:** в отдельной ветке `refactor/task-save-controller-20261206` сохранение задачи вынесено в `js/tasks/task-save-controller.js`. Модуль принимает уже собранную форму, проверяет конфликты, применяет правила изменения одного/недели/серии, обновляет семейную проекцию и сохраняет состояние. UI-валидация и построение payload остаются в `app.js`. Добавлены тесты создания, редактирования, публикации, конфликтов, override пересечений, scope повторений и отмены. Координатор переноса остаётся следующим кандидатом, после проверки текущего изменения.
+**Статус:** в отдельной ветке `refactor/task-save-controller-20261206` сохранение задачи вынесено в `js/tasks/task-save-controller.js`. Модуль принимает уже собранную форму, проверяет конфликты, применяет правила изменения одного/недели/серии, обновляет семейную проекцию и сохраняет состояние. UI-валидация и построение payload остаются в `app.js`. Добавлены тесты создания, редактирования, публикации, конфликтов, override пересечений, scope повторений и отмены. Переносы из календаря и drag-перемещения также вынесены в `js/tasks/task-move-controller.js`; UI-модалки и жесты остаются в своих слоях. Тесты покрывают перенос по дате, изменение времени, снятие времени, конфликты и отдельные выполнения повторяющихся задач.
 
 ### 3. Поверхностная проверка формы сохранённого состояния
 
