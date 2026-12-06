@@ -33,6 +33,7 @@ assert.doesNotMatch(app,/syncSleepWakePair|inferDayBoundary|assignDayBoundaryRol
 assert.match(storage,/DB_NAME='ritm-local',DB_VERSION=1,STORE='app'/);
 assert.match(storageFacade,/from '\.\/storage\/indexed-db\.js\?v=20261202-1'/,'storage facade reuses the existing IndexedDB adapter');
 assert.match(storage,/\.get\('state'\)/);
+assert.match(storage,/req\.onsuccess=\(\)=>finish\(resolve,req\.result===undefined\?null:req\.result\)/,'only an absent IndexedDB key is treated as an empty database');
 assert.match(storage,/\.put\(value,'state'\)/);
 assert.doesNotMatch(storage,/deleteDatabase|\.clear\s*\(/);
 assert.match(workflow,/for test_file in \*\.test\.js; do/,'CI discovers all tests dynamically');
