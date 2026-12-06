@@ -85,7 +85,7 @@ assert.match(sw,/\.\/js\/storage\/lifecycle-controller\.js\?v=20261206-1/,'offli
 assert.match(sw,/\.\/js\/tasks\/task-deletion\.js\?v=20261202-1/,'offline cache includes task deletion controller');
 assert.match(taskFormController,/export function createTaskFormController/,'task editor hydration is isolated');
 assert.match(sw,/\.\/js\/ui\/task-form-controller\.js\?v=20261202-1/,'offline cache includes task form controller');
-assert.match(app,/taskFormTime\.setDurationCustomOpen/,'task editor delegates custom-duration state to the extracted controller');
+assert.match(taskFormTime,/setDurationCustomOpen\(false\)/,'task time controller closes the custom-duration field when cleared');
 assert.doesNotMatch(app,/durationCustomOpen/,'duration preset state is not duplicated in the app module');
 assert.match(taskFormTime,/export function createTaskFormTimeController/,'task form time synchronization is isolated');
 assert.match(sw,/\.\/js\/ui\/task-form-time\.js\?v=20261202-1/,'offline cache includes task form time controller');
