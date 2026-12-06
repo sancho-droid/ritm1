@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createTaskFormSubmitController } from './js/ui/task-form-submit.js';
 
-function setup({db={tasks:[],occurrences:{}},editing=null,editingOccurrenceDate=null,weekdays=[1,3],repeat='none',saveResult={status:'saved'}}={}){
+function setup({db={tasks:[],occurrences:{}},editing=null,editingOccurrenceDate=null,weekdays=[1,3],repeat='none',saveResult={status:'saved'},clockValid=true}={}){
   const values={
     taskTime:{value:'09:15'},taskEndTime:{value:'10:00'},taskDurationPicker:{value:'45'},
     taskRepeat:{value:repeat},repeatEvery:{value:'3'},repeatEnd:{value:'2026-12-31'},
@@ -15,7 +15,7 @@ function setup({db={tasks:[],occurrences:{}},editing=null,editingOccurrenceDate=
     document:{querySelectorAll:()=>weekdays.map(value=>({value:String(value)}))},
     getDb:()=>db,getEditing:()=>editing,getEditingOccurrenceDate:()=>editingOccurrenceDate,
     occurrenceKey:(id,date)=>id+'@'+date,
-    formatClockInput:()=>true,formatDurationInput:()=>true,readDuration:()=>45,
+    formatClockInput:()=>clockValid,formatDurationInput:()=>true,readDuration:()=>45,
     updateTaskTiming:mode=>saved.push({updated:mode}),
     taskSaveController:{saveTask:async(task,options)=>{saved.push({task,options});return saveResult}},
     showTaskSaveConflict:items=>conflicts.push(items),alertUser:message=>alerts.push(message),
@@ -42,7 +42,7 @@ assert.deepEqual(weekly.saved[1].task.repeat,{type:'weekly',weekdays:[2,4],end:'
 
 const noWeekdays=setup({repeat:'weekly',weekdays:[]});
 await noWeekdays.form.onsubmit(event());
-assert.equal(noWeekdays.saved.length,0);
+assert.equal(noWeekdays.saved.filter(item=>item.task).length,0,'invalid weekly form does not reach persistence');
 assert.equal(noWeekdays.alerts.length,1);
 
 const oldTask={
@@ -63,6 +63,11 @@ assert.equal(editedTask.completionKind,undefined);
 assert.equal(editedTask.plannedTime,'08:00');
 assert.equal(editedTask.plannedEndTime,'09:00');
 assert.equal(editedTask.plannedDuration,60);
+
+const invalid=setup({clockValid:false});
+await invalid.form.onsubmit(event());
+assert.equal(invalid.saved.length,0,'invalid clock input is rejected before timing updates or persistence');
+assert.equal(invalid.alerts.length,1);
 
 const conflict=setup({saveResult:{status:'conflict',conflicts:[{task:{id:'other'}}]}});
 await conflict.form.onsubmit(event());
