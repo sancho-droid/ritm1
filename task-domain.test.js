@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createDateUtils } from './js/calendar/date-utils.js';
-import { createTaskDomain } from './js/tasks/task-domain.js';
+import { createTaskDomain, createTaskOccurrenceEditor } from './js/tasks/task-domain.js';
 const today=new Date(2026,11,2),{dateObj,addDays}=createDateUtils(()=>today);
 const db={
   tasks:[
@@ -58,7 +58,6 @@ assert.equal(bulkItems[299].seriesId,'bulk-299','the original occurrence iterati
 console.log('task domain: bulk moved-occurrence projection passed');
 
 
-import { createTaskOccurrenceEditor } from './js/tasks/task-domain.js';
 const occurrenceDb={
   tasks:[],
   occurrences:{
