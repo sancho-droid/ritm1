@@ -12,7 +12,7 @@ function setup({excluded=false,primary=true,gestureAvailable=true}={}){
   const host={addEventListener:(name,fn)=>{listeners[name]=fn}};
   const arbiter={
     get:id=>id===undefined?gesture:(gesture?.id===id?gesture:null),
-    begin:eventId=>{if(!gestureAvailable)return null;gesture={id:++nextId,mode:null,eventId};return gesture},
+    begin:eventId=>{if(!gestureAvailable)return null;if(gesture)return gesture.eventId===eventId?gesture:null;gesture={id:++nextId,mode:null,eventId};return gesture},
     resolve:(id,dx,dy)=>{if(gesture?.id!==id)return null;gesture.mode=Math.abs(dx)>Math.abs(dy)*1.15?'horizontal':'vertical';return gesture.mode},
     release:id=>{released.push(id);if(gesture?.id===id)gesture=null},
   };
