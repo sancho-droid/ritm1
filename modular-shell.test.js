@@ -72,7 +72,7 @@ assert.match(sw,/\.\/js\/tasks\/task-save-controller\.js\?v=20261206-1/,'offline
 assert.match(app,/createTaskMoveController/,'application uses the extracted task move controller');
 assert.match(taskMove,/export function createTaskMoveController/,'task move state transitions are isolated');
 assert.match(taskDomain,/export function createTaskOccurrenceEditor/,'occurrence edits and historical snapshots are isolated in Tasks');
-assert.match(sw,/\.\/js\/tasks\/task-move-controller\.js\?v=20261206-2/,'offline cache includes task move controller');
+assert.match(sw,/\.\/js\/tasks\/task-move-controller\.js\?v=20261206-3/,'offline cache includes task move controller');
 assert.match(app,/createTaskFormSubmitController/,'application delegates task form submission');
 assert.match(taskFormSubmit,/export function createTaskFormSubmitController/,'task form submit flow is isolated');
 assert.match(sw,/\.\/js\/ui\/task-form-submit\.js\?v=20261206-1/,'offline cache includes task form submit module');
