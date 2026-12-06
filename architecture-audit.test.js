@@ -46,6 +46,7 @@ assert.match(storage,/\.get\('state'\)/);
 assert.match(storage,/req\.onsuccess=\(\)=>finish\(resolve,req\.result===undefined\?null:req\.result\)/,'only an absent IndexedDB key is treated as an empty database');
 assert.match(storage,/\.put\(value,'state'\)/);
 assert.doesNotMatch(storage,/deleteDatabase|\.clear\s*\(/);
+assert.match(storage,/if\(settled\)\{idb\.close\(\);return\}/,'a late IndexedDB open result is closed after a blocked-open rejection');
 assert.match(workflow,/for test_file in \*\.test\.js; do/,'CI discovers all tests dynamically');
 assert.match(audit,/не измеренное ускорение выполнения приложения/i);
 console.log('architecture audit: module inventory, protected workflows, storage contract, entry cache and CI discovery passed');
