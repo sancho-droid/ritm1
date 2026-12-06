@@ -12,6 +12,7 @@ assert.equal(validState({...validFixture,lists:[{name:'List'}]}),false,'lists wi
 assert.equal(validState({...validFixture,lists:[{name:'List',items:[null]}]}),false,'malformed list items are rejected');
 assert.equal(validState({...validFixture,lists:[{name:'List',items:[{id:'item-1'}]}]}),true,'well-formed list records are accepted');
 assert.equal(validState({...validFixture,occurrences:[]}),false,'occurrence map must be a record');
+assert.equal(validState({...validFixture,occurrences:{'task-1@2026-12-03':'bad'}}),false,'occurrence entries must be records');
 assert.equal(validState({...validFixture,categoryColors:'blue'}),false,'category colors must be a record');
 assert.equal(validState({...validFixture,categories:[null]}),false,'categories must contain strings');
 assert.equal(validState({...validFixture,diary:[false]}),false,'known optional record collections reject malformed entries');
