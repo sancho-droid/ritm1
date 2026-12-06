@@ -36,6 +36,7 @@ controller.bindTimingFields({
   formatClockInput:()=>{formatted++;return true},
   EventCtor:FakeEvent,
 });
+fields['#taskDurationPicker'].value='00:45';
 fields['#taskTime'].value='08:30';
 fields['#taskTime'].listeners.input();
 assert.equal(masked,1,'typing in a clock field runs the existing input mask');
