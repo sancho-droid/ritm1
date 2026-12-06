@@ -35,6 +35,7 @@ import { createTaskFormController } from './ui/task-form-controller.js?v=2026120
 import { createTaskDeletionController } from './tasks/task-deletion.js?v=20261202-1';
 import { createTaskSaveController } from './tasks/task-save-controller.js?v=20261206-1';
 import { createTaskMoveController } from './tasks/task-move-controller.js?v=20261206-1';
+import { createTaskFormSubmitController } from './ui/task-form-submit.js?v=20261206-1';
 import { createStorageReadinessGate } from './storage/readiness-gate.js?v=20261206-1';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
 const storageReadiness=createStorageReadinessGate(document.querySelectorAll('.app, #quickFab, #mobileDock'));
@@ -225,40 +226,7 @@ $('#quickAddExpand').onclick=quickAddController.expandQuickAdd;
 $('#quickAddText').addEventListener('input',quickAddController.onInput);
 $('#quickAddForm').onsubmit=quickAddController.submitQuickAdd;
 
-$('#addBtn').onclick=()=>openTask();let allowTaskOverlapSaveOnce=false;
-$('#taskForm').onsubmit=async e=>{
-e.preventDefault();
-if(!formatClockInput($('#taskTime'))||!formatClockInput($('#taskEndTime'))||!formatDurationInput($('#taskDurationPicker'))){alert('Введи длительность как 35 минут, 4 часа или 03:00.');return}
-if(readDuration()>0)updateTaskTiming('duration');
-const old=db.tasks.find(x=>x.id===editing);
-const type=$('#taskRepeat').value,repeat={type};
-if(type==='weekly'){
-  repeat.weekdays=[...document.querySelectorAll('#repeatWeekdays input:checked')].map(c=>+c.value);
-  if(!repeat.weekdays.length){alert('Выбери хотя бы один день недели.');return}
-}
-if(type==='interval')repeat.every=Math.max(2,+$('#repeatEvery').value||2);
-if(type!=='none'&&$('#repeatEnd').value)repeat.end=$('#repeatEnd').value;
-const task={
-  id:editing||crypto.randomUUID(),name:$('#taskName').value.trim(),time:$('#taskTime').value,
-  duration:readDuration(),endTime:$('#taskEndTime').value,date:$('#taskDate').value,
-  category:$('#taskCategory').value,scheduleMode:$('#taskScheduleMode').value||'fixed',
-  icon:editing&&editingOccurrenceDate
-    ?(db.occurrences[occurrenceKey(editing,editingOccurrenceDate)]?.icon??old?.icon??'')
-    :(old?.icon||''),
-  note:$('#taskNote').value.trim(),done:old?.done||false,
-  doneAt:old?.repeat&&old.repeat.type!=='none'?undefined:old?.doneAt,
-  actualTime:old?.repeat&&old.repeat.type!=='none'?undefined:old?.actualTime,
-  completionKind:old?.repeat&&old.repeat.type!=='none'?undefined:old?.completionKind,
-  shared:$('#taskShare').checked,plannedTime:old?.plannedTime,
-  plannedEndTime:old?.plannedEndTime,plannedDuration:old?.plannedDuration,repeat
-};
-if(type==='none')delete task.repeat;
-const allowOverlap=allowTaskOverlapSaveOnce;
-allowTaskOverlapSaveOnce=false;
-const result=await taskSaveController.saveTask(task,{allowOverlap});
-if(result.status==='conflict'){showTaskSaveConflict(result.conflicts);return}
-if(result.status==='no-occurrences'){alert('В этой неделе нет текущих или будущих выполнений для изменения.');return}
-};$('#taskDelete').onclick=()=>{if(!editing)return;const old=db.tasks.find(x=>x.id===editing);if(old?.repeat){askDelete({id:old.id+'@'+(editingOccurrenceDate||old.date),seriesId:old.id,occurrenceDate:editingOccurrenceDate||old.date,name:old.name,fromEditor:true})}else askDelete({id:old.id,fromEditor:true})};
+$('#addBtn').onclick=()=>openTask();$('#taskDelete').onclick=()=>{if(!editing)return;const old=db.tasks.find(x=>x.id===editing);if(old?.repeat){askDelete({id:old.id+'@'+(editingOccurrenceDate||old.date),seriesId:old.id,occurrenceDate:editingOccurrenceDate||old.date,name:old.name,fromEditor:true})}else askDelete({id:old.id,fromEditor:true})};
 let moveSelectedDate=null,moveMonthDate=null,planningCalendarMode=false;
 
 function sameMovingOccurrence(a,b){if(movingTask?.seriesId)return a.seriesId===movingTask.seriesId&&a.occurrenceDate===movingTask.occurrenceDate;return !a.seriesId&&a.id===movingTask?.id}
@@ -284,8 +252,14 @@ const taskSaveController=createTaskSaveController({
   getNow:()=>new Date(),createId:()=>crypto.randomUUID(),
   setSelected:value=>{selected=value},closeModal,persist,
 });
+const taskFormSubmit=createTaskFormSubmitController({
+  $,document,getDb:()=>db,getEditing:()=>editing,getEditingOccurrenceDate:()=>editingOccurrenceDate,
+  occurrenceKey,formatClockInput,formatDurationInput,readDuration,updateTaskTiming,
+  taskSaveController,showTaskSaveConflict,alertUser:message=>alert(message),createId:()=>crypto.randomUUID(),
+});
+taskFormSubmit.bind();
 $('#taskSaveConflictChange').onclick=()=>closeModal('taskSaveConflictModal');
-$('#taskSaveConflictKeep').onclick=()=>{closeModal('taskSaveConflictModal');allowTaskOverlapSaveOnce=true;$('#taskForm').requestSubmit()};
+$('#taskSaveConflictKeep').onclick=()=>{closeModal('taskSaveConflictModal');taskFormSubmit.allowOverlapOnce();$('#taskForm').requestSubmit()};
 const {renderMoveDay,renderMoveCalendar}=createMoveCalendarUI({
   $ ,getMoveSelectedDate:()=>moveSelectedDate,setMoveSelectedDate:value=>{moveSelectedDate=value},
   getMoveMonthDate:()=>moveMonthDate,setMoveMonthDate:value=>{moveMonthDate=value},
