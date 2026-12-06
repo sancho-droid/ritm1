@@ -4,13 +4,7 @@ export function createDaySwipeController({
 }){
   let daySwipeStart=null;
 
-  function clearDaySwipePreview(){
-    daySwipeEl.style.transition='none';
-    daySwipeEl.style.transform='';
-    void daySwipeEl.offsetWidth;
-    daySwipeEl.style.removeProperty('transition');
-    daySwipeEl.classList.remove('swipe-preview');
-  }
+  function clearDaySwipePreview(){daySwipeEl.style.transition='none';daySwipeEl.style.transform='';void daySwipeEl.offsetWidth;daySwipeEl.style.removeProperty('transition');daySwipeEl.classList.remove('swipe-preview')}
   function reset(){
     const active=daySwipeStart;
     daySwipeStart=null;
