@@ -4,7 +4,7 @@ import { createSerializedStateWriter } from '../state-write-queue.js?v=20261128-
 import { readLocalState, writeLocalState } from './storage.js?v=20261202-2';
 import { validState, normalizeState } from './storage/state-normalizer.js?v=20261202-4';
 import { dateKey as key, createDateUtils } from './calendar/date-utils.js?v=20261202-2';
-import { createTaskDomain, createTaskConflictDomain } from './tasks/task-domain.js?v=20261202-3';
+import { createTaskDomain, createTaskConflictDomain, createTaskOccurrenceEditor } from './tasks/task-domain.js?v=20261206-2';
 import { createTaskCompletionDomain } from './tasks/task-completion.js?v=20261202-1';
 import { createTaskCardRenderer } from './tasks/task-card.js?v=20261203-1';
 import { createTaskDragController } from './tasks/task-drag.js?v=20261204-5';
@@ -44,6 +44,8 @@ const seed={tasks:[],family:[],lists:[]};
 let db={tasks:[],family:[],lists:[],shelf:[],categories:['Личное','Работа','Здоровье','Развитие','Дом','Семья','Отдых','Другое'],occurrences:{},diary:[],habits:[],childTasks:[],childMoney:[],childGoal:null};let editingOccurrenceDate=null;
 const {dateObj,addDays,weekBounds}=createDateUtils(()=>today);
 const {occurrenceKey,occursOn,tasksForDate}=createTaskDomain({getDb:()=>db,key,dateObj});
+const taskOccurrenceEditor=createTaskOccurrenceEditor({getDb:()=>db,key,dateObj,addDays,occursOn,occurrenceKey});
+const {preservePastOccurrences,applyOccurrenceEdit}=taskOccurrenceEditor;
 const writeStateSnapshot=createSerializedStateWriter(writeLocalState);
 async function bootStorage(){let stored;try{stored=await readLocalState()}catch(error){console.error('Не удалось прочитать локальную базу Ритма:',{name:error?.name,message:error?.message,code:error?.code,error});alert('Не удалось прочитать локальную базу. Данные не удалены. Не очищайте данные сайта. Закройте другие вкладки Ритма и повторите попытку.');render();return}try{if(validState(stored)){db=normalizeState(stored);/* Нормализация выполняется в памяти. Не переписываем пользовательскую базу при каждом запуске. */render();storageReadiness.release();return}else{if(stored!==null&&stored!==undefined)throw new Error('В IndexedDB найдена сохранённая запись, но её структура не прошла проверку. Запись оставлена без изменений для защиты данных.');let legacy=null;try{legacy=JSON.parse(localStorage.getItem('ritm_v2_demo')||'null')}catch{};if(validState(legacy)){db=normalizeState(legacy)}else{let oldTasks=[];try{oldTasks=JSON.parse(localStorage.getItem('ritm_tasks_v1')||'[]')}catch{};db=normalizeState({...seed,tasks:Array.isArray(oldTasks)?oldTasks.map(t=>({...t,shared:false})):[],occurrences:{}})}await writeLocalState(db);render();storageReadiness.release()}}catch(error){const detail=[error?.name,error?.message,error?.code!==undefined?'code='+error.code:null].filter(Boolean).join(' | ');console.error('Не удалось подготовить локальную базу Ритма:',{name:error?.name,message:error?.message,code:error?.code,error});alert('Не удалось подготовить локальную базу. Существующие данные не изменены. Причина: '+(detail||'неизвестная ошибка')+'. Не очищайте данные сайта.');render()}}
 function persist(){if(!storageReadiness.isReady()){console.error('Изменения заблокированы: локальное хранилище ещё не готово.');return}render();if($('#moveModal')?.classList.contains('show')&&moveSelectedDate)renderMoveDay();writeStateSnapshot(db).catch(error=>{console.error('Не удалось сохранить снимок состояния Ритма:',error);alert('Не удалось сохранить изменения в локальную базу. Проверьте свободное место и обновите страницу.')})}
@@ -182,10 +184,7 @@ daySwipeHost.addEventListener('pointermove',e=>{const eventId='pointer:'+e.point
 daySwipeHost.addEventListener('pointerup',e=>finishDaySwipe(e.clientX,e.clientY,'pointer:'+e.pointerId));
 daySwipeHost.addEventListener('pointercancel',e=>cancelDaySwipe('pointer:'+e.pointerId));
 function render(){screenRouter.render()}
-function occurrenceFields(task){return {name:task.name,time:task.time||'',endTime:task.endTime||'',duration:Number(task.duration)||0,scheduleMode:task.scheduleMode||'fixed',category:task.category||'Личное',icon:task.icon||'',note:task.note||''}}
-function preservePastOccurrences(task,until){if(!task?.repeat||task.repeat.type==='none')return;for(let d=dateObj(task.date),k=key(d);k<=until;d=addDays(d,1),k=key(d)){if(!occursOn(task,k))continue;const id=occurrenceKey(task.id,k),existing=db.occurrences[id]||{};if(existing.skipped)continue;db.occurrences[id]={...occurrenceFields(task),...existing,preserved:true,done:existing.done??false}}}
 const taskDeletion=createTaskDeletionController({getDb:()=>db,key,dateObj,addDays,weekBounds,occursOn,occurrenceKey,getNow:()=>new Date(),chooseDeleteScope,preservePastOccurrences,setDeletingTask:value=>{deletingTask=value},closeModal,persist});
-function applyOccurrenceEdit(task,date,values){const id=occurrenceKey(task.id,date),existing=db.occurrences[id]||{};db.occurrences[id]={...existing,...occurrenceFields(values),preserved:!!existing.preserved}}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));document.querySelectorAll('.modalback').forEach(m=>m.onclick=e=>{if(e.target===m)closeModal(m.id)});
 
 const taskFormTime=createTaskFormTimeController({$,document,TimeEngine,parseClockInput,minutesToClock});
