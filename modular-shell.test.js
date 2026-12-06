@@ -15,6 +15,7 @@ const taskTime=readFileSync('js/tasks/task-time.js','utf8');
 const taskDeletion=readFileSync('js/tasks/task-deletion.js','utf8');
 const taskSave=readFileSync('js/tasks/task-save-controller.js','utf8');
 const taskMove=readFileSync('js/tasks/task-move-controller.js','utf8');
+const taskFormSubmit=readFileSync('js/ui/task-form-submit.js','utf8');
 const timeInput=readFileSync('js/ui/time-input.js','utf8');
 const taskFormTime=readFileSync('js/ui/task-form-time.js','utf8');
 const taskFormController=readFileSync('js/ui/task-form-controller.js','utf8');
@@ -43,7 +44,7 @@ assert.match(html,/src="\.\/js\/app\.js\?v=20261206-4"/,'HTML loads the extracte
 assert.doesNotMatch(html,/<style\s*>/,'HTML no longer embeds the stylesheet');
 assert.doesNotMatch(html,/<script type="module">/,'HTML no longer embeds the application script');
 assert.ok(css.length>50000,'stylesheet extraction preserves substantial styling content');
-assert.ok(app.length+taskDrag.length+taskActionMenu.length+taskOrder.length+taskTime.length+taskDeletion.length+taskSave.length+taskMove.length+timeInput.length+taskFormTime.length+taskFormController.length+dayScreen.length+freeGap.length+quickAddPreview.length+quickAddController.length+screenRouter.length>70000,'application and extracted interaction modules preserve substantial logic content');
+assert.ok(app.length+taskDrag.length+taskActionMenu.length+taskOrder.length+taskTime.length+taskDeletion.length+taskSave.length+taskMove.length+taskFormSubmit.length+timeInput.length+taskFormTime.length+taskFormController.length+dayScreen.length+freeGap.length+quickAddPreview.length+quickAddController.length+screenRouter.length>70000,'application and extracted interaction modules preserve substantial logic content');
 assert.match(app,/from '\.\.\/time-engine\.js\?v=20261202-3'/,'application resolves the time engine from the new js/ directory');
 assert.match(app,/from '\.\.\/quick-add-parser\.js\?v=20261128-3'/,'application resolves the quick-add parser from the new js/ directory');
 assert.match(app,/from '\.\.\/state-write-queue\.js\?v=20261128-3'/,'application resolves the write queue from the new js/ directory');
@@ -70,6 +71,9 @@ assert.match(app,/createTaskMoveController/,'application uses the extracted task
 assert.match(taskMove,/export function createTaskMoveController/,'task move state transitions are isolated');
 assert.match(taskDomain,/export function createTaskOccurrenceEditor/,'occurrence edits and historical snapshots are isolated in Tasks');
 assert.match(sw,/\.\/js\/tasks\/task-move-controller\.js\?v=20261206-1/,'offline cache includes task move controller');
+assert.match(app,/createTaskFormSubmitController/,'application delegates task form submission');
+assert.match(taskFormSubmit,/export function createTaskFormSubmitController/,'task form submit flow is isolated');
+assert.match(sw,/\.\/js\/ui\/task-form-submit\.js\?v=20261206-1/,'offline cache includes task form submit module');
 assert.match(sw,/\.\/js\/tasks\/task-deletion\.js\?v=20261202-1/,'offline cache includes task deletion controller');
 assert.match(taskFormController,/export function createTaskFormController/,'task editor hydration is isolated');
 assert.match(sw,/\.\/js\/ui\/task-form-controller\.js\?v=20261202-1/,'offline cache includes task form controller');
