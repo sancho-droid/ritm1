@@ -94,6 +94,32 @@ assert.equal(truncateDb.family.length,0);
 assert.deepEqual(truncateDb.occurrences,{});
 assert.equal(truncate.persisted,1);
 
+const weeklyDb={
+  tasks:[{id:'weekly-series',name:'Ежедневно',date:'2026-12-01',repeat:{type:'daily'}}],
+  family:[],lists:[],occurrences:{},
+};
+const weekly=harness(weeklyDb,{editing:'weekly-series',occurrenceDate:'2026-12-08',scope:'2'});
+assert.equal((await weekly.controller.saveTask({id:'weekly-series',name:'Изменено',date:'2026-12-08'})).status,'saved');
+const weeklyDates=Object.keys(weeklyDb.occurrences).sort();
+assert.deepEqual(weeklyDates,[
+  'weekly-series@2026-12-08','weekly-series@2026-12-09','weekly-series@2026-12-10',
+  'weekly-series@2026-12-11','weekly-series@2026-12-12','weekly-series@2026-12-13',
+],'week scope updates only current and future occurrences in the selected week');
+
+const pastSeriesDb={
+  tasks:[{id:'past-series',name:'Старая серия',date:'2026-12-01',repeat:{type:'daily'}}],
+  family:[{id:'past-projection',sourceTaskId:'past-series'}],
+  lists:[],occurrences:{'past-series@2026-12-03':{done:true}},
+};
+const pastSeries=harness(pastSeriesDb,{editing:'past-series',occurrenceDate:'2026-12-08',scope:'3'});
+assert.equal((await pastSeries.controller.saveTask({id:'past-series',name:'Отдельная задача',date:'2026-12-08'})).status,'saved');
+assert.equal(pastSeriesDb.tasks.length,2,'ending an existing series preserves its historical task and creates a new task');
+assert.equal(pastSeriesDb.tasks[0].repeat.end,'2026-12-05','the old series ends yesterday');
+assert.equal(pastSeriesDb.tasks[1].id,'generated-id');
+assert.equal(pastSeriesDb.tasks[1].date,'2026-12-08');
+assert.equal(pastSeriesDb.occurrences['past-series@2026-12-03'].done,true,'past occurrence data is retained');
+assert.equal(pastSeriesDb.family.length,0);
+
 const cancelDb={tasks:[{id:'cancel',repeat:{type:'daily'}}],family:[],lists:[],occurrences:{}};
 const cancel=harness(cancelDb,{editing:'cancel',occurrenceDate:'2026-12-06',scope:null});
 assert.equal((await cancel.controller.saveTask({id:'cancel',date:'2026-12-06'})).status,'cancelled');
