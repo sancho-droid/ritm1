@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { createDateUtils } from './js/calendar/date-utils.js';
+import { createTaskDomain } from './js/tasks/task-domain.js';
+import { createTaskSaveController } from './js/tasks/task-save-controller.js';
+
+const now=new Date(2026,11,6,9,0);
+const {dateObj,addDays,weekBounds}=createDateUtils(()=>now);
+const key=value=>{
+  const date=value instanceof Date?value:dateObj(value);
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+};
+const occurrenceKey=(id,date)=>id+'@'+date;
+function harness(db,{editing=null,occurrenceDate=null,scope='1',conflicts=[]}={}){
+  let selected=null,persisted=0,closed=0,preserved=[];
+  const {occursOn}=createTaskDomain({getDb:()=>db,key,dateObj});
+  const controller=createTaskSaveController({
+    getDb:()=>db,getEditing:()=>editing,getEditingOccurrenceDate:()=>occurrenceDate,
+    chooseRepeatScope:async()=>scope,key,dateObj,addDays,weekBounds,occursOn,occurrenceKey,
+    findTaskConflicts:()=>conflicts,
+    applyOccurrenceEdit(task,date,values){
+      const id=occurrenceKey(task.id,date),existing=db.occurrences[id]||{};
+      db.occurrences[id]={...existing,name:values.name,time:values.time||'',endTime:values.endTime||'',duration:values.duration||0,category:values.category||'Личное',note:values.note||'',scheduleMode:values.scheduleMode||'fixed',icon:values.icon||'',preserved:!!existing.preserved};
+    },
+    preservePastOccurrences:(task,until)=>preserved.push({id:task.id,until}),
+    getNow:()=>now,createId:()=> 'generated-id',
+    setSelected:value=>{selected=value},closeModal:id=>{assert.equal(id,'taskModal');closed++},
+    persist:()=>{persisted++},
+  });
+  return {controller,get selected(){return selected},get persisted(){return persisted},get closed(){return closed},preserved};
+}
+
+const newDb={tasks:[],family:[],lists:[],occurrences:{}};
+const create=harness(newDb);
+const fresh={id:'new-task',name:'Новая',date:'2026-12-07',time:'10:00',shared:false};
+assert.deepEqual(await create.controller.saveTask(fresh),{status:'saved'});
+assert.equal(newDb.tasks[0],fresh,'new task is added without changing its payload');
+assert.equal(create.selected.getDate(),7);
+assert.equal(create.persisted,1);
+assert.equal(create.closed,1);
+
+const editDb={
+  tasks:[{id:'edit',name:'До',date:'2026-12-06'}],
+  family:[{id:'projection',sourceTaskId:'edit'},{id:'keep',sourceTaskId:'other'}],
+  lists:[],occurrences:{},
+};
+const edit=harness(editDb,{editing:'edit'});
+const edited={id:'edit',name:'После',date:'2026-12-08',shared:false};
+assert.deepEqual(await edit.controller.saveTask(edited),{status:'saved'});
+assert.equal(editDb.tasks[0],edited);
+assert.deepEqual(editDb.family.map(item=>item.id),['keep'],'unsharing removes only the linked family projection');
+
+const shareDb={tasks:[],family:[],lists:[],occurrences:{}};
+const share=harness(shareDb);
+const shared={id:'shared',name:'Событие',date:'2026-12-07',time:'11:00',endTime:'12:00',shared:true};
+await share.controller.saveTask(shared);
+assert.equal(shareDb.family[0].sourceTaskId,'shared');
+assert.equal(shareDb.family[0].endTime,'12:00');
+
+const conflictDb={tasks:[],family:[],lists:[],occurrences:{}};
+const conflict=harness(conflictDb,{conflicts:[{task:{id:'collision'},date:'2026-12-06'}]});
+const blocked=await conflict.controller.saveTask({id:'blocked',date:'2026-12-06'});
+assert.equal(blocked.status,'conflict');
+assert.equal(conflictDb.tasks.length,0,'conflicts do not mutate persisted state');
+assert.equal(conflict.persisted,0);
+const override=harness(conflictDb,{conflicts:[{task:{id:'collision'},date:'2026-12-06'}]});
+assert.equal((await override.controller.saveTask({id:'allowed',date:'2026-12-06'},{allowOverlap:true})).status,'saved');
+
+const repeatDb={
+  tasks:[{id:'series',name:'Повтор',date:'2026-12-01',repeat:{type:'daily'}}],
+  family:[{id:'family-series',sourceTaskId:'series'}],
+  lists:[],occurrences:{'series@2026-12-07':{movedTo:'2026-12-09',note:'Сохранить'}},
+};
+const single=harness(repeatDb,{editing:'series',occurrenceDate:'2026-12-07',scope:'1'});
+const occurrenceEdit={id:'series',name:'Изменённое',date:'2026-12-10',time:'13:00',shared:false};
+assert.equal((await single.controller.saveTask(occurrenceEdit)).status,'saved');
+assert.equal(repeatDb.occurrences['series@2026-12-07'].name,'Изменённое');
+assert.equal(repeatDb.occurrences['series@2026-12-07'].movedFrom,true);
+assert.equal(repeatDb.occurrences['series@2026-12-07'].movedTo,'2026-12-10');
+assert.equal(repeatDb.family.length,1,'editing one occurrence does not remove the series family projection');
+
+const truncateDb={
+  tasks:[{id:'future-series',name:'Серия',date:'2026-12-08',repeat:{type:'daily'}}],
+  family:[{id:'linked',sourceTaskId:'future-series'}],
+  lists:[],occurrences:{'future-series@2026-12-09':{done:true}},
+};
+const truncate=harness(truncateDb,{editing:'future-series',occurrenceDate:'2026-12-09',scope:'3'});
+const splitTask={id:'future-series',name:'Новая отдельная',date:'2026-12-09',shared:false};
+assert.equal((await truncate.controller.saveTask(splitTask)).status,'saved');
+assert.equal(truncateDb.tasks.length,1);
+assert.equal(truncateDb.tasks[0].id,'generated-id');
+assert.equal(truncateDb.tasks[0].date,'2026-12-09');
+assert.equal(truncateDb.tasks[0].done,false);
+assert.equal(truncateDb.family.length,0);
+assert.deepEqual(truncateDb.occurrences,{});
+assert.equal(truncate.persisted,1);
+
+const cancelDb={tasks:[{id:'cancel',repeat:{type:'daily'}}],family:[],lists:[],occurrences:{}};
+const cancel=harness(cancelDb,{editing:'cancel',occurrenceDate:'2026-12-06',scope:null});
+assert.equal((await cancel.controller.saveTask({id:'cancel',date:'2026-12-06'})).status,'cancelled');
+assert.equal(cancelDb.tasks[0].id,'cancel');
+assert.equal(cancel.persisted,0);
+console.log('task save controller: creation, edit, sharing, conflicts, overlap override, recurrence scope and cancel assertions passed');
