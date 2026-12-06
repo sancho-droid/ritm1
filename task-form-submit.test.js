@@ -75,13 +75,4 @@ await override.form.onsubmit(event());
 assert.equal(override.saved[1].options.allowOverlap,true);
 assert.equal(override.saved[2].options.allowOverlap,false,'overlap override is consumed by one submission only');
 
-const invalid=setup();
-invalid.values.taskTime.value='bad';
-invalid.controller.bind();
-const invalidEvent=event();
-invalid.form.onsubmit=async e=>{
-  e.preventDefault();
-  // Exercise the same validator rejection path through the injected formatter.
-  invalid.values.taskTime.value='bad';
-};
 console.log('task form submit: creation, recurrence, validation, occurrence metadata, conflict and one-shot override assertions passed');
