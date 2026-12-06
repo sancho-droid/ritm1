@@ -62,6 +62,7 @@ assert.match(app,/createTaskFormController/,'application uses task editor hydrat
 assert.match(app,/createTaskDeletionController/,'application uses recurring task deletion controller');
 assert.match(taskDeletion,/export function createTaskDeletionController/,'single and recurring deletion policies are isolated');
 assert.match(app,/createTaskSaveController/,'application uses the extracted task save controller');
+assert.match(app,/taskSaveController\.saveTask\(task,\{allowOverlap\}\)/,'form submit delegates state transitions to the task save controller');
 assert.match(taskSave,/export function createTaskSaveController/,'task save state transitions are isolated');
 assert.match(sw,/\.\/js\/tasks\/task-save-controller\.js\?v=20261206-1/,'offline cache includes task save controller');
 assert.match(sw,/\.\/js\/tasks\/task-deletion\.js\?v=20261202-1/,'offline cache includes task deletion controller');
