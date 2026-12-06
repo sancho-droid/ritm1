@@ -17,13 +17,11 @@ export function createTaskMoveController(deps){
     if(task.seriesId){
       const original=db.tasks.find(item=>item.id===task.seriesId);
       if(!original)return false;
-      if(original.repeat&&original.repeat.type!=='none'){
+      if(!original.repeat||original.repeat.type==='none')return false;
+      {
         const occurrenceDate=task.occurrenceDate||date||task.displayDate||task.date||key(getSelected());
         const id=occurrenceKey(task.seriesId,occurrenceDate);
         db.occurrences[id]={...(db.occurrences[id]||{}),time,endTime:newEnd};
-      }else{
-        original.time=time;
-        original.endTime=newEnd;
       }
     }else{
       const original=db.tasks.find(item=>item.id===task.id);
@@ -47,9 +45,6 @@ export function createTaskMoveController(deps){
         const date=task.occurrenceDate||task.displayDate||task.date||key(getSelected());
         const id=occurrenceKey(task.seriesId,date);
         db.occurrences[id]={...(db.occurrences[id]||{}),time:'',endTime:''};
-      }else if(original){
-        original.time='';
-        original.endTime='';
       }else{
         return false;
       }
@@ -77,6 +72,7 @@ export function createTaskMoveController(deps){
     const db=getDb();
     const original=db.tasks.find(item=>item.id===(task?.seriesId||task?.id));
     if(!original)return false;
+    if(task.seriesId&&(!original.repeat||original.repeat.type==='none'||!task.occurrenceDate))return false;
     const duration=taskDurationMinutes(task),start=taskStartMinutes({time:newTime})??0;
     const newEnd=newTime&&(Number(task.duration)>0||task.endTime)
       ?minutesToClock((start+duration)%1440)
