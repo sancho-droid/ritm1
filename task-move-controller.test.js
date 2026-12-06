@@ -124,6 +124,23 @@ assert.equal(missingSeriesMove.controller.moveTaskToDate({id:'deleted@2026-12-06
 assert.deepEqual(missingMoveDb.occurrences,{},'a missing recurring parent cannot receive orphan occurrence metadata');
 assert.equal(missingSeriesMove.persisted.length,0);
 
+
+const staleSeriesDb={tasks:[{id:'stale-series',repeat:null,time:'08:00',endTime:'08:30'}],family:[],lists:[],occurrences:{}};
+const staleSeries=harness(staleSeriesDb);
+const staleOccurrence={id:'stale-series@2026-12-06',seriesId:'stale-series',occurrenceDate:'2026-12-06',time:'08:00',duration:30,endTime:'08:30'};
+assert.equal(staleSeries.controller.commitDraggedTaskTime(staleOccurrence,'2026-12-06','09:00'),false,'a stale occurrence cannot rewrite the now non-repeating source task');
+assert.equal(staleSeries.controller.commitDraggedTaskWithoutTime(staleOccurrence),false,'a stale occurrence cannot unschedule the now non-repeating source task');
+assert.equal(staleSeries.controller.moveTaskToDate(staleOccurrence,'2026-12-10','09:00'),false,'a stale occurrence cannot create a move record after repetition was disabled');
+assert.equal(staleSeriesDb.tasks[0].time,'08:00');
+assert.deepEqual(staleSeriesDb.occurrences,{});
+assert.equal(staleSeries.persisted.length,0);
+
+const missingOccurrenceDateDb={tasks:[{id:'dated-series',repeat:{type:'daily'},time:'08:00'}],family:[],lists:[],occurrences:{}};
+const missingOccurrenceDate=harness(missingOccurrenceDateDb);
+assert.equal(missingOccurrenceDate.controller.moveTaskToDate({id:'dated-series',seriesId:'dated-series',time:'08:00'},'2026-12-10','09:00'),false,'calendar move requires a concrete occurrence date');
+assert.deepEqual(missingOccurrenceDateDb.occurrences,{});
+assert.equal(missingOccurrenceDate.persisted.length,0);
+
 const invalidDb={tasks:[{id:'plain',time:'09:00'}],family:[],lists:[],occurrences:{}};
 const invalid=harness(invalidDb);
 assert.equal(invalid.controller.commitDraggedTaskTime({id:'plain',time:'09:00'},'2026-12-06','bad'),false);
