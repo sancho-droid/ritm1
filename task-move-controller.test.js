@@ -45,6 +45,25 @@ assert.equal(recurring.controller.commitDraggedTaskTime({id:'series',seriesId:'s
 assert.deepEqual(recurringDb.occurrences['series@2026-12-06'],{note:'keep',done:true,time:'09:15',endTime:'09:45'});
 assert.equal(recurringDb.tasks[0].time,'08:00','moving one occurrence does not mutate the series template');
 
+const fallbackOccurrenceDb={
+  tasks:[{id:'fallback-series',repeat:{type:'daily'},time:'08:00'}],
+  family:[],lists:[],occurrences:{},
+};
+const fallbackOccurrence=harness(fallbackOccurrenceDb);
+assert.equal(fallbackOccurrence.controller.commitDraggedTaskTime({
+  id:'fallback-series',seriesId:'fallback-series',time:'08:00',duration:30,
+},'2026-12-07','09:00'),true);
+assert.deepEqual(fallbackOccurrenceDb.occurrences['fallback-series@2026-12-07'],{
+  time:'09:00',endTime:'09:30',
+},'drag-time fallback uses the actual target occurrence date');
+
+const missingSeriesDb={tasks:[],family:[],lists:[],occurrences:{}};
+const missingSeries=harness(missingSeriesDb);
+assert.equal(missingSeries.controller.commitDraggedTaskTime({
+  id:'missing@2026-12-06',seriesId:'missing',occurrenceDate:'2026-12-06',time:'08:00',
+},'2026-12-06','09:00'),false,'a stale drag cannot report success when its source series disappeared');
+assert.equal(missingSeries.persisted.length,0,'a stale drag does not persist an unchanged database');
+
 const unscheduledDb={
   tasks:[{id:'series',repeat:{type:'daily'},time:'08:00',endTime:'08:30'}],
   family:[],lists:[],occurrences:{'series@2026-12-06':{note:'keep',time:'08:00',endTime:'08:30'}},
