@@ -1,0 +1,51 @@
+/** Owns task-form submission and translates validated UI fields into a save request. */
+export function createTaskFormSubmitController(deps){
+  const {
+    $,document,getDb,getEditing,getEditingOccurrenceDate,occurrenceKey,
+    formatClockInput,formatDurationInput,readDuration,updateTaskTiming,
+    taskSaveController,showTaskSaveConflict,alertUser,createId,
+  }=deps;
+  let allowOverlapOnce=false;
+
+  async function submit(event){
+    event.preventDefault();
+    if(!formatClockInput($('#taskTime'))||!formatClockInput($('#taskEndTime'))||!formatDurationInput($('#taskDurationPicker'))){
+      alertUser('Введи длительность как 35 минут, 4 часа или 03:00.');
+      return;
+    }
+    if(readDuration()>0)updateTaskTiming('duration');
+    const db=getDb(),editing=getEditing(),editingOccurrenceDate=getEditingOccurrenceDate();
+    const old=db.tasks.find(item=>item.id===editing);
+    const type=$('#taskRepeat').value,repeat={type};
+    if(type==='weekly'){
+      repeat.weekdays=[...document.querySelectorAll('#repeatWeekdays input:checked')].map(input=>+input.value);
+      if(!repeat.weekdays.length){alertUser('Выбери хотя бы один день недели.');return;}
+    }
+    if(type==='interval')repeat.every=Math.max(2,+$('#repeatEvery').value||2);
+    if(type!=='none'&&$('#repeatEnd').value)repeat.end=$('#repeatEnd').value;
+    const task={
+      id:editing||createId(),name:$('#taskName').value.trim(),time:$('#taskTime').value,
+      duration:readDuration(),endTime:$('#taskEndTime').value,date:$('#taskDate').value,
+      category:$('#taskCategory').value,scheduleMode:$('#taskScheduleMode').value||'fixed',
+      icon:editing&&editingOccurrenceDate
+        ?(db.occurrences[occurrenceKey(editing,editingOccurrenceDate)]?.icon??old?.icon??'')
+        :(old?.icon||''),
+      note:$('#taskNote').value.trim(),done:old?.done||false,
+      doneAt:old?.repeat&&old.repeat.type!=='none'?undefined:old?.doneAt,
+      actualTime:old?.repeat&&old.repeat.type!=='none'?undefined:old?.actualTime,
+      completionKind:old?.repeat&&old.repeat.type!=='none'?undefined:old?.completionKind,
+      shared:$('#taskShare').checked,plannedTime:old?.plannedTime,
+      plannedEndTime:old?.plannedEndTime,plannedDuration:old?.plannedDuration,repeat
+    };
+    if(type==='none')delete task.repeat;
+    const allowOverlap=allowOverlapOnce;
+    allowOverlapOnce=false;
+    const result=await taskSaveController.saveTask(task,{allowOverlap});
+    if(result.status==='conflict'){showTaskSaveConflict(result.conflicts);return;}
+    if(result.status==='no-occurrences'){alertUser('В этой неделе нет текущих или будущих выполнений для изменения.');return;}
+  }
+
+  function bind(){ $('#taskForm').onsubmit=submit; }
+  function allowOverlapOnceForNextSubmit(){allowOverlapOnce=true;}
+  return {bind,submit,allowOverlapOnce:allowOverlapOnceForNextSubmit};
+}
