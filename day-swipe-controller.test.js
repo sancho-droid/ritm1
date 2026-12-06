@@ -38,7 +38,7 @@ const move=horizontal.pointer('pointermove',{x:190,y:105});
 assert.equal(move.prevented,true);
 assert.equal(horizontal.daySwipeEl.style.transform,'translateX(90px)');
 horizontal.pointer('pointerup',{x:190,y:105});
-assert.equal(horizontal.current.getDate(),7,'left-to-right movement pages to the next day');
+assert.equal(horizontal.current.getDate(),5,'rightward movement pages to the previous day');
 assert.equal(horizontal.renders.length,1);
 assert.equal(horizontal.released.length,1);
 assert.equal(horizontal.daySwipeEl.style.transform,'');
@@ -48,7 +48,7 @@ const reverse=setup();
 reverse.pointer('pointerdown',{x:180});
 reverse.pointer('pointermove',{x:80,y:100});
 reverse.pointer('pointerup',{x:80,y:100});
-assert.equal(reverse.current.getDate(),5,'right-to-left movement pages to the previous day');
+assert.equal(reverse.current.getDate(),7,'leftward movement pages to the next day');
 
 const vertical=setup();
 vertical.pointer('pointerdown');
