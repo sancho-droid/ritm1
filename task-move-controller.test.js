@@ -64,6 +64,25 @@ assert.equal(missingSeries.controller.commitDraggedTaskTime({
 },'2026-12-06','09:00'),false,'a stale drag cannot report success when its source series disappeared');
 assert.equal(missingSeries.persisted.length,0,'a stale drag does not persist an unchanged database');
 
+const oneOffDb={tasks:[{id:'one-off',date:'2026-12-06',repeat:null,time:'08:00',duration:30,endTime:'08:30'}],family:[],lists:[],occurrences:{}};
+const oneOff=harness(oneOffDb);
+const oneOffProjection={...oneOffDb.tasks[0],id:'one-off@2026-12-06',seriesId:'one-off',occurrenceDate:'2026-12-06',displayDate:'2026-12-06'};
+assert.equal(oneOff.controller.commitDraggedTaskTime(oneOffProjection,'2026-12-06','09:00'),true,'a projected non-repeating task can still be dragged to a new time');
+assert.equal(oneOffDb.tasks[0].time,'09:00');
+assert.equal(oneOffDb.tasks[0].endTime,'09:30');
+
+const oneOffUnscheduledDb={tasks:[{id:'one-off',date:'2026-12-06',repeat:null,time:'08:00',endTime:'08:30'}],family:[],lists:[],occurrences:{}};
+const oneOffUnscheduled=harness(oneOffUnscheduledDb);
+assert.equal(oneOffUnscheduled.controller.commitDraggedTaskWithoutTime({...oneOffUnscheduledDb.tasks[0],id:'one-off@2026-12-06',seriesId:'one-off',occurrenceDate:'2026-12-06'}),true,'a projected non-repeating task can still be unscheduled');
+assert.equal(oneOffUnscheduledDb.tasks[0].time,'');
+assert.equal(oneOffUnscheduledDb.tasks[0].endTime,'');
+
+const oneOffMoveDb={tasks:[{id:'one-off',date:'2026-12-06',repeat:null,time:'08:00',duration:30,endTime:'08:30'}],family:[],lists:[],occurrences:{}};
+const oneOffMove=harness(oneOffMoveDb);
+assert.equal(oneOffMove.controller.moveTaskToDate({...oneOffMoveDb.tasks[0],id:'one-off@2026-12-06',seriesId:'one-off',occurrenceDate:'2026-12-06'},'2026-12-10','10:00'),true,'a projected non-repeating task can still move to another date');
+assert.deepEqual(oneOffMoveDb.occurrences['one-off@2026-12-06'],{movedTo:'2026-12-10',movedFrom:true,time:'10:00',endTime:'10:30'});
+assert.equal(oneOffMoveDb.tasks[0].date,'2026-12-06','the original one-off task keeps its template date');
+
 const unscheduledDb={
   tasks:[{id:'series',repeat:{type:'daily'},time:'08:00',endTime:'08:30'}],
   family:[],lists:[],occurrences:{'series@2026-12-06':{note:'keep',time:'08:00',endTime:'08:30'}},
@@ -127,7 +146,7 @@ assert.equal(missingSeriesMove.persisted.length,0);
 
 const staleSeriesDb={tasks:[{id:'stale-series',repeat:null,time:'08:00',endTime:'08:30'}],family:[],lists:[],occurrences:{}};
 const staleSeries=harness(staleSeriesDb);
-const staleOccurrence={id:'stale-series@2026-12-06',seriesId:'stale-series',occurrenceDate:'2026-12-06',time:'08:00',duration:30,endTime:'08:30'};
+const staleOccurrence={id:'stale-series@2026-12-06',seriesId:'stale-series',occurrenceDate:'2026-12-06',repeat:{type:'daily'},time:'08:00',duration:30,endTime:'08:30'};
 assert.equal(staleSeries.controller.commitDraggedTaskTime(staleOccurrence,'2026-12-06','09:00'),false,'a stale occurrence cannot rewrite the now non-repeating source task');
 assert.equal(staleSeries.controller.commitDraggedTaskWithoutTime(staleOccurrence),false,'a stale occurrence cannot unschedule the now non-repeating source task');
 assert.equal(staleSeries.controller.moveTaskToDate(staleOccurrence,'2026-12-10','09:00'),false,'a stale occurrence cannot create a move record after repetition was disabled');
