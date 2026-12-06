@@ -4,7 +4,7 @@ export function createDaySwipeController({
 }){
   let daySwipeStart=null;
 
-  function clearPreview(){
+  function clearDaySwipePreview(){
     daySwipeEl.style.transition='none';
     daySwipeEl.style.transform='';
     void daySwipeEl.offsetWidth;
@@ -14,7 +14,7 @@ export function createDaySwipeController({
   function reset(){
     const active=daySwipeStart;
     daySwipeStart=null;
-    clearPreview();
+    clearDaySwipePreview();
     if(active)gestureArbiter.release(active.gestureId);
   }
   function start(x,y,eventId,target){
@@ -30,7 +30,7 @@ export function createDaySwipeController({
     const dx=x-daySwipeStart.x,dy=y-daySwipeStart.y;
     const mode=gestureArbiter.resolve(daySwipeStart.gestureId,dx,dy);
     if(mode==='horizontal')daySwipeEl.style.transform='translateX('+dx+'px)';
-    else clearPreview();
+    else clearDaySwipePreview();
   }
   function finish(x,y,eventId){
     if(!daySwipeStart||daySwipeStart.eventId!==eventId)return;
