@@ -11,12 +11,16 @@ const graph=readFileSync('module-graph.test.js','utf8');
 const audit=readFileSync('ARCHITECTURE-AUDIT-2026-12-02.md','utf8');
 function collectJs(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?collectJs(path.join(dir,entry.name)):entry.name.endsWith('.js')?[path.join(dir,entry.name).replaceAll(path.sep,'/')]:[])}
 const modules=collectJs('js');
-assert.equal(modules.length,34,'all application modules and the IndexedDB adapter are accounted for');
+assert.equal(modules.length,35,'all application modules and the IndexedDB adapter are accounted for');
 for(const module of modules)assert.ok(graph.includes(`'${module}'`),`module graph test includes ${module}`);
 const appEntry=html.match(/<script\s+type="module"\s+src="([^"]*js\/app\.js\?v=[^"]+)"/);
 assert.ok(appEntry);
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//,'')}'`),'Service Worker caches the exact HTML app entry');
 assert.match(app,/async function bootStorage\(/,'storage bootstrap remains explicit');
+assert.match(app,/createStorageReadinessGate\(document\.querySelectorAll\('\.app, #quickFab, #mobileDock'\)\)/,'all app entry points remain inert until local storage initialization completes');
+assert.match(app,/if\(!storageReadiness\.isReady\(\)\)\{/,'persistence refuses writes before storage readiness');
+const bootStorageBody=app.slice(app.indexOf('async function bootStorage'),app.indexOf('function persist'));
+assert.equal((bootStorageBody.match(/storageReadiness\.release\(\)/g)||[]).length,2,'storage readiness is released only after a valid read or successful migration write');
 assert.match(app,/function persist\(/,'serialized persistence coordinator remains in app');
 assert.match(app,/function openTask\(/,'task editor remains in the protected coordination layer');
 assert.match(app,/function deleteRepeatScope\(/,'repeat deletion scope logic remains protected');
