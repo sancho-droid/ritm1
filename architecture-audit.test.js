@@ -11,7 +11,7 @@ const graph=readFileSync('module-graph.test.js','utf8');
 const audit=readFileSync('ARCHITECTURE-AUDIT-2026-12-02.md','utf8');
 function collectJs(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?collectJs(path.join(dir,entry.name)):entry.name.endsWith('.js')?[path.join(dir,entry.name).replaceAll(path.sep,'/')]:[])}
 const modules=collectJs('js');
-assert.equal(modules.length,37,'all application modules and the IndexedDB adapter are accounted for');
+assert.equal(modules.length,38,'all application modules and the IndexedDB adapter are accounted for');
 for(const module of modules)assert.ok(graph.includes(`'${module}'`),`module graph test includes ${module}`);
 const appEntry=html.match(/<script\s+type="module"\s+src="([^"]*js\/app\.js\?v=[^"]+)"/);
 assert.ok(appEntry);
