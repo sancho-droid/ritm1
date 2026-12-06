@@ -42,6 +42,7 @@ export function createTaskFormSubmitController(deps){
     allowOverlapOnce=false;
     const result=await taskSaveController.saveTask(task,{allowOverlap});
     if(result.status==='conflict'){showTaskSaveConflict(result.conflicts);return;}
+    if(result.status==='missing-task'){alertUser('Эта задача больше не найдена. Закрой редактор и обнови расписание.');return;}
     if(result.status==='no-occurrences'){alertUser('В этой неделе нет текущих или будущих выполнений для изменения.');return;}
   }
 
