@@ -25,7 +25,7 @@ assert.match(app,/function persist\(/,'serialized persistence coordinator remain
 assert.match(app,/if\(!validState\(v\)\)throw Error\('Резервная копия содержит некорректную структуру данных\.'\)/,'backup imports use the same nested state validation as IndexedDB reads');
 assert.match(app,/function openTask\(/,'task editor remains in the protected coordination layer');
 assert.match(app,/createTaskSaveController\(/,'task save transitions are delegated to the Tasks module');
-assert.match(app,/taskSaveController\.saveTask\(task,\{allowOverlap\}\)/,'task form delegates persistence transitions to the Tasks module');
+assert.match(readFileSync('js/ui/task-form-submit.js','utf8'),/taskSaveController\.saveTask\(task,\{allowOverlap\}\)/,'UI form submit delegates persistence transitions to the Tasks module');
 assert.match(app,/createTaskMoveController\(/,'drag and calendar move transitions are delegated to the Tasks module');
 assert.match(app,/taskMoveController\.moveTaskToDate\(movingTask,moveSelectedDate/,'calendar move form delegates state changes to the Tasks module');
 assert.match(app,/createTaskOccurrenceEditor\(/,'occurrence editing and historical snapshots are delegated to the Tasks domain');
