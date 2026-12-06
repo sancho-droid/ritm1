@@ -69,6 +69,11 @@ await invalid.form.onsubmit(event());
 assert.equal(invalid.saved.length,0,'invalid clock input is rejected before timing updates or persistence');
 assert.equal(invalid.alerts.length,1);
 
+const missingTask=setup({saveResult:{status:'missing-task'}});
+await missingTask.form.onsubmit(event());
+assert.equal(missingTask.alerts.length,1,'a stale task editor reports that its source task disappeared');
+assert.equal(missingTask.saved.filter(item=>item.task).length,0);
+
 const conflict=setup({saveResult:{status:'conflict',conflicts:[{task:{id:'other'}}]}});
 await conflict.form.onsubmit(event());
 assert.equal(conflict.conflicts.length,1);
