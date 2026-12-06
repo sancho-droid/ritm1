@@ -10,6 +10,7 @@ export function createTaskSaveController(deps){
   async function saveTask(task,{allowOverlap=false}={}){
     const db=getDb(),editing=getEditing(),editingOccurrenceDate=getEditingOccurrenceDate();
     const old=db.tasks.find(item=>item.id===editing);
+    if(editing&&!old)return {status:'missing-task'};
     let scope='all';
     if(old?.repeat&&editingOccurrenceDate){
       scope=await chooseRepeatScope();
