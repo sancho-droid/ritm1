@@ -1,3 +1,8 @@
+function isRecurringTask(task){
+  const type=task?.repeat?.type;
+  return ['daily','weekly','monthly','yearly','interval'].includes(type);
+}
+
 function mergeTaskRecord(original,values,overrides={}){
   const submitted={...values},merged={...original,...submitted,...overrides};
   if(!Object.prototype.hasOwnProperty.call(submitted,'repeat'))delete merged.repeat;
@@ -18,14 +23,14 @@ export function createTaskSaveController(deps){
     const old=db.tasks.find(item=>item.id===editing);
     if(editing&&!old)return {status:'missing-task'};
     let scope='all';
-    if(old?.repeat&&editingOccurrenceDate){
+    if(isRecurringTask(old)&&editingOccurrenceDate){
       scope=await chooseRepeatScope();
       if(!scope)return {status:'cancelled'};
     }
 
-    const isSeriesEdit=!!(editing&&old?.repeat&&editingOccurrenceDate);
+    const isSeriesEdit=!!(editing&&isRecurringTask(old)&&editingOccurrenceDate);
     const movedOneOffOccurrence=!!(
-      editing&&old&&(!old.repeat||old.repeat.type==='none')&&editingOccurrenceDate&&
+      editing&&old&&!isRecurringTask(old)&&editingOccurrenceDate&&
       Object.prototype.hasOwnProperty.call(db.occurrences,occurrenceKey(old.id,editingOccurrenceDate))
     );
     const selectedOccurrence=editingOccurrenceDate||old?.date||task.date;
