@@ -52,6 +52,27 @@ assert.equal(moved.time,'11:30');
 assert.equal(domain.tasksForDate('2026-12-01').some(item=>item.seriesId==='moved'),false,'moved occurrence is not duplicated on source date');
 console.log('task domain: occurrence and transfer assertions passed');
 
+const emptyOverrideDb={
+  tasks:[
+    {id:'clear-source',name:'Исходное название',date:'2026-12-01',repeat:{type:'daily'},note:'Исходная заметка',icon:'star',category:'Работа'},
+    {id:'clear-moved',name:'Перенесённое',date:'2026-12-01',repeat:{type:'daily'},note:'Заметка серии',icon:'star'},
+  ],
+  occurrences:{
+    'clear-source@2026-12-02':{name:'',note:'',icon:'',category:''},
+    'clear-moved@2026-12-01':{movedTo:'2026-12-02',movedFrom:true,note:'',icon:''},
+  },
+};
+const emptyOverrideDomain=createTaskDomain({getDb:()=>emptyOverrideDb,key:d=>typeof d==='string'?d:'2026-12-02',dateObj});
+const cleared=emptyOverrideDomain.tasksForDate('2026-12-02').find(item=>item.seriesId==='clear-source');
+assert.equal(cleared.name,'','an explicitly cleared occurrence name must not fall back to the series name');
+assert.equal(cleared.note,'','an explicitly cleared occurrence note must not fall back to the series note');
+assert.equal(cleared.icon,'','an explicitly cleared occurrence icon must not fall back to the series icon');
+assert.equal(cleared.category,'','an explicit category override is retained even when empty');
+const clearedMoved=emptyOverrideDomain.tasksForDate('2026-12-02').find(item=>item.seriesId==='clear-moved');
+assert.equal(clearedMoved.note,'','moved occurrence projection respects an explicitly cleared note');
+assert.equal(clearedMoved.icon,'','moved occurrence projection respects an explicitly cleared icon');
+console.log('task domain: explicit empty occurrence field overrides passed');
+
 // A large set of moved occurrences is projected without repeatedly scanning the
 // full task list or the already-projected result list for each occurrence.
 const bulkDb={tasks:[],occurrences:{}};
