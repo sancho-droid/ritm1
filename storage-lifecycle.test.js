@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import { createStorageLifecycleController } from './js/storage/lifecycle-controller.js';
 
 const seed={tasks:[],family:[],lists:[]};
-function harness({stored=null,readError=null,legacy=null,oldTasks=null,valid=value=>!!value&&Array.isArray(value.tasks),ready=false}={}){
+function harness({stored=null,readError=null,legacy=null,oldTasks=null,valid=value=>!!value&&Array.isArray(value.tasks),ready=false,writeStateSnapshot=null}={}){
   let db={tasks:[],family:[],lists:[]},isReady=ready;
   const calls={reads:0,writes:[],renders:0,afterRender:0,releases:0,alerts:[],errors:[]};
-  const local={
-    getItem:key=>key==='ritm_v2_demo'?legacy:key==='ritm_tasks_v1'?oldTasks:null,
-  };
+  const local={getItem:key=>key==='ritm_v2_demo'?legacy:key==='ritm_tasks_v1'?oldTasks:null};
   const readiness={isReady:()=>isReady,release:()=>{isReady=true;calls.releases++}};
   const writer=value=>{calls.writes.push(structuredClone(value));return Promise.resolve()};
   const controller=createStorageLifecycleController({
@@ -15,7 +13,7 @@ function harness({stored=null,readError=null,legacy=null,oldTasks=null,valid=val
     writeLocalState:async value=>{calls.writes.push(structuredClone(value))},
     validState:valid,normalizeState:value=>({...value,normalized:true}),seed,
     getDb:()=>db,setDb:value=>{db=value},storageReadiness:readiness,
-    writeStateSnapshot:writer,render:()=>{calls.renders++},afterRender:()=>{calls.afterRender++},
+    writeStateSnapshot:writeStateSnapshot||writer,render:()=>{calls.renders++},afterRender:()=>{calls.afterRender++},
     localStorage:local,alertUser:message=>calls.alerts.push(message),
     logger:{error:(...args)=>calls.errors.push(args)},
   });
@@ -65,4 +63,11 @@ saved.controller.persist();
 assert.equal(saved.calls.renders,1);
 assert.equal(saved.calls.afterRender,1);
 assert.equal(saved.calls.writes.length,1);
-console.log('storage lifecycle: safe boot, no-rewrite normalization, fail-closed behavior, legacy migration and guarded persistence passed');
+
+const syncSerializationFailure=harness({ready:true,writeStateSnapshot:()=>{throw new TypeError('serialization failed')}});
+syncSerializationFailure.controller.persist();
+assert.equal(syncSerializationFailure.calls.renders,1,'render remains responsive when serialization fails');
+assert.equal(syncSerializationFailure.calls.alerts.length,1,'synchronous serialization failures are reported to the user');
+assert.match(syncSerializationFailure.calls.alerts[0],/Не удалось сохранить изменения/);
+assert.equal(syncSerializationFailure.calls.errors.length,1);
+console.log('storage lifecycle: safe boot, no-rewrite normalization, fail-closed behavior, legacy migration, guarded persistence and synchronous write errors passed');
