@@ -282,8 +282,10 @@ console.log('overlap group UI integration: assertions passed');
 
 
 // Delete scope is offered only when the referenced parent task is genuinely recurring.
-assert.match(taskDeletion, /function askDelete\(item\)\{\s*setDeletingTask\(item\);\s*const db=getDb\(\),series=item\.seriesId\?db\.tasks\.find\(task=>task\.id===item\.seriesId\):null;\s*if\(series\?\.repeat&&series\.repeat\.type!=='none'\)/,
-  'delete period chooser is restricted to tasks with an actual repeat rule');
+assert.match(taskDeletion, /function askDelete\(item\)\{\s*setDeletingTask\(item\);\s*const db=getDb\(\),series=item\.seriesId\?db\.tasks\.find\(task=>task\.id===item\.seriesId\):null;\s*if\(isRecurringTask\(series\)\)/,
+  'delete period chooser is restricted to tasks with a supported repeat rule');
+assert.match(taskDeletion, /function isRecurringTask\(task\)\{[^}]*'daily'[^}]*'interval'/,
+  'malformed and unknown repeat values are not classified as recurring');
 assert.doesNotMatch(taskDeletion, /if\(item\.seriesId&&getDb\(\)\.tasks\.find\(task=>task\.id===item\.seriesId\)\?\.repeat\?\.type!=='none'\)/,
   'a seriesId alone never triggers the recurring delete scope chooser');
 assert.match(taskDeletion, /else deleteSingleTask\(item\)/,

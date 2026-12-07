@@ -8,7 +8,7 @@ export function createTaskMoveController(deps){
     closeModal,persist,
   }=deps;
 
-  function isRecurringTask(task){return !!task?.repeat&&task.repeat.type!=='none'}
+  function isRecurringTask(task){return ['daily','weekly','monthly','yearly','interval'].includes(task?.repeat?.type)}
   function recurrenceStateMatches(projected,original){return isRecurringTask(projected)===isRecurringTask(original)}
 
   function commitDraggedTaskTime(task,date,time){

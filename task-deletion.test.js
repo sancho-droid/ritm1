@@ -90,6 +90,12 @@ assert.equal(futureDb.tasks.length,0,'future-only series is removed');
 assert.equal(Object.keys(futureDb.occurrences).some(id=>id.startsWith('future-series@')),false);
 assert.deepEqual(futureDb.family,[null,false],'deleting a future-only series preserves malformed family records');
 
+const malformedRepeatDb={tasks:[{id:'legacy-repeat',date:'2026-12-02',repeat:'daily'}],occurrences:{},family:[]};
+const malformedRepeatController=makeController(malformedRepeatDb);
+malformedRepeatController.controller.askDelete({seriesId:'legacy-repeat',occurrenceDate:'2026-12-02'});
+assert.equal(malformedRepeatController.scopeCalls,0,'malformed recurrence metadata does not open the repeat-scope dialog');
+assert.equal(malformedRepeatDb.tasks.length,0,'malformed recurrence metadata is handled as a one-off deletion');
+
 const repeatDb={tasks:[{id:'ask-series',date:'2026-11-30',repeat:{type:'daily'}}],occurrences:{},family:[]};
 const repeatController=makeController(repeatDb,{scope:'1'});
 repeatController.controller.askDelete({seriesId:'ask-series',occurrenceDate:'2026-12-02'});

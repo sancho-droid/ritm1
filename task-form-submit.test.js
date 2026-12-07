@@ -64,6 +64,19 @@ assert.equal(editedTask.plannedTime,'08:00');
 assert.equal(editedTask.plannedEndTime,'09:00');
 assert.equal(editedTask.plannedDuration,60);
 
+const malformedLegacyTask={
+  id:'legacy-repeat',repeat:'daily',done:true,
+  doneAt:'2026-12-01T10:00:00Z',actualTime:'08:55',completionKind:'manual'
+};
+const malformedLegacy=setup({
+  db:{tasks:[malformedLegacyTask],occurrences:{}},
+  editing:'legacy-repeat',editingOccurrenceDate:'2026-12-06',repeat:'none'
+});
+await malformedLegacy.form.onsubmit(event());
+assert.equal(malformedLegacy.saved[1].task.doneAt,'2026-12-01T10:00:00Z','malformed recurrence metadata does not discard one-off completion timestamps');
+assert.equal(malformedLegacy.saved[1].task.actualTime,'08:55');
+assert.equal(malformedLegacy.saved[1].task.completionKind,'manual');
+
 const invalid=setup({clockValid:false});
 await invalid.form.onsubmit(event());
 assert.equal(invalid.saved.length,0,'invalid clock input is rejected before timing updates or persistence');

@@ -1,3 +1,8 @@
+function isRecurringTask(task){
+  const type=task?.repeat?.type;
+  return ['daily','weekly','monthly','yearly','interval'].includes(type);
+}
+
 /** Task card DOM renderer. Business state and interaction policies are injected by app.js. */
 export function createTaskCardRenderer(deps){
   const {document,TimeEngine,renderTaskIcon,isImportantTask,categoryColor,minutesToClock,taskStartMinutes,occurrenceKey,key,getSelected,getDb,applyTaskCompletion,persist,openTaskActionMenu,startTaskDrag,getTouchDragState,setTouchDragState,gestureArbiter,window,clearTimeout}=deps;
@@ -12,7 +17,7 @@ function taskCard(t){
     if(!task)return;
     const k=occurrenceKey(task.id,t.occurrenceDate||t.displayDate||t.date||key(getSelected()));
     const storedOccurrence=db.occurrences[k];
-    const recurring=!!task.repeat&&task.repeat.type!=='none';
+    const recurring=isRecurringTask(task);
     if(recurring||storedOccurrence){
       const occurrence=storedOccurrence||(db.occurrences[k]={});
       const hasOccurrenceDone=Object.prototype.hasOwnProperty.call(occurrence,'done');

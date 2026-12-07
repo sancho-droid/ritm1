@@ -27,7 +27,7 @@ const state={
 assert.equal(validState(state),true,'malformed optional legacy records must not lock the entire application');
 assert.deepEqual(safeShelfItems(state.shelf),[state.shelf[2]],'shelf picker receives only object records without mutating the stored collection');
 assert.equal(state.shelf.length,3,'safe shelf projection preserves malformed legacy entries in storage');
-assert.deepEqual(safeHabitDates(state.habits[2].doneDates),['2026-12-07'],'habit completion projection ignores invalid calendar keys');
+assert.equal(safeHabitDates(state.habits[2].doneDates),null,'habit history with invalid entries is marked unavailable instead of filtered for writes');
 assert.deepEqual(state.habits[2].doneDates,['2026-12-07','not-a-date',null],'habit projection does not rewrite malformed stored dates');
 const normalized=normalizeState(state);
 for(const key of ['family','lists','shelf','diary','habits','childTasks','childMoney']){
@@ -46,6 +46,13 @@ const diaryCard=roots['#diaryEntries'].children[0];
 const diaryGallery=diaryCard.children.find(child=>child.className==='diary-gallery');
 assert.equal(diaryGallery.children.length,1,'diary gallery renders only usable string photo sources');
 assert.doesNotThrow(()=>screens.renderHabits());
+const habitRow=roots['#habitItems'].children[0];
+const habitToggle=habitRow.children[0];
+assert.equal(habitToggle.disabled,true,'a habit with malformed completion history cannot be toggled');
+assert.equal(habitRow.children[2].textContent,'История недоступна');
+habitToggle.checked=true;
+habitToggle.onchange();
+assert.deepEqual(state.habits[2].doneDates,['2026-12-07','not-a-date',null],'attempted completion changes preserve every malformed legacy history entry');
 assert.doesNotThrow(()=>screens.renderChild());
 for(const key of ['family','lists','shelf','diary','habits','childTasks','childMoney']){
   assert.equal(normalized[key],state[key],key+' remains unchanged after rendering');

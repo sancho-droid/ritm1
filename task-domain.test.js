@@ -31,6 +31,10 @@ assert.equal(domain.occursOn(db.tasks[6],'2026-12-04'),true,'day interval recurr
 assert.equal(domain.occursOn(db.tasks[6],'2026-12-03'),false);
 assert.equal(domain.occursOn(db.tasks[7],'2026-12-03'),false,'repeat end date is exclusive after its configured date');
 assert.equal(domain.occursOn({id:'missing-date',repeat:{type:'daily'}},'2026-12-02'),false,'daily recurrence without a valid start date is ignored safely');
+assert.equal(domain.occursOn({id:'string-repeat',date:'2026-12-02',repeat:'daily'},'2026-12-02'),true,'malformed primitive recurrence data preserves the original task date');
+assert.equal(domain.occursOn({id:'string-repeat-later',date:'2026-12-02',repeat:'daily'},'2026-12-03'),false,'malformed primitive recurrence data does not create future executions');
+assert.equal(domain.occursOn({id:'unknown-repeat',date:'2026-12-02',repeat:{type:'fortnightly'}},'2026-12-03'),false,'unknown recurrence types fall back to a single task');
+assert.equal(domain.occursOn({id:'array-repeat',date:'2026-12-02',repeat:['daily']},'2026-12-03'),false,'array-shaped recurrence metadata is not treated as a valid rule');
 assert.equal(domain.occursOn({id:'bad-date',date:'2026-02-30',repeat:{type:'daily'}},'2026-12-02'),false,'invalid calendar dates are not treated as recurring tasks');
 assert.equal(domain.occursOn({id:'bad-weekdays',date:'2026-12-01',repeat:{type:'weekly',weekdays:{monday:true}}},'2026-12-02'),false,'malformed weekly weekday data falls back to the original date without throwing');
 assert.equal(domain.occursOn({id:'bad-weekdays-base',date:'2026-12-02',repeat:{type:'weekly',weekdays:{monday:true}}},'2026-12-02'),true,'malformed weekly data does not hide the original task date');

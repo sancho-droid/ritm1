@@ -1,3 +1,8 @@
+function isRecurringTask(task){
+  const type=task?.repeat?.type;
+  return ['daily','weekly','monthly','yearly','interval'].includes(type);
+}
+
 /** Owns task-form submission and translates validated UI fields into a save request. */
 export function createTaskFormSubmitController(deps){
   const {
@@ -42,9 +47,9 @@ export function createTaskFormSubmitController(deps){
         ?(db.occurrences[occurrenceKey(editing,editingOccurrenceDate)]?.icon??old?.icon??'')
         :(old?.icon||''),
       note:$('#taskNote').value.trim(),done:old?.done||false,
-      doneAt:old?.repeat&&old.repeat.type!=='none'?undefined:old?.doneAt,
-      actualTime:old?.repeat&&old.repeat.type!=='none'?undefined:old?.actualTime,
-      completionKind:old?.repeat&&old.repeat.type!=='none'?undefined:old?.completionKind,
+      doneAt:isRecurringTask(old)?undefined:old?.doneAt,
+      actualTime:isRecurringTask(old)?undefined:old?.actualTime,
+      completionKind:isRecurringTask(old)?undefined:old?.completionKind,
       shared:$('#taskShare').checked,plannedTime:old?.plannedTime,
       plannedEndTime:old?.plannedEndTime,plannedDuration:old?.plannedDuration,repeat
     };
