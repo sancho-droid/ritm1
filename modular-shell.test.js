@@ -122,7 +122,7 @@ assert.match(app,/createTaskTimeHelpers/,'application uses shared task time help
 assert.match(taskTime,/export function createTaskTimeHelpers/,'task time conversions are isolated');
 assert.match(sw,/\.\/js\/tasks\/task-time\.js\?v=20261202-1/,'offline cache includes task time helpers');
 assert.match(taskOrder,/export function createTaskOrderController/,'unscheduled task order persistence is isolated');
-assert.match(sw,/\.\/js\/tasks\/task-order\.js\?v=20261202-1/,'offline cache includes task order controller');
+assert.match(sw,/\.\/js\/tasks\/task-order\.js\?v=20261207-1/,'offline cache includes task order controller');
 assert.match(app,/from '\.\/ui\/time-input\.js\?v=20261202-1'/,'application imports isolated clock input helpers');
 assert.match(timeInput,/export function parseClockInput/,'clock input parsing is isolated');
 assert.match(timeInput,/export function formatClockInput/,'clock field formatting is isolated');
