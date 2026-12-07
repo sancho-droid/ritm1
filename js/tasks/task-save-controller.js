@@ -64,7 +64,7 @@ export function createTaskSaveController(deps){
           if(id.startsWith(old.id+'@'))delete db.occurrences[id];
         });
       }
-      db.family=db.family.filter(item=>item.sourceTaskId!==old.id);
+      db.family=db.family.filter(item=>item?.sourceTaskId!==old.id);
       task.id=createId();
       task.date=selectedOccurrence<todayKey?todayKey:selectedOccurrence;
       task.done=false;
@@ -76,7 +76,7 @@ export function createTaskSaveController(deps){
     }
 
     if(task.shared){
-      const projection=db.family.find(item=>item.sourceTaskId===task.id);
+      const projection=db.family.find(item=>item?.sourceTaskId===task.id);
       if(!projection){
         db.family.push({
           id:createId(),sourceTaskId:task.id,name:task.name,date:task.date,
@@ -87,7 +87,7 @@ export function createTaskSaveController(deps){
         Object.assign(projection,{name:task.name,date:task.date,time:task.time,endTime:task.endTime||''});
       }
     }else if(!(isSeriesEdit&&(scope==='1'||scope==='2'))){
-      db.family=db.family.filter(item=>item.sourceTaskId!==task.id);
+      db.family=db.family.filter(item=>item?.sourceTaskId!==task.id);
     }
 
     setSelected(dateObj(
