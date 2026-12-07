@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createTaskFormSubmitController } from './js/ui/task-form-submit.js';
 
-function setup({db={tasks:[],occurrences:{}},editing=null,editingOccurrenceDate=null,weekdays=[1,3],repeat='none',saveResult={status:'saved'},clockValid=true}={}){
+function setup({db={tasks:[],occurrences:{}},editing=null,editingOccurrenceDate=null,weekdays=[1,3],repeat='none',saveResult={status:'saved'},clockValid=true,saveTaskImpl=null}={}){
   const values={
     taskTime:{value:'09:15'},taskEndTime:{value:'10:00'},taskDurationPicker:{value:'45'},
     taskRepeat:{value:repeat},repeatEvery:{value:'3'},repeatEnd:{value:'2026-12-31'},
@@ -17,7 +17,7 @@ function setup({db={tasks:[],occurrences:{}},editing=null,editingOccurrenceDate=
     occurrenceKey:(id,date)=>id+'@'+date,
     formatClockInput:()=>clockValid,formatDurationInput:()=>true,readDuration:()=>45,
     updateTaskTiming:mode=>saved.push({updated:mode}),
-    taskSaveController:{saveTask:async(task,options)=>{saved.push({task,options});return saveResult}},
+    taskSaveController:{saveTask:async(task,options)=>{saved.push({task,options});return saveTaskImpl?saveTaskImpl(task,options):saveResult}},
     showTaskSaveConflict:items=>conflicts.push(items),alertUser:message=>alerts.push(message),
     createId:()=>'new-id',
   });
@@ -84,5 +84,17 @@ await override.form.onsubmit(event());
 await override.form.onsubmit(event());
 assert.equal(override.saved[1].options.allowOverlap,true);
 assert.equal(override.saved[3].options.allowOverlap,false,'overlap override is consumed by one submission only');
+
+
+let resolvePendingSave;
+const duplicateSubmit=setup({saveTaskImpl:()=>new Promise(resolve=>{resolvePendingSave=resolve})});
+const firstSubmit=duplicateSubmit.form.onsubmit(event());
+await Promise.resolve();
+const secondSubmitEvent=event();
+await duplicateSubmit.form.onsubmit(secondSubmitEvent);
+assert.equal(secondSubmitEvent.prevented,true,'a repeated native submit is still prevented while a save is pending');
+assert.equal(duplicateSubmit.saved.filter(item=>item.task).length,1,'a second submit cannot start a duplicate save while the first is pending');
+resolvePendingSave({status:'saved'});
+await firstSubmit;
 
 console.log('task form submit: creation, recurrence, validation, occurrence metadata, conflict and one-shot override assertions passed');
