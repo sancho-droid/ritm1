@@ -18,6 +18,10 @@ export function createTaskSaveController(deps){
     }
 
     const isSeriesEdit=!!(editing&&old?.repeat&&editingOccurrenceDate);
+    const movedOneOffOccurrence=!!(
+      editing&&old&&(!old.repeat||old.repeat.type==='none')&&editingOccurrenceDate&&
+      db.occurrences[occurrenceKey(old.id,editingOccurrenceDate)]?.movedTo
+    );
     const selectedOccurrence=editingOccurrenceDate||old?.date||task.date;
     const movedOccurrence=isSeriesEdit&&!!(
       db.occurrences[occurrenceKey(old.id,selectedOccurrence)]?.movedTo||
@@ -35,7 +39,22 @@ export function createTaskSaveController(deps){
       if(conflicts.length)return {status:'conflict',conflicts};
     }
 
-    if(isSeriesEdit&&scope==='1'){
+    if(movedOneOffOccurrence){
+      const id=occurrenceKey(old.id,editingOccurrenceDate);
+      const existing=db.occurrences[id]||{};
+      const targetDate=task.date||existing.movedTo;
+      const updatedTask={...task,date:old.date};
+      db.tasks=db.tasks.map(item=>item.id===editing?updatedTask:item);
+      applyOccurrenceEdit(old,editingOccurrenceDate,task);
+      const occurrence=db.occurrences[id];
+      if(targetDate===old.date){
+        delete occurrence.movedTo;
+        delete occurrence.movedFrom;
+      }else{
+        occurrence.movedFrom=true;
+        occurrence.movedTo=targetDate;
+      }
+    }else if(isSeriesEdit&&scope==='1'){
       applyOccurrenceEdit(old,selectedOccurrence,task);
       if(movedOccurrence){
         const occurrence=db.occurrences[occurrenceKey(old.id,selectedOccurrence)];
