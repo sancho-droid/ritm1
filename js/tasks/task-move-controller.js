@@ -20,10 +20,11 @@ export function createTaskMoveController(deps){
     if(task.seriesId){
       const original=db.tasks.find(item=>item.id===task.seriesId);
       if(!original||!recurrenceStateMatches(task,original))return false;
-      if(isRecurringTask(original)){
-        const occurrenceDate=task.occurrenceDate||date||task.displayDate||task.date||key(getSelected());
-        const id=occurrenceKey(task.seriesId,occurrenceDate);
-        db.occurrences[id]={...(db.occurrences[id]||{}),time,endTime:newEnd};
+      const occurrenceDate=task.occurrenceDate||date||task.displayDate||task.date||key(getSelected());
+      const id=occurrenceKey(task.seriesId,occurrenceDate);
+      const storedOccurrence=db.occurrences[id];
+      if(isRecurringTask(original)||storedOccurrence){
+        db.occurrences[id]={...(storedOccurrence||{}),time,endTime:newEnd};
       }else{
         original.time=time;
         original.endTime=newEnd;
@@ -47,10 +48,11 @@ export function createTaskMoveController(deps){
     if(task.seriesId){
       const original=db.tasks.find(item=>item.id===task.seriesId);
       if(!original||!recurrenceStateMatches(task,original))return false;
-      if(isRecurringTask(original)){
-        const date=task.occurrenceDate||task.displayDate||task.date||key(getSelected());
-        const id=occurrenceKey(task.seriesId,date);
-        db.occurrences[id]={...(db.occurrences[id]||{}),time:'',endTime:''};
+      const date=task.occurrenceDate||task.displayDate||task.date||key(getSelected());
+      const id=occurrenceKey(task.seriesId,date);
+      const storedOccurrence=db.occurrences[id];
+      if(isRecurringTask(original)||storedOccurrence){
+        db.occurrences[id]={...(storedOccurrence||{}),time:'',endTime:''};
       }else{
         original.time='';
         original.endTime='';
