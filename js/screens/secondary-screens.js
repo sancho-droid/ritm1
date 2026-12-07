@@ -1,5 +1,6 @@
-export function safeDateSortKey(value){return typeof value==='string'&&value.trim()?value:''}
-export function formatSafeDate(value,options={day:'numeric',month:'short'}){if(typeof value!=='string'||!value.trim())return 'Дата не указана';const date=new Date(value.length===10?value+'T12:00:00':value);if(!Number.isFinite(date.getTime()))return 'Дата не указана';return new Intl.DateTimeFormat('ru-RU',options).format(date)}
+import { isValidDateKey } from '../calendar/date-utils.js';
+export function safeDateSortKey(value){if(typeof value!=='string'||!isValidDateKey(value.slice(0,10)))return '';const date=new Date(value.length===10?value+'T12:00:00':value);return Number.isFinite(date.getTime())?value:''}
+export function formatSafeDate(value,options={day:'numeric',month:'short'}){if(typeof value!=='string'||!isValidDateKey(value.slice(0,10)))return 'Дата не указана';const date=new Date(value.length===10?value+'T12:00:00':value);if(!Number.isFinite(date.getTime()))return 'Дата не указана';return new Intl.DateTimeFormat('ru-RU',options).format(date)}
 export function safeHabitDates(value){return Array.isArray(value)?value.filter(date=>typeof date==='string'):[]}
 export function safeMoneyAmount(value){if(typeof value!=='number'&&typeof value!=='string')return null;if(typeof value==='string'&&!value.trim())return null;const amount=Number(value);return Number.isFinite(amount)&&amount>0?amount:null}
 export function safeGoalAmount(value){if(typeof value!=='number'&&typeof value!=='string')return null;if(typeof value==='string'&&!value.trim())return null;const amount=Number(value);return Number.isFinite(amount)&&amount>0?amount:null}
