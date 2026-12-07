@@ -15,7 +15,81 @@ export function createSecondaryScreenRenderers({ getDb, persist, key, dateObj })
 
   function renderShelf(){const root=$('#shelfItems');root.replaceChildren();const card=document.createElement('article');card.className='listcard shelf-listcard';const head=document.createElement('div');head.className='familytop';const title=document.createElement('div');const name=document.createElement('h3');name.textContent='Полка';const subtitle=document.createElement('div');subtitle.className='muted';subtitle.textContent='Несрочные дела без даты и времени';title.append(name,subtitle);head.append(title);card.append(head);const items=db.shelf||[];items.forEach(item=>{if(!item||typeof item!=='object'||Array.isArray(item))return;const row=document.createElement('div');row.className='listitem';const label=document.createElement('span');label.className='shelf-item-name';label.textContent=typeof item.name==='string'?item.name:'Пункт без названия';const remove=document.createElement('button');remove.type='button';remove.className='smallbtn';remove.textContent='Убрать';remove.setAttribute('aria-label','Убрать '+(typeof item.name==='string'?item.name:'пункт')+' с Полки');remove.onclick=()=>{db.shelf=db.shelf.filter(x=>x!==item);persist()};row.append(label,remove);card.append(row)});const foot=document.createElement('form');foot.className='listfoot';const input=document.createElement('input');input.placeholder='Добавить пункт';input.maxLength=100;input.required=true;const add=document.createElement('button');add.type='submit';add.className='smallbtn';add.textContent='Добавить';foot.append(input,add);foot.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(!value)return;db.shelf=db.shelf||[];db.shelf.push({id:crypto.randomUUID(),name:value,category:'Личное',createdAt:new Date().toISOString()});persist()};card.append(foot);root.append(card)}
 
-  function renderLists(){renderShelf();let root=$('#lists');root.replaceChildren();if(!db.lists.length){root.innerHTML='<div class="empty">Обычных списков пока нет</div>';return}db.lists.forEach(l=>{let el=document.createElement('article');el.className='listcard';let h=document.createElement('div');h.className='familytop';let title=document.createElement('div');let name=document.createElement('h3');name.textContent=l.name;let sub=document.createElement('div');sub.className='muted';sub.textContent=l.type;title.append(name,sub);let del=document.createElement('button');del.className='smallbtn';del.textContent='Удалить';del.onclick=()=>{if(confirm('Удалить список?')){db.lists=db.lists.filter(x=>x.id!==l.id);persist()}};h.append(title,del);el.append(h);l.items.forEach(it=>{if(!it||typeof it!=='object'||Array.isArray(it))return;let row=document.createElement('div');row.className='listitem'+(it.done?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=it.done;cb.onchange=()=>{it.done=cb.checked;persist()};let span=document.createElement('span');span.textContent=typeof it.name==='string'?it.name:'Пункт без названия';let remove=document.createElement('button');remove.type='button';remove.className='smallbtn';remove.textContent='Убрать';remove.setAttribute('aria-label','Убрать пункт '+it.name);remove.onclick=()=>{l.items=l.items.filter(x=>x!==it);persist()};row.append(cb,span,remove);el.append(row)});let foot=document.createElement('form');foot.className='listfoot';let input=document.createElement('input');input.placeholder='Добавить пункт';input.maxLength=100;input.required=true;let add=document.createElement('button');add.className='smallbtn';add.textContent='Добавить';foot.append(input,add);foot.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(!value)return;l.items.push({id:crypto.randomUUID(),name:value,done:false});persist()};el.append(foot);root.append(el)})}
+  function renderLists(){
+    renderShelf();
+    const root=$('#lists');
+    root.replaceChildren();
+    const lists=Array.isArray(db.lists)?db.lists:[];
+    const visibleLists=lists.filter(list=>list&&typeof list==='object'&&!Array.isArray(list));
+    if(!visibleLists.length){
+      root.innerHTML='<div class="empty">Обычных списков пока нет</div>';
+      return;
+    }
+    visibleLists.forEach(l=>{
+      const el=document.createElement('article');
+      el.className='listcard';
+      const h=document.createElement('div');
+      h.className='familytop';
+      const title=document.createElement('div');
+      const name=document.createElement('h3');
+      name.textContent=typeof l.name==='string'&&l.name?l.name:'Список без названия';
+      const sub=document.createElement('div');
+      sub.className='muted';
+      sub.textContent=typeof l.type==='string'?l.type:'';
+      title.append(name,sub);
+      const del=document.createElement('button');
+      del.className='smallbtn';
+      del.textContent='Удалить';
+      del.onclick=()=>{
+        if(confirm('Удалить список?')){
+          db.lists=db.lists.filter(x=>x!==l);
+          persist();
+        }
+      };
+      h.append(title,del);
+      el.append(h);
+      const items=Array.isArray(l.items)?l.items:[];
+      items.forEach(it=>{
+        if(!it||typeof it!=='object'||Array.isArray(it))return;
+        const row=document.createElement('div');
+        row.className='listitem'+(it.done?' done':'');
+        const cb=document.createElement('input');
+        cb.type='checkbox';
+        cb.checked=!!it.done;
+        cb.onchange=()=>{it.done=cb.checked;persist()};
+        const span=document.createElement('span');
+        span.textContent=typeof it.name==='string'?it.name:'Пункт без названия';
+        const remove=document.createElement('button');
+        remove.type='button';
+        remove.className='smallbtn';
+        remove.textContent='Убрать';
+        remove.setAttribute('aria-label','Убрать пункт '+(typeof it.name==='string'?it.name:'без названия'));
+        remove.onclick=()=>{l.items=l.items.filter(x=>x!==it);persist()};
+        row.append(cb,span,remove);
+        el.append(row);
+      });
+      const foot=document.createElement('form');
+      foot.className='listfoot';
+      const input=document.createElement('input');
+      input.placeholder='Добавить пункт';
+      input.maxLength=100;
+      input.required=true;
+      const add=document.createElement('button');
+      add.className='smallbtn';
+      add.textContent='Добавить';
+      foot.append(input,add);
+      foot.onsubmit=e=>{
+        e.preventDefault();
+        const value=input.value.trim();
+        if(!value)return;
+        if(!Array.isArray(l.items))l.items=[];
+        l.items.push({id:crypto.randomUUID(),name:value,done:false});
+        persist();
+      };
+      el.append(foot);
+      root.append(el);
+    });
+  }
 
 function moneyTotal(){return (db.childMoney||[]).reduce((s,x)=>{const amount=safeMoneyAmount(x?.amount);if(amount===null)return s;return s+(x?.kind==='in'?amount:x?.kind==='out'?-amount:0)},0)}
 
