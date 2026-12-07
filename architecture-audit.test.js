@@ -37,7 +37,7 @@ assert.match(readFileSync('js/tasks/task-move-controller.js','utf8'),/if\(!origi
 assert.match(app,/if\(!taskMoveController\.moveTaskToDate\(movingTask,moveSelectedDate/,'the move form reports a stale task instead of silently ignoring the rejected move');
 assert.match(app,/createTaskOccurrenceEditor\(/,'occurrence editing and historical snapshots are delegated to the Tasks domain');
 assert.match(app,/taskOccurrenceEditor=createTaskOccurrenceEditor/,'app composes the task occurrence editor');
-assert.match(app,/from '\.\/tasks\/task-save-controller\.js\?v=20261206-1'/,'app imports the versioned task save module');
+assert.match(app,/from '\.\/tasks\/task-save-controller\.js\?v=20261207-1'/,'app imports the versioned task save module');
 assert.match(app,/function deleteRepeatScope\(/,'repeat deletion scope logic remains protected');
 assert.match(app,/function openMove\(/,'task move entry remains in the protected coordination layer');
 const taskOrderSetup=app.indexOf('const persistUnscheduledOrder=createTaskOrderController(');
