@@ -57,7 +57,7 @@ export function createTaskDomain({getDb,key,dateObj}){
         const occurrenceId=taskId+'@'+sourceDate;
         if(task&&!projectedOccurrences.has(occurrenceId)){
           projectedOccurrences.add(occurrenceId);
-          out.push({...task,id:taskId+'@'+sourceDate,seriesId:taskId,occurrenceDate:sourceDate,displayDate:dateString,done:!!occurrence.done,doneAt:occurrence.doneAt??task.doneAt,actualTime:occurrence.actualTime??task.actualTime,completionKind:occurrence.completionKind??task.completionKind,freeOrder:occurrence.freeOrder??task.freeOrder,plannedTime:occurrence.plannedTime??task.plannedTime,plannedEndTime:occurrence.plannedEndTime??task.plannedEndTime,plannedDuration:occurrence.plannedDuration??task.plannedDuration,time:occurrence.time??task.time,endTime:occurrence.endTime??task.endTime,duration:occurrence.duration??task.duration,...(occurrence.name?{name:occurrence.name}:{}),...(occurrence.category?{category:occurrence.category}:{}),...(occurrence.icon?{icon:occurrence.icon}:{}),...(occurrence.note?{note:occurrence.note}:{})});
+          out.push({...task,id:taskId+'@'+sourceDate,seriesId:taskId,occurrenceDate:sourceDate,displayDate:dateString,done:!!occurrence.done,doneAt:occurrence.doneAt??task.doneAt,actualTime:occurrence.actualTime??task.actualTime,completionKind:occurrence.completionKind??task.completionKind,freeOrder:occurrence.freeOrder??task.freeOrder,plannedTime:occurrence.plannedTime??task.plannedTime,plannedEndTime:occurrence.plannedEndTime??task.plannedEndTime,plannedDuration:occurrence.plannedDuration??task.plannedDuration,time:occurrence.time??task.time,endTime:occurrence.endTime??task.endTime,duration:occurrence.duration??task.duration,...stringOccurrenceOverrides(occurrence)});
         }
       }
     });
