@@ -58,8 +58,13 @@ export function createTaskSaveController(deps){
       applyOccurrenceEdit(old,selectedOccurrence,task);
       if(movedOccurrence){
         const occurrence=db.occurrences[occurrenceKey(old.id,selectedOccurrence)];
-        occurrence.movedFrom=true;
-        occurrence.movedTo=task.date||occurrence.movedTo;
+        if(task.date===selectedOccurrence){
+          delete occurrence.movedFrom;
+          delete occurrence.movedTo;
+        }else{
+          occurrence.movedFrom=true;
+          occurrence.movedTo=task.date||occurrence.movedTo;
+        }
       }
     }else if(isSeriesEdit&&scope==='2'){
       const bounds=weekBounds(selectedOccurrence),todayKey=key(getNow());
