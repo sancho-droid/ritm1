@@ -1,4 +1,4 @@
-import { isValidDateKey } from '../calendar/date-utils.js';
+import { isValidDateKey } from '../calendar/date-utils.js?v=20261202-2';
 // Рендер семейного календаря. Изменения состояния остаются в общем объекте приложения.
 export function getSortedFamilyEvents(family = []) {
   const sortKey = event => {
