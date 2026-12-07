@@ -3,6 +3,13 @@ export function getSortedFamilyEvents(family = []) {
   return [...family].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
+export function formatFamilyDate(value, labelDate) {
+  if (typeof value !== 'string' || !value.trim()) return 'Дата не указана';
+  const date = new Date(value + 'T12:00:00');
+  if (!Number.isFinite(date.getTime())) return 'Дата не указана';
+  return labelDate(date);
+}
+
 export function createFamilyScreenRenderer({ getDb, persist, labelDate }) {
   return {
     render() {
@@ -21,7 +28,7 @@ export function createFamilyScreenRenderer({ getDb, persist, labelDate }) {
         const active = x.state === 'active';
         el.innerHTML = `<div class="familytop"><div><div class="familytitle"></div><div class="familymeta"></div><div class="familymeta"></div></div><span class="state"></span></div><div class="familyactions"><button class="toggle"></button><button class="smallbtn">Скрыть у меня</button></div>`;
         el.querySelector('.familytitle').textContent = x.name;
-        el.querySelectorAll('.familymeta')[0].textContent = labelDate(new Date(x.date + 'T12:00:00')) + (x.time ? ' · ' + x.time + (x.endTime && x.endTime !== x.time ? ' – ' + x.endTime : '') : '');
+        el.querySelectorAll('.familymeta')[0].textContent = formatFamilyDate(x.date, labelDate) + (x.time ? ' · ' + x.time + (x.endTime && x.endTime !== x.time ? ' – ' + x.endTime : '') : '');
         el.querySelectorAll('.familymeta')[1].textContent = 'Добавил(а): ' + x.author + (x.note ? ' · ' + x.note : '');
         const badge = el.querySelector('.state');
         badge.className = 'state ' + (active ? 'active' : 'background');
