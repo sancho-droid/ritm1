@@ -35,4 +35,10 @@ card.querySelector('.check').onclick();
 assert.equal(completed.length,1);
 assert.equal(completed[0].done,true);
 assert.equal(persisted,1);
-console.log('task card renderer: structure, time range and completion callback assertions passed');
+
+db.family=[null,false,{id:'family-1',personalDone:false}];
+const familyCard=renderer({id:'family-1',sourceId:'family-1',isFamily:true,name:'Семейное событие',time:'10:00',category:'Семья'});
+familyCard.querySelector('.check').onclick();
+assert.equal(db.family[2].personalDone,true,'family completion skips malformed legacy records while finding the matching event');
+assert.equal(persisted,2);
+console.log('task card renderer: structure, time range, completion and malformed family assertions passed');
