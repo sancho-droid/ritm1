@@ -52,7 +52,7 @@ assert.match(app,/from '\.\.\/quick-add-parser\.js\?v=20261128-3'/,'application 
 assert.match(app,/from '\.\.\/state-write-queue\.js\?v=20261128-3'/,'application resolves the write queue from the new js/ directory');
 assert.match(app,/from '\.\/storage\.js\?v=20261202-2'/,'application imports the storage adapter');
 assert.match(app,/from '\.\/storage\/state-normalizer\.js\?v=20261202-4'/,'application imports state normalization');
-assert.match(app,/from '\.\/tasks\/task-domain\.js\?v=20261207-1'/,'application imports task domain');
+assert.match(app,/from '\.\/tasks\/task-domain\.js\?v=20261207-2'/,'application imports task domain');
 assert.match(app,/from '\.\/tasks\/task-completion\.js\?v=20261202-1'/,'application imports task completion domain');
 assert.match(app,/from '\.\/calendar\/date-utils\.js\?v=20261202-2'/,'application imports calendar date utilities');
 assert.match(app,/from '\.\/calendar\/calendar-ui\.js\?v=20261205-1'/,'application imports calendar UI');
@@ -82,7 +82,7 @@ assert.match(sw,/\.\/js\/ui\/day-swipe-controller\.js\?v=20261206-2/,'offline ca
 assert.match(app,/createStorageLifecycleController/,'application delegates boot and persistence to storage lifecycle');
 assert.match(storageLifecycle,/export function createStorageLifecycleController/,'storage lifecycle is isolated');
 assert.match(sw,/\.\/js\/storage\/lifecycle-controller\.js\?v=20261206-1/,'offline cache includes storage lifecycle controller');
-assert.match(sw,/\.\/js\/tasks\/task-deletion\.js\?v=20261207-1/,'offline cache includes task deletion controller');
+assert.match(sw,/\.\/js\/tasks\/task-deletion\.js\?v=20261207-2/,'offline cache includes task deletion controller');
 assert.match(taskFormController,/export function createTaskFormController/,'task editor hydration is isolated');
 assert.match(sw,/\.\/js\/ui\/task-form-controller\.js\?v=20261202-1/,'offline cache includes task form controller');
 assert.match(taskFormTime,/setDurationCustomOpen\(false\)/,'task time controller closes the custom-duration field when cleared');
@@ -122,7 +122,7 @@ assert.match(app,/createTaskTimeHelpers/,'application uses shared task time help
 assert.match(taskTime,/export function createTaskTimeHelpers/,'task time conversions are isolated');
 assert.match(sw,/\.\/js\/tasks\/task-time\.js\?v=20261202-1/,'offline cache includes task time helpers');
 assert.match(taskOrder,/export function createTaskOrderController/,'unscheduled task order persistence is isolated');
-assert.match(sw,/\.\/js\/tasks\/task-order\.js\?v=20261207-1/,'offline cache includes task order controller');
+assert.match(sw,/\.\/js\/tasks\/task-order\.js\?v=20261207-2/,'offline cache includes task order controller');
 assert.match(app,/from '\.\/ui\/time-input\.js\?v=20261202-1'/,'application imports isolated clock input helpers');
 assert.match(timeInput,/export function parseClockInput/,'clock input parsing is isolated');
 assert.match(timeInput,/export function formatClockInput/,'clock field formatting is isolated');
@@ -163,9 +163,9 @@ assert.match(sw,/\.\/js\/app\.js\?v=20261206-12/,'offline cache includes applica
 assert.match(sw,/\.\/js\/storage\.js\?v=20261202-2/,'offline cache includes storage module');
 assert.match(sw,/\.\/js\/storage\/indexed-db\.js\?v=20261202-1/,'offline cache includes the preserved IndexedDB adapter');
 assert.match(sw,/\.\/js\/storage\/state-normalizer\.js\?v=20261202-4/,'offline cache includes state normalizer');
-assert.match(sw,/\.\/js\/tasks\/task-domain\.js\?v=20261207-1/,'offline cache includes task module');
+assert.match(sw,/\.\/js\/tasks\/task-domain\.js\?v=20261207-2/,'offline cache includes task module');
 assert.match(sw,/\.\/js\/tasks\/task-completion\.js\?v=20261202-1/,'offline cache includes task completion module');
-assert.match(sw,/\.\/js\/tasks\/task-card\.js\?v=20261207-1/,'offline cache includes task card module');
+assert.match(sw,/\.\/js\/tasks\/task-card\.js\?v=20261207-2/,'offline cache includes task card module');
 assert.match(sw,/\.\/js\/tasks\/task-drag\.js\?v=20261204-5/,'offline cache includes task drag module');
 assert.match(sw,/\.\/js\/calendar\/date-utils\.js\?v=20261202-2/,'offline cache includes calendar date utilities');
 assert.match(sw,/\.\/js\/calendar\/calendar-ui\.js\?v=20261205-1/,'offline cache includes calendar UI');
