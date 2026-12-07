@@ -33,6 +33,7 @@ import { createScreenRouter } from './screens/screen-router.js?v=20261202-1';
 import { createTaskFormTimeController } from './ui/task-form-time.js?v=20261202-1';
 import { createTaskFormController } from './ui/task-form-controller.js?v=20261202-1';
 import { createTaskDeletionController } from './tasks/task-deletion.js?v=20261202-1';
+import { createTaskSaveController } from './tasks/task-save-controller.js?v=20261206-1';
 import { createStorageReadinessGate } from './storage/readiness-gate.js?v=20261206-1';
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
 const storageReadiness=createStorageReadinessGate(document.querySelectorAll('.app, #quickFab, #mobileDock'));
@@ -235,22 +236,39 @@ $('#quickAddText').addEventListener('input',quickAddController.onInput);
 $('#quickAddForm').onsubmit=quickAddController.submitQuickAdd;
 
 $('#addBtn').onclick=()=>openTask();let allowTaskOverlapSaveOnce=false;
-$('#taskForm').onsubmit=async e=>{e.preventDefault();if(!formatClockInput($('#taskTime'))||!formatClockInput($('#taskEndTime'))||!formatDurationInput($('#taskDurationPicker'))){alert('Введи длительность как 35 минут, 4 часа или 03:00.');return}
+$('#taskForm').onsubmit=async e=>{
+e.preventDefault();
+if(!formatClockInput($('#taskTime'))||!formatClockInput($('#taskEndTime'))||!formatDurationInput($('#taskDurationPicker'))){alert('Введи длительность как 35 минут, 4 часа или 03:00.');return}
 if(readDuration()>0)updateTaskTiming('duration');
-let old=db.tasks.find(x=>x.id===editing),scope='all';if(old?.repeat&&editingOccurrenceDate){scope=await chooseRepeatScope();if(!scope)return}
-let type=$('#taskRepeat').value,repeat={type};if(type==='weekly'){repeat.weekdays=[...document.querySelectorAll('#repeatWeekdays input:checked')].map(c=>+c.value);if(!repeat.weekdays.length){alert('Выбери хотя бы один день недели.');return}}if(type==='interval')repeat.every=Math.max(2,+$('#repeatEvery').value||2);if(type!=='none'&&$('#repeatEnd').value)repeat.end=$('#repeatEnd').value;
-let t={id:editing||crypto.randomUUID(),name:$('#taskName').value.trim(),time:$('#taskTime').value,duration:readDuration(),endTime:$('#taskEndTime').value,date:$('#taskDate').value,category:$('#taskCategory').value,scheduleMode:$('#taskScheduleMode').value||'fixed',icon:editing&&editingOccurrenceDate?(db.occurrences[occurrenceKey(editing,editingOccurrenceDate)]?.icon??old?.icon??''):(old?.icon||''),note:$('#taskNote').value.trim(),done:old?.done||false,doneAt:old?.repeat&&old.repeat.type!=='none'?undefined:old?.doneAt,actualTime:old?.repeat&&old.repeat.type!=='none'?undefined:old?.actualTime,completionKind:old?.repeat&&old.repeat.type!=='none'?undefined:old?.completionKind,shared:$('#taskShare').checked,plannedTime:old?.plannedTime,plannedEndTime:old?.plannedEndTime,plannedDuration:old?.plannedDuration,repeat};if(type==='none')delete t.repeat;
-
-const isSeriesEdit=!!(editing&&old?.repeat&&editingOccurrenceDate),selectedOccurrence=editingOccurrenceDate||old?.date||t.date;
-const movedOccurrence=isSeriesEdit&&!!(db.occurrences[occurrenceKey(old.id,selectedOccurrence)]?.movedTo||db.occurrences[occurrenceKey(old.id,selectedOccurrence)]?.movedFrom),conflictDate=isSeriesEdit?(scope==='1'&&movedOccurrence?t.date:selectedOccurrence):t.date,warnTask=isSeriesEdit?{...t,seriesId:old.id,occurrenceDate:selectedOccurrence}:t;
-if(!allowTaskOverlapSaveOnce){const conflicts=findTaskConflicts(warnTask,conflictDate,t.time);if(conflicts.length){showTaskSaveConflict(conflicts);return}}else allowTaskOverlapSaveOnce=false;
-if(isSeriesEdit&&scope==='1'){applyOccurrenceEdit(old,selectedOccurrence,t);if(movedOccurrence){const occurrence=db.occurrences[occurrenceKey(old.id,selectedOccurrence)];occurrence.movedFrom=true;occurrence.movedTo=t.date||occurrence.movedTo;}}
-else if(isSeriesEdit&&scope==='2'){const bounds=weekBounds(selectedOccurrence),todayKey=key(new Date()),start=[bounds.start,todayKey,selectedOccurrence].sort().slice(-1)[0];let applied=0;for(let d=dateObj(start),k=key(d);k<=bounds.end;d=addDays(d,1),k=key(d)){if(k===selectedOccurrence||occursOn(old,k)){applyOccurrenceEdit(old,k,t);applied++}}if(!applied){alert('В этой неделе нет текущих или будущих выполнений для изменения.');return}}
-else if(isSeriesEdit&&scope==='3'){const todayKey=key(new Date()),yesterday=key(addDays(new Date(),-1));preservePastOccurrences(old,yesterday);if(old.date<=yesterday){old.repeat={...old.repeat,end:yesterday};}else{db.tasks=db.tasks.filter(x=>x.id!==old.id);Object.keys(db.occurrences).forEach(id=>{if(id.startsWith(old.id+'@'))delete db.occurrences[id]})}db.family=db.family.filter(x=>x.sourceTaskId!==old.id);t.id=crypto.randomUUID();t.date=selectedOccurrence<todayKey?todayKey:selectedOccurrence;t.done=false;db.tasks.push(t);}
-else if(editing)db.tasks=db.tasks.map(x=>x.id===editing?t:x);else db.tasks.push(t);
-if(t.shared){let projection=db.family.find(x=>x.sourceTaskId===t.id);if(!projection)db.family.push({id:crypto.randomUUID(),sourceTaskId:t.id,name:t.name,date:t.date,time:t.time,endTime:t.endTime||'',author:'Я',note:'Опубликовано из личного плана',audience:'all',state:'active',personalDone:false});else Object.assign(projection,{name:t.name,date:t.date,time:t.time,endTime:t.endTime||''});}else if(!(isSeriesEdit&&(scope==='1'||scope==='2')))db.family=db.family.filter(x=>x.sourceTaskId!==t.id);
-selected=dateObj(isSeriesEdit&&scope!=='3'?(scope==='1'&&movedOccurrence?t.date:selectedOccurrence):t.date);closeModal('taskModal');persist()};
-$('#taskDelete').onclick=()=>{if(!editing)return;const old=db.tasks.find(x=>x.id===editing);if(old?.repeat){askDelete({id:old.id+'@'+(editingOccurrenceDate||old.date),seriesId:old.id,occurrenceDate:editingOccurrenceDate||old.date,name:old.name,fromEditor:true})}else askDelete({id:old.id,fromEditor:true})};
+const old=db.tasks.find(x=>x.id===editing);
+const type=$('#taskRepeat').value,repeat={type};
+if(type==='weekly'){
+  repeat.weekdays=[...document.querySelectorAll('#repeatWeekdays input:checked')].map(c=>+c.value);
+  if(!repeat.weekdays.length){alert('Выбери хотя бы один день недели.');return}
+}
+if(type==='interval')repeat.every=Math.max(2,+$('#repeatEvery').value||2);
+if(type!=='none'&&$('#repeatEnd').value)repeat.end=$('#repeatEnd').value;
+const task={
+  id:editing||crypto.randomUUID(),name:$('#taskName').value.trim(),time:$('#taskTime').value,
+  duration:readDuration(),endTime:$('#taskEndTime').value,date:$('#taskDate').value,
+  category:$('#taskCategory').value,scheduleMode:$('#taskScheduleMode').value||'fixed',
+  icon:editing&&editingOccurrenceDate
+    ?(db.occurrences[occurrenceKey(editing,editingOccurrenceDate)]?.icon??old?.icon??'')
+    :(old?.icon||''),
+  note:$('#taskNote').value.trim(),done:old?.done||false,
+  doneAt:old?.repeat&&old.repeat.type!=='none'?undefined:old?.doneAt,
+  actualTime:old?.repeat&&old.repeat.type!=='none'?undefined:old?.actualTime,
+  completionKind:old?.repeat&&old.repeat.type!=='none'?undefined:old?.completionKind,
+  shared:$('#taskShare').checked,plannedTime:old?.plannedTime,
+  plannedEndTime:old?.plannedEndTime,plannedDuration:old?.plannedDuration,repeat
+};
+if(type==='none')delete task.repeat;
+const allowOverlap=allowTaskOverlapSaveOnce;
+allowTaskOverlapSaveOnce=false;
+const result=await taskSaveController.saveTask(task,{allowOverlap});
+if(result.status==='conflict'){showTaskSaveConflict(result.conflicts);return}
+if(result.status==='no-occurrences'){alert('В этой неделе нет текущих или будущих выполнений для изменения.');return}
+};$('#taskDelete').onclick=()=>{if(!editing)return;const old=db.tasks.find(x=>x.id===editing);if(old?.repeat){askDelete({id:old.id+'@'+(editingOccurrenceDate||old.date),seriesId:old.id,occurrenceDate:editingOccurrenceDate||old.date,name:old.name,fromEditor:true})}else askDelete({id:old.id,fromEditor:true})};
 let moveSelectedDate=null,moveMonthDate=null,planningCalendarMode=false;
 
 function sameMovingOccurrence(a,b){if(movingTask?.seriesId)return a.seriesId===movingTask.seriesId&&a.occurrenceDate===movingTask.occurrenceDate;return !a.seriesId&&a.id===movingTask?.id}
@@ -261,6 +279,13 @@ function warnTaskConflict(task,date,time){const conflict=findTaskConflict(task,d
 
 
 function showTaskSaveConflict(conflicts){const root=$('#taskSaveConflictList');root.replaceChildren();conflicts.forEach(({task,date})=>{const row=document.createElement('div');row.className='drag-conflict-item';const name=document.createElement('strong');name.textContent=task.name;const info=document.createElement('span');info.textContent=(task.time||'Без времени')+(date?' · '+labelDate(dateObj(date)):'');row.append(name,info);root.append(row)});showModal('taskSaveConflictModal')}
+const taskSaveController=createTaskSaveController({
+  getDb:()=>db,getEditing:()=>editing,getEditingOccurrenceDate:()=>editingOccurrenceDate,
+  chooseRepeatScope,key,dateObj,addDays,weekBounds,occursOn,occurrenceKey,
+  findTaskConflicts,applyOccurrenceEdit,preservePastOccurrences,
+  getNow:()=>new Date(),createId:()=>crypto.randomUUID(),
+  setSelected:value=>{selected=value},closeModal,persist,
+});
 $('#taskSaveConflictChange').onclick=()=>closeModal('taskSaveConflictModal');
 $('#taskSaveConflictKeep').onclick=()=>{closeModal('taskSaveConflictModal');allowTaskOverlapSaveOnce=true;$('#taskForm').requestSubmit()};
 const {renderMoveDay,renderMoveCalendar}=createMoveCalendarUI({

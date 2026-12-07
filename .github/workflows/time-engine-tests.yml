@@ -1,7 +1,7 @@
 name: Time engine tests
 on:
   push:
-    branches: [main, refactor/time-engine-clean, refactor/unified-timeline-model]
+    branches: [main, 'refactor/**']
   pull_request:
     branches: [main, 'fix/**', 'refactor/**']
 jobs:
