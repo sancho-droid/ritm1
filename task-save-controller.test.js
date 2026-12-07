@@ -142,4 +142,32 @@ const cancel=harness(cancelDb,{editing:'cancel',occurrenceDate:'2026-12-06',scop
 assert.equal((await cancel.controller.saveTask({id:'cancel',date:'2026-12-06'})).status,'cancelled');
 assert.equal(cancelDb.tasks[0].id,'cancel');
 assert.equal(cancel.persisted,0);
+const movedOneOffDb={
+  tasks:[{id:'moved-one-off',name:'До переноса',date:'2026-12-06',time:'08:00',duration:30,endTime:'08:30',note:'Старая заметка'}],
+  family:[],lists:[],occurrences:{
+    'moved-one-off@2026-12-06':{movedTo:'2026-12-10',movedFrom:true,time:'10:00',endTime:'10:30',done:true,doneAt:'2026-12-06T10:30:00',note:'Старая заметка',customField:'keep'}
+  },
+};
+const movedOneOffEdit=harness(movedOneOffDb,{editing:'moved-one-off',occurrenceDate:'2026-12-06'});
+const movedOneOffValues={id:'moved-one-off',name:'После переноса',date:'2026-12-10',time:'11:00',duration:45,endTime:'11:45',note:'Новая заметка',shared:false};
+assert.equal((await movedOneOffEdit.controller.saveTask(movedOneOffValues)).status,'saved');
+assert.equal(movedOneOffDb.tasks[0].date,'2026-12-06','editing a moved one-off keeps its source occurrence date in the series record');
+assert.equal(movedOneOffDb.occurrences['moved-one-off@2026-12-06'].movedTo,'2026-12-10');
+assert.equal(movedOneOffDb.occurrences['moved-one-off@2026-12-06'].time,'11:00');
+assert.equal(movedOneOffDb.occurrences['moved-one-off@2026-12-06'].done,true,'editing preserves completion stored on the moved occurrence');
+assert.equal(movedOneOffDb.occurrences['moved-one-off@2026-12-06'].customField,'keep');
+const movedOneOffDomain=createTaskDomain({getDb:()=>movedOneOffDb,key,dateObj});
+const movedProjection=movedOneOffDomain.tasksForDate('2026-12-10');
+assert.equal(movedProjection.length,1,'editing a moved one-off never creates a duplicate on its target date');
+assert.equal(movedProjection[0].occurrenceDate,'2026-12-06');
+assert.equal(movedProjection[0].displayDate,'2026-12-10');
+assert.equal(movedProjection[0].name,'После переноса');
+assert.equal(movedProjection[0].note,'Новая заметка');
+assert.equal(movedProjection[0].done,true);
+assert.equal(movedOneOffDomain.tasksForDate('2026-12-06').length,0,'the moved one-off remains hidden on its source date');
+const movedBackValues={...movedOneOffValues,date:'2026-12-06'};
+assert.equal((await movedOneOffEdit.controller.saveTask(movedBackValues)).status,'saved');
+assert.equal(movedOneOffDb.occurrences['moved-one-off@2026-12-06'].movedTo,undefined,'moving the edited one-off back to its source date clears the move projection');
+assert.equal(movedOneOffDomain.tasksForDate('2026-12-06').length,1,'returning a moved one-off restores exactly one source-date projection');
+console.log('task save controller: moved one-off edits preserve occurrence identity, completion and target date');
 console.log('task save controller: creation, edit, sharing, conflicts, overlap override, recurrence scope and cancel assertions passed');
