@@ -60,6 +60,11 @@ assert.deepEqual(shareDb.family.slice(0,2),[null,false],'sharing a task preserve
 assert.equal(shareDb.family[2].sourceTaskId,'shared');
 assert.equal(shareDb.family[2].endTime,'12:00');
 
+const malformedRepeatDb={tasks:[{id:'legacy-repeat',date:'2026-12-01',repeat:'daily'}],family:[],lists:[],occurrences:{}};
+const malformedRepeatEdit=harness(malformedRepeatDb,{editing:'legacy-repeat',occurrenceDate:'2026-12-02',scope:null});
+assert.equal((await malformedRepeatEdit.controller.saveTask({id:'legacy-repeat',name:'Исправленная',date:'2026-12-02'})).status,'saved','malformed recurrence metadata is treated as a one-off task, not a repeat-scope edit');
+assert.equal(malformedRepeatDb.tasks[0].repeat,undefined,'saving the repaired legacy task clears malformed recurrence metadata');
+
 const conflictDb={tasks:[],family:[],lists:[],occurrences:{}};
 const conflict=harness(conflictDb,{conflicts:[{task:{id:'collision'},date:'2026-12-06'}]});
 const blocked=await conflict.controller.saveTask({id:'blocked',date:'2026-12-06'});
