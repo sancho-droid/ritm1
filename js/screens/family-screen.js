@@ -1,6 +1,11 @@
 // Рендер семейного календаря. Изменения состояния остаются в общем объекте приложения.
 export function getSortedFamilyEvents(family = []) {
-  return [...family].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const sortKey = event => {
+    const date = typeof event?.date === 'string' ? event.date : '';
+    const time = typeof event?.time === 'string' ? event.time : '';
+    return date + time;
+  };
+  return [...family].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 }
 
 export function formatFamilyDate(value, labelDate) {
