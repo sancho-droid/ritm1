@@ -10,7 +10,7 @@ const document={activeElement:{blurCount:0,blur(){this.blurCount++}},querySelect
 const selected=new Date(2026,11,2),today=new Date(2026,11,2),baseDate=new Date(2026,11,5);
 let quickAddDate=null,quickAddGap=null,quickAddShelfItemId=null,choice='date',currentParsed=null,selectedDate=selected;
 let shown=[],closed=[],focusTimers=[],previewCount=0,openedTasks=0,persisted=0,conflicts=[],alerts=[],category=null,repeatUpdates=0;
-const db={tasks:[],shelf:[{id:'shelf-1'},{id:'keep-1'}]};
+const db={tasks:[],shelf:[null,false,{id:'shelf-1'},{id:'keep-1'}]};
 const controller=createQuickAddController({
   $:selector=>fields[selector],document,setTimeout:fn=>focusTimers.push(fn),
   getSelected:()=>selectedDate,getToday:()=>today,setQuickAddDate:value=>{quickAddDate=value},getQuickAddDate:()=>quickAddDate,
@@ -85,7 +85,7 @@ controller.openQuickAdd('day','Встреча',baseDate,{gap:{start:'14:00',dura
 controller.submitQuickAdd({preventDefault(){}});
 assert.equal(db.tasks.length,1);
 assert.deepEqual(db.tasks[0],{id:'task-new',name:'Встреча',time:'14:00',duration:60,endTime:'15:00',date:'2026-12-07',category:'Личное',icon:'',note:'',done:false,shared:false,repeat:{type:'daily'}});
-assert.deepEqual(db.shelf,[{id:'keep-1'}]);
+assert.deepEqual(db.shelf,[null,false,{id:'keep-1'}],'removing a valid shelf item preserves malformed legacy entries without throwing');
 assert.equal(selectedDate.toISOString().slice(0,10),'2026-12-07');
 assert.equal(quickAddGap,null);
 assert.equal(quickAddShelfItemId,null);
