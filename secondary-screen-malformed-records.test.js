@@ -16,7 +16,7 @@ globalThis.document={
 };
 
 const state={
-  tasks:[],family:[null,false,{id:'family-1',name:'Event',date:'2026-02-31'}],lists:[{id:'list-1',name:'List',items:[null,false,{id:'item-1',name:'Valid item'}]}],
+  tasks:[],family:[null,false,{id:'family-1',name:'Event',date:'2026-02-31'}],lists:[null,false,{id:'list-1',name:'List',items:[null,false,{id:'item-1',name:'Valid item'}]},{id:'list-2',name:'Legacy list without items'},{id:'list-3',name:'Legacy list with malformed items',items:'broken'}],
   shelf:[null,false,{id:'shelf-1',name:'Valid shelf item'}],
   diary:[null,false,{id:'diary-1',date:'broken',text:'Entry'}],
   habits:[null,false,{id:'habit-1',name:'Walk',doneDates:'broken'}],
@@ -42,7 +42,7 @@ assert.doesNotThrow(()=>screens.renderShelf());
 assert.doesNotThrow(()=>screens.renderDiary());
 assert.doesNotThrow(()=>screens.renderHabits());
 assert.doesNotThrow(()=>screens.renderChild());
-for(const key of ['shelf','diary','habits','childTasks','childMoney']){
+for(const key of ['family','lists','shelf','diary','habits','childTasks','childMoney']){
   assert.equal(normalized[key],state[key],key+' remains unchanged after rendering');
 }
 delete globalThis.document;
