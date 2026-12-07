@@ -7,9 +7,11 @@ export function createTaskOrderController({getDb,occurrenceKey,persist}){
       const task=row._task;
       if(task.seriesId){
         const original=db.tasks.find(item=>item.id===task.seriesId);
-        if(original?.repeat&&original.repeat.type!=='none'){
-          const occurrence=occurrenceKey(task.seriesId,task.occurrenceDate);
-          db.occurrences[occurrence]={...(db.occurrences[occurrence]||{}),freeOrder:index};
+        const date=task.occurrenceDate||task.displayDate||task.date;
+        const occurrence=occurrenceKey(task.seriesId,date);
+        const storedOccurrence=db.occurrences[occurrence];
+        if((original?.repeat&&original.repeat.type!=='none')||storedOccurrence){
+          db.occurrences[occurrence]={...(storedOccurrence||{}),freeOrder:index};
         }else if(original)original.freeOrder=index;
       }else{
         const original=db.tasks.find(item=>item.id===task.id);
