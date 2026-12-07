@@ -21,6 +21,9 @@ assert.deepEqual(
   'missing legacy date/time fields sort safely without mutating records'
 );
 assert.equal(formatFamilyDate(undefined, () => 'must not run'), 'Дата не указана');
+const malformedFamily=[null,false,[],{id:'valid',date:'2026-02-31',time:7}];
+assert.doesNotThrow(()=>getSortedFamilyEvents(malformedFamily),'malformed family events must remain sortable without crashing');
+assert.equal(malformedFamily[0],null,'sorting does not mutate malformed legacy family entries');
 let latestDb = { family: input };
 let persistCalls = 0;
 const renderer = createFamilyScreenRenderer({ getDb: () => latestDb, persist: () => persistCalls++, labelDate: () => 'дата' });
