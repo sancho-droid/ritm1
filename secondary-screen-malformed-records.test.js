@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { normalizeState, validState } from './js/storage/state-normalizer.js';
-import { createSecondaryScreenRenderers, safeShelfItems } from './js/screens/secondary-screens.js';
+import { createSecondaryScreenRenderers, safeShelfItems, safeHabitDates } from './js/screens/secondary-screens.js';
 
 class FakeElement {
   constructor(tag='div'){this.tagName=tag;this.children=[];this.style={};this.attributes={};this.className='';this.textContent='';this.innerHTML='';}
@@ -18,8 +18,8 @@ globalThis.document={
 const state={
   tasks:[],family:[null,false,{id:'family-1',name:'Event',date:'2026-02-31'}],lists:[null,false,{id:'list-1',name:'List',items:[null,false,{id:'item-1',name:'Valid item'}]},{id:'list-2',name:'Legacy list without items'},{id:'list-3',name:'Legacy list with malformed items',items:'broken'}],
   shelf:[null,false,{id:'shelf-1',name:'Valid shelf item'}],
-  diary:[null,false,{id:'diary-1',date:'broken',text:'Entry'}],
-  habits:[null,false,{id:'habit-1',name:'Walk',doneDates:'broken'}],
+  diary:[null,false,{id:'diary-1',date:'broken',text:'Entry',photos:['data:image/png;base64,abc',null,false,{src:'invalid'}]}],
+  habits:[null,false,{id:'habit-1',name:'Walk',doneDates:['2026-12-07','not-a-date',null]}],
   childTasks:[null,false,{id:'child-task-1',name:'Read',date:'broken'}],
   childMoney:[null,false,{id:'money-1',kind:'in',amount:'broken',at:'broken'}],
   childGoal:{name:'Goal',amount:'broken'}
@@ -27,6 +27,8 @@ const state={
 assert.equal(validState(state),true,'malformed optional legacy records must not lock the entire application');
 assert.deepEqual(safeShelfItems(state.shelf),[state.shelf[2]],'shelf picker receives only object records without mutating the stored collection');
 assert.equal(state.shelf.length,3,'safe shelf projection preserves malformed legacy entries in storage');
+assert.deepEqual(safeHabitDates(state.habits[2].doneDates),['2026-12-07'],'habit completion projection ignores invalid calendar keys');
+assert.deepEqual(state.habits[2].doneDates,['2026-12-07','not-a-date',null],'habit projection does not rewrite malformed stored dates');
 const normalized=normalizeState(state);
 for(const key of ['family','lists','shelf','diary','habits','childTasks','childMoney']){
   assert.equal(normalized[key],state[key],key+' keeps the exact original collection and records');
@@ -40,6 +42,9 @@ const screens=createSecondaryScreenRenderers({
 assert.doesNotThrow(()=>screens.renderLists());
 assert.doesNotThrow(()=>screens.renderShelf());
 assert.doesNotThrow(()=>screens.renderDiary());
+const diaryCard=roots['#diaryEntries'].children[0];
+const diaryGallery=diaryCard.children.find(child=>child.className==='diary-gallery');
+assert.equal(diaryGallery.children.length,1,'diary gallery renders only usable string photo sources');
 assert.doesNotThrow(()=>screens.renderHabits());
 assert.doesNotThrow(()=>screens.renderChild());
 for(const key of ['family','lists','shelf','diary','habits','childTasks','childMoney']){
