@@ -19,7 +19,9 @@ export function createTaskDomain({getDb,key,dateObj}){
     if(repeat.type==='weekly'){
       const weekdays=repeat.weekdays;
       if(!Array.isArray(weekdays))return date===taskDate;
-      return weekdays.some(day=>Number.isInteger(day)&&day>=0&&day<=6&&day===current.getDay());
+      const validWeekdays=weekdays.filter(day=>Number.isInteger(day)&&day>=0&&day<=6);
+      if(!validWeekdays.length)return date===taskDate;
+      return validWeekdays.includes(current.getDay());
     }
     if(repeat.type==='monthly'){const last=new Date(current.getFullYear(),current.getMonth()+1,0).getDate();return current.getDate()===Math.min(start.getDate(),last)}
     if(repeat.type==='yearly'){const last=new Date(current.getFullYear(),start.getMonth()+1,0).getDate();return current.getMonth()===start.getMonth()&&current.getDate()===Math.min(start.getDate(),last)}
