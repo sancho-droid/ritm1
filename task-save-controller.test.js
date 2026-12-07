@@ -39,14 +39,17 @@ assert.equal(create.persisted,1);
 assert.equal(create.closed,1);
 
 const editDb={
-  tasks:[{id:'edit',name:'До',date:'2026-12-06'}],
+  tasks:[{id:'edit',name:'До',date:'2026-12-06',repeat:{type:'none'},freeOrder:7,customField:{keep:true}}],
   family:[null,false,{id:'projection',sourceTaskId:'edit'},{id:'keep',sourceTaskId:'other'}],
   lists:[],occurrences:{},
 };
 const edit=harness(editDb,{editing:'edit'});
 const edited={id:'edit',name:'После',date:'2026-12-08',shared:false};
 assert.deepEqual(await edit.controller.saveTask(edited),{status:'saved'});
-assert.equal(editDb.tasks[0],edited);
+assert.equal(editDb.tasks[0].name,'После');
+assert.equal(editDb.tasks[0].freeOrder,7,'editing preserves unscheduled ordering metadata');
+assert.deepEqual(editDb.tasks[0].customField,{keep:true},'editing preserves unknown task metadata');
+assert.equal(editDb.tasks[0].repeat,undefined,'choosing no repetition still removes the previous repeat rule');
 assert.deepEqual(editDb.family,[null,false,{id:'keep',sourceTaskId:'other'}],'unsharing removes only the linked projection and preserves malformed legacy family records');
 
 const shareDb={tasks:[],family:[null,false],lists:[],occurrences:{}};
@@ -121,7 +124,7 @@ assert.deepEqual(expiredWeekDb.occurrences,{},'a past week with no remaining occ
 assert.equal(expiredWeek.persisted,0);
 
 const pastSeriesDb={
-  tasks:[{id:'past-series',name:'Старая серия',date:'2026-12-01',repeat:{type:'daily'}}],
+  tasks:[{id:'past-series',name:'Старая серия',date:'2026-12-01',repeat:{type:'daily'},customField:'preserve-on-split'}],
   family:[{id:'past-projection',sourceTaskId:'past-series'}],
   lists:[],occurrences:{'past-series@2026-12-03':{done:true}},
 };
@@ -131,6 +134,8 @@ assert.equal(pastSeriesDb.tasks.length,2,'ending an existing series preserves it
 assert.equal(pastSeriesDb.tasks[0].repeat.end,'2026-12-05','the old series ends yesterday');
 assert.equal(pastSeriesDb.tasks[1].id,'generated-id');
 assert.equal(pastSeriesDb.tasks[1].date,'2026-12-08');
+assert.equal(pastSeriesDb.tasks[1].customField,'preserve-on-split','splitting a series preserves unknown task metadata');
+assert.equal(pastSeriesDb.tasks[1].repeat,undefined,'the split task remains non-repeating when the form disables repetition');
 assert.equal(pastSeriesDb.occurrences['past-series@2026-12-03'].done,true,'past occurrence data is retained');
 assert.equal(pastSeriesDb.family.length,0);
 
@@ -147,7 +152,7 @@ assert.equal((await cancel.controller.saveTask({id:'cancel',date:'2026-12-06'}))
 assert.equal(cancelDb.tasks[0].id,'cancel');
 assert.equal(cancel.persisted,0);
 const movedOneOffDb={
-  tasks:[{id:'moved-one-off',name:'До переноса',date:'2026-12-06',time:'08:00',duration:30,endTime:'08:30',note:'Старая заметка'}],
+  tasks:[{id:'moved-one-off',name:'До переноса',date:'2026-12-06',time:'08:00',duration:30,endTime:'08:30',note:'Старая заметка',freeOrder:4,customField:'keep-task-meta'}],
   family:[],lists:[],occurrences:{
     'moved-one-off@2026-12-06':{movedTo:'2026-12-10',movedFrom:true,time:'10:00',endTime:'10:30',done:true,doneAt:'2026-12-06T10:30:00',note:'Старая заметка',customField:'keep'}
   },
@@ -156,6 +161,8 @@ const movedOneOffEdit=harness(movedOneOffDb,{editing:'moved-one-off',occurrenceD
 const movedOneOffValues={id:'moved-one-off',name:'После переноса',date:'2026-12-10',time:'11:00',duration:45,endTime:'11:45',note:'Новая заметка',shared:false};
 assert.equal((await movedOneOffEdit.controller.saveTask(movedOneOffValues)).status,'saved');
 assert.equal(movedOneOffDb.tasks[0].date,'2026-12-06','editing a moved one-off keeps its source occurrence date in the series record');
+assert.equal(movedOneOffDb.tasks[0].freeOrder,4,'editing a moved one-off preserves its source ordering metadata');
+assert.equal(movedOneOffDb.tasks[0].customField,'keep-task-meta','editing a moved one-off preserves unknown task metadata');
 assert.equal(movedOneOffDb.occurrences['moved-one-off@2026-12-06'].movedTo,'2026-12-10');
 assert.equal(movedOneOffDb.occurrences['moved-one-off@2026-12-06'].time,'11:00');
 assert.equal(movedOneOffDb.occurrences['moved-one-off@2026-12-06'].done,true,'editing preserves completion stored on the moved occurrence');
