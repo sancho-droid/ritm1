@@ -1,7 +1,8 @@
+import { isValidDateKey } from '../calendar/date-utils.js?v=20261202-2';
 // Рендер семейного календаря. Изменения состояния остаются в общем объекте приложения.
 export function getSortedFamilyEvents(family = []) {
   const sortKey = event => {
-    const date = typeof event?.date === 'string' ? event.date : '';
+    const date = isValidDateKey(event?.date) ? event.date : '';
     const time = typeof event?.time === 'string' ? event.time : '';
     return date + time;
   };
@@ -9,7 +10,7 @@ export function getSortedFamilyEvents(family = []) {
 }
 
 export function formatFamilyDate(value, labelDate) {
-  if (typeof value !== 'string' || !value.trim()) return 'Дата не указана';
+  if (!isValidDateKey(value)) return 'Дата не указана';
   const date = new Date(value + 'T12:00:00');
   if (!Number.isFinite(date.getTime())) return 'Дата не указана';
   return labelDate(date);
