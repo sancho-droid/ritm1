@@ -1,3 +1,8 @@
+function isRecurringTask(task){
+  const type=task?.repeat?.type;
+  return ['daily','weekly','monthly','yearly','interval'].includes(type);
+}
+
 /** Single-task and recurring-task deletion policies over the existing state shape. */
 export function createTaskDeletionController(deps){
   const {
@@ -18,7 +23,7 @@ export function createTaskDeletionController(deps){
   function askDelete(item){
     setDeletingTask(item);
     const db=getDb(),series=item.seriesId?db.tasks.find(task=>task.id===item.seriesId):null;
-    if(series?.repeat&&series.repeat.type!=='none'){
+    if(isRecurringTask(series)){
       chooseDeleteScope().then(scope=>{if(scope)deleteRepeatScope(item,scope)});
     }else deleteSingleTask(item);
   }
