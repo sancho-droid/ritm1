@@ -15,7 +15,8 @@ assert.equal(validState({...validFixture,occurrences:[]}),false,'occurrence map 
 assert.equal(validState({...validFixture,occurrences:{'task-1@2026-12-03':'bad'}}),false,'occurrence entries must be records');
 assert.equal(validState({...validFixture,categoryColors:'blue'}),false,'category colors must be a record');
 assert.equal(validState({...validFixture,categories:[null]}),false,'categories must contain strings');
-assert.equal(validState({...validFixture,diary:[false]}),false,'known optional record collections reject malformed entries');
+assert.equal(validState({...validFixture,diary:[false]}),true,'malformed optional legacy records do not invalidate the entire saved state');
+for(const key of ['shelf','diary','habits','childTasks','childMoney'])assert.equal(validState({...validFixture,[key]:[null,false,'legacy']}),true,`${key} retains malformed legacy entries without blocking boot`);
 
 const source={
   tasks:[{id:'task-1',name:'Existing task',date:'2026-12-02',category:'Новая категория'}],
@@ -34,4 +35,7 @@ assert.equal(normalized.occurrences,source.occurrences,'occurrence records are p
 assert.deepEqual(normalized.customField,{keep:true},'unknown persisted fields survive normalization');
 for(const key of ['shelf','diary','habits','childTasks','childMoney'])assert.deepEqual(normalized[key],[],`${key} receives an empty default only when absent`);
 assert.equal(normalized.childGoal,null,'missing child goal defaults to null');
+const legacyOptional={...validFixture,diary:[null,{date:'broken'}],habits:['legacy'],childTasks:[null],childMoney:[false]};
+const normalizedLegacy=normalizeState(legacyOptional);
+for(const key of ['diary','habits','childTasks','childMoney'])assert.equal(normalizedLegacy[key],legacyOptional[key],`${key} keeps the original collection and malformed records untouched`);
 console.log('state normalizer: persisted shape, optional defaults and custom fields assertions passed');
