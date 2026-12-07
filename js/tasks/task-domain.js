@@ -2,7 +2,7 @@
 export function createTaskDomain({getDb,key,dateObj}){
   function occurrenceKey(taskId,date){return taskId+'@'+date}
   function isValidDateKey(value){
-    if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
     const [year,month,day]=value.split('-').map(Number),parsed=new Date(year,month-1,day);
     return parsed.getFullYear()===year&&parsed.getMonth()===month-1&&parsed.getDate()===day;
   }
