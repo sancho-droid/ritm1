@@ -40,21 +40,22 @@ assert.equal(create.closed,1);
 
 const editDb={
   tasks:[{id:'edit',name:'До',date:'2026-12-06'}],
-  family:[{id:'projection',sourceTaskId:'edit'},{id:'keep',sourceTaskId:'other'}],
+  family:[null,false,{id:'projection',sourceTaskId:'edit'},{id:'keep',sourceTaskId:'other'}],
   lists:[],occurrences:{},
 };
 const edit=harness(editDb,{editing:'edit'});
 const edited={id:'edit',name:'После',date:'2026-12-08',shared:false};
 assert.deepEqual(await edit.controller.saveTask(edited),{status:'saved'});
 assert.equal(editDb.tasks[0],edited);
-assert.deepEqual(editDb.family.map(item=>item.id),['keep'],'unsharing removes only the linked family projection');
+assert.deepEqual(editDb.family,[null,false,{id:'keep',sourceTaskId:'other'}],'unsharing removes only the linked projection and preserves malformed legacy family records');
 
-const shareDb={tasks:[],family:[],lists:[],occurrences:{}};
+const shareDb={tasks:[],family:[null,false],lists:[],occurrences:{}};
 const share=harness(shareDb);
 const shared={id:'shared',name:'Событие',date:'2026-12-07',time:'11:00',endTime:'12:00',shared:true};
 await share.controller.saveTask(shared);
-assert.equal(shareDb.family[0].sourceTaskId,'shared');
-assert.equal(shareDb.family[0].endTime,'12:00');
+assert.deepEqual(shareDb.family.slice(0,2),[null,false],'sharing a task preserves malformed legacy family records');
+assert.equal(shareDb.family[2].sourceTaskId,'shared');
+assert.equal(shareDb.family[2].endTime,'12:00');
 
 const conflictDb={tasks:[],family:[],lists:[],occurrences:{}};
 const conflict=harness(conflictDb,{conflicts:[{task:{id:'collision'},date:'2026-12-06'}]});
@@ -80,7 +81,7 @@ assert.equal(repeatDb.family.length,1,'editing one occurrence does not remove th
 
 const truncateDb={
   tasks:[{id:'future-series',name:'Серия',date:'2026-12-08',repeat:{type:'daily'}}],
-  family:[{id:'linked',sourceTaskId:'future-series'}],
+  family:[null,false,{id:'linked',sourceTaskId:'future-series'}],
   lists:[],occurrences:{'future-series@2026-12-09':{done:true}},
 };
 const truncate=harness(truncateDb,{editing:'future-series',occurrenceDate:'2026-12-09',scope:'3'});
@@ -90,7 +91,7 @@ assert.equal(truncateDb.tasks.length,1);
 assert.equal(truncateDb.tasks[0].id,'generated-id');
 assert.equal(truncateDb.tasks[0].date,'2026-12-09');
 assert.equal(truncateDb.tasks[0].done,false);
-assert.equal(truncateDb.family.length,0);
+assert.deepEqual(truncateDb.family,[null,false],'ending a series removes only its valid family projection');
 assert.deepEqual(truncateDb.occurrences,{});
 assert.equal(truncate.persisted,1);
 
