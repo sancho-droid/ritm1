@@ -26,7 +26,10 @@ assert.match(app,/function persist\(\)\{return storageLifecycle\.persist\(\)\}/,
 assert.match(app,/if\(!validState\(v\)\)throw Error\('Резервная копия содержит некорректную структуру данных\.'\)/,'backup imports use the same nested state validation as IndexedDB reads');
 assert.match(app,/function openTask\(/,'task editor remains in the protected coordination layer');
 assert.match(app,/createTaskSaveController\(/,'task save transitions are delegated to the Tasks module');
-assert.match(readFileSync('js/ui/task-form-submit.js','utf8'),/taskSaveController\.saveTask\(task,\{allowOverlap\}\)/,'UI form submit delegates persistence transitions to the Tasks module');
+const taskFormSubmit=readFileSync('js/ui/task-form-submit.js','utf8');
+assert.match(taskFormSubmit,/taskSaveController\.saveTask\(task,\{allowOverlap\}\)/,'UI form submit delegates persistence transitions to the Tasks module');
+assert.match(taskFormSubmit,/if\(submitting\)return/,'duplicate form submissions are blocked while an asynchronous save is pending');
+assert.match(taskFormSubmit,/finally\{\s*submitting=false/,'the submission lock is always released after success or failure');
 assert.match(app,/createTaskMoveController\(/,'drag and calendar move transitions are delegated to the Tasks module');
 assert.match(app,/taskMoveController\.moveTaskToDate\(movingTask,moveSelectedDate/,'calendar move form delegates state changes to the Tasks module');
 assert.match(readFileSync('js/tasks/task-save-controller.js','utf8'),/if\(editing&&!old\)return \{status:'missing-task'\}/,'stale task editors fail closed instead of silently dropping a save');
