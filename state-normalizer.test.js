@@ -8,8 +8,8 @@ assert.equal(validState({tasks:[],family:[]}),false,'missing required collection
 assert.equal(validState({...validFixture,tasks:[null]}),false,'null task records are rejected');
 assert.equal(validState({...validFixture,tasks:['task']}),false,'primitive task records are rejected');
 assert.equal(validState({...validFixture,family:[null,false,[]]}),true,'malformed family events do not invalidate the persisted state');
-assert.equal(validState({...validFixture,lists:[{name:'List'}]}),false,'lists without an items collection are rejected');
-assert.equal(validState({...validFixture,lists:[{name:'List',items:[null,false,'legacy']}]}),true,'malformed list items do not invalidate the persisted state');
+assert.equal(validState({...validFixture,lists:[{name:'List'}]}),true,'legacy lists without an items collection do not block startup');
+assert.equal(validState({...validFixture,lists:[null,false,{name:'List',items:[null,false,'legacy']},{name:'Broken items',items:'legacy'}]}),true,'malformed list records and items do not invalidate the persisted state');
 assert.equal(validState({...validFixture,lists:[{name:'List',items:[{id:'item-1'}]}]}),true,'well-formed list records are accepted');
 assert.equal(validState({...validFixture,occurrences:[]}),false,'occurrence map must be a record');
 assert.equal(validState({...validFixture,occurrences:{'task-1@2026-12-03':'bad'}}),false,'occurrence entries must be records');
@@ -35,7 +35,7 @@ assert.equal(normalized.occurrences,source.occurrences,'occurrence records are p
 assert.deepEqual(normalized.customField,{keep:true},'unknown persisted fields survive normalization');
 for(const key of ['shelf','diary','habits','childTasks','childMoney'])assert.deepEqual(normalized[key],[],`${key} receives an empty default only when absent`);
 assert.equal(normalized.childGoal,null,'missing child goal defaults to null');
-const legacyOptional={...validFixture,family:[null,false],lists:[{name:'List',items:[null,false]}],diary:[null,{date:'broken'}],habits:['legacy'],childTasks:[null],childMoney:[false]};
+const legacyOptional={...validFixture,family:[null,false],lists:[null,false,{name:'List',items:[null,false]},{name:'Broken items',items:'legacy'}],diary:[null,{date:'broken'}],habits:['legacy'],childTasks:[null],childMoney:[false]};
 const normalizedLegacy=normalizeState(legacyOptional);
 for(const key of ['family','lists','diary','habits','childTasks','childMoney'])assert.equal(normalizedLegacy[key],legacyOptional[key],`${key} keeps the original collection and malformed records untouched`);
 console.log('state normalizer: persisted shape, optional defaults and custom fields assertions passed');
