@@ -68,7 +68,7 @@ assert.equal(cleared.name,'','an explicitly cleared occurrence name must not fal
 assert.equal(cleared.note,'','an explicitly cleared occurrence note must not fall back to the series note');
 assert.equal(cleared.icon,'','an explicitly cleared occurrence icon must not fall back to the series icon');
 assert.equal(cleared.category,'','an explicit category override is retained even when empty');
-const clearedMoved=emptyOverrideDomain.tasksForDate('2026-12-02').find(item=>item.seriesId==='clear-moved');
+const clearedMoved=emptyOverrideDomain.tasksForDate('2026-12-02').find(item=>item.seriesId==='clear-moved'&&item.occurrenceDate==='2026-12-01');
 assert.equal(clearedMoved.note,'','moved occurrence projection respects an explicitly cleared note');
 assert.equal(clearedMoved.icon,'','moved occurrence projection respects an explicitly cleared icon');
 console.log('task domain: explicit empty occurrence field overrides passed');
