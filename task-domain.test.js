@@ -34,6 +34,9 @@ assert.equal(domain.occursOn({id:'missing-date',repeat:{type:'daily'}},'2026-12-
 assert.equal(domain.occursOn({id:'bad-date',date:'2026-02-30',repeat:{type:'daily'}},'2026-12-02'),false,'invalid calendar dates are not treated as recurring tasks');
 assert.equal(domain.occursOn({id:'bad-weekdays',date:'2026-12-01',repeat:{type:'weekly',weekdays:{monday:true}}},'2026-12-02'),false,'malformed weekly weekday data falls back to the original date without throwing');
 assert.equal(domain.occursOn({id:'bad-weekdays-base',date:'2026-12-02',repeat:{type:'weekly',weekdays:{monday:true}}},'2026-12-02'),true,'malformed weekly data does not hide the original task date');
+assert.equal(domain.occursOn({id:'empty-weekdays',date:'2026-12-02',repeat:{type:'weekly',weekdays:[]}},'2026-12-02'),true,'empty weekly weekdays preserve the original task date');
+assert.equal(domain.occursOn({id:'empty-weekdays-later',date:'2026-12-02',repeat:{type:'weekly',weekdays:[]}},'2026-12-09'),false,'empty weekly weekdays do not create phantom future occurrences');
+assert.equal(domain.occursOn({id:'invalid-weekdays',date:'2026-12-02',repeat:{type:'weekly',weekdays:[8,-1,'monday']}},'2026-12-02'),true,'invalid weekday values preserve the original task date');
 assert.equal(domain.occursOn({id:'bad-interval',date:'2026-12-01',repeat:{type:'interval',every:-4}},'2026-12-03'),true,'invalid interval values safely use the established two-day default');
 assert.equal(domain.occursOn({id:'bad-end',date:'2026-12-01',repeat:{type:'daily',end:'not-a-date'}},'2026-12-03'),false,'a malformed repeat end cannot silently create an unbounded recurrence');
 assert.equal(domain.occursOn({id:'bad-end-base',date:'2026-12-01',repeat:{type:'daily',end:'not-a-date'}},'2026-12-01'),true,'a malformed repeat end keeps the original task visible');
