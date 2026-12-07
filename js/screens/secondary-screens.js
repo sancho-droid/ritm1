@@ -1,4 +1,4 @@
-import { isValidDateKey } from '../calendar/date-utils.js';
+import { isValidDateKey } from '../calendar/date-utils.js?v=20261202-2';
 export function safeDateSortKey(value){if(typeof value!=='string'||!isValidDateKey(value.slice(0,10)))return '';const date=new Date(value.length===10?value+'T12:00:00':value);return Number.isFinite(date.getTime())?value:''}
 export function formatSafeDate(value,options={day:'numeric',month:'short'}){if(typeof value!=='string'||!isValidDateKey(value.slice(0,10)))return 'Дата не указана';const date=new Date(value.length===10?value+'T12:00:00':value);if(!Number.isFinite(date.getTime()))return 'Дата не указана';return new Intl.DateTimeFormat('ru-RU',options).format(date)}
 export function safeHabitDates(value){return Array.isArray(value)?value.filter(date=>typeof date==='string'):[]}
