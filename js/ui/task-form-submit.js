@@ -6,9 +6,20 @@ export function createTaskFormSubmitController(deps){
     taskSaveController,showTaskSaveConflict,alertUser,createId,
   }=deps;
   let allowOverlapOnce=false;
+  let submitting=false;
 
   async function submit(event){
     event.preventDefault();
+    if(submitting)return;
+    submitting=true;
+    try{
+      await submitTask(event);
+    }finally{
+      submitting=false;
+    }
+  }
+
+  async function submitTask(event){
     if(!formatClockInput($('#taskTime'))||!formatClockInput($('#taskEndTime'))||!formatDurationInput($('#taskDurationPicker'))){
       alertUser('Введи длительность как 35 минут, 4 часа или 03:00.');
       return;
