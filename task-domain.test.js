@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createDateUtils } from './js/calendar/date-utils.js';
-import { createTaskDomain } from './js/tasks/task-domain.js';
+import { createTaskDomain, createTaskOccurrenceEditor } from './js/tasks/task-domain.js';
 const today=new Date(2026,11,2),{dateObj,addDays}=createDateUtils(()=>today);
 const db={
   tasks:[
@@ -56,3 +56,30 @@ assert.equal(bulkItems.length,300,'all moved occurrences are projected exactly o
 assert.equal(new Set(bulkItems.map(item=>item.seriesId+'@'+item.occurrenceDate)).size,300,'moved occurrence identity remains unique');
 assert.equal(bulkItems[299].seriesId,'bulk-299','the original occurrence iteration order is preserved');
 console.log('task domain: bulk moved-occurrence projection passed');
+
+
+const occurrenceDb={
+  tasks:[],
+  occurrences:{
+    'series@2026-12-01':{done:true,customField:'keep'},
+    'series@2026-12-02':{skipped:true,customField:'skip'},
+  },
+};
+const occurrenceEditor=createTaskOccurrenceEditor({
+  getDb:()=>occurrenceDb,key:value=>typeof value==='string'?value:`${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,'0')}-${String(value.getDate()).padStart(2,'0')}`,
+  dateObj,addDays,occursOn:domain.occursOn,
+  occurrenceKey:(id,date)=>id+'@'+date,
+});
+const series={id:'series',date:'2026-12-01',repeat:{type:'daily'},name:'Исходная',time:'08:00',duration:30};
+occurrenceEditor.preservePastOccurrences(series,'2026-12-03');
+assert.deepEqual(occurrenceDb.occurrences['series@2026-12-01'],{
+  name:'Исходная',time:'08:00',endTime:'',duration:30,scheduleMode:'fixed',
+  category:'Личное',icon:'',note:'',done:true,customField:'keep',preserved:true,
+},'past snapshot preserves completion and unknown occurrence metadata');
+assert.equal(occurrenceDb.occurrences['series@2026-12-02'].skipped,true,'skipped occurrences remain untouched');
+assert.equal(occurrenceDb.occurrences['series@2026-12-03'].preserved,true);
+occurrenceEditor.applyOccurrenceEdit(series,'2026-12-01',{name:'Изменено',time:'10:00',category:'Работа'});
+assert.equal(occurrenceDb.occurrences['series@2026-12-01'].name,'Изменено');
+assert.equal(occurrenceDb.occurrences['series@2026-12-01'].time,'10:00');
+assert.equal(occurrenceDb.occurrences['series@2026-12-01'].customField,'keep','editing preserves unknown occurrence metadata');
+assert.equal(occurrenceDb.occurrences['series@2026-12-01'].preserved,true,'editing keeps the preserved-history flag');

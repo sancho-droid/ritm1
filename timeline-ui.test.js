@@ -28,6 +28,7 @@ const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8') + re
 const dayScreen = readFileSync(new URL('./js/screens/day-screen.js', import.meta.url), 'utf8');
 const dragController = readFileSync(new URL('./js/tasks/task-drag.js', import.meta.url), 'utf8');
 const taskDeletion = readFileSync(new URL('./js/tasks/task-deletion.js', import.meta.url), 'utf8');
+const taskMoveController = readFileSync(new URL('./js/tasks/task-move-controller.js', import.meta.url), 'utf8');
 const serviceWorker = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
 const timeBeadController = readFileSync(new URL('./js/timeline/current-time-bead.js', import.meta.url), 'utf8');
 assert.match(html, /const seed=\{tasks:\[\],family:\[\],lists:\[\]\}/, 'a fresh install starts with empty personal and family lists, not demo records');
@@ -161,7 +162,7 @@ assert.match(html,/now\.getSeconds\(\) \/ 60/, 'live current-time bead retains s
 assert.doesNotMatch(dragController,/Math\.round\(minute\)\)/, 'drag preview no longer uses one-minute precision');
 assert.match(dragController,/marker\.textContent = state\.task\.time \|\| '00:00'/, 'undated tasks start with a measurable clock-shaped bead so its colon can align to the live time axis');
 assert.match(html,/function commitDraggedTaskWithoutTime\(task\)/, 'timed tasks have a dedicated path back to the undated list');
-assert.match(html,/original\.time='';original\.endTime=''/, 'returning a task to the undated list clears its start and end while retaining its duration');
+assert.match(taskMoveController,/original\.time='';\s*original\.endTime=''/, 'returning a task to the undated list clears its start and end while retaining its duration');
 assert.match(dragController,/state\.dropToUnscheduled = true/, 'dragging a timed task over the undated list activates the return drop target');
 assert.match(dragController,/onDropToUnscheduled\?\.\(state\.task\)/, 'dropping a timed task in the undated list clears its scheduled time');
 assert.match(dragController,/zone\.className = 'unscheduled-list unscheduled-drop-zone'/, 'an empty undated list receives a temporary visible drop target during drag');

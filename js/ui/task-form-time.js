@@ -65,7 +65,29 @@ export function createTaskFormTimeController({$,document,TimeEngine,parseClockIn
     });
   }
 
+  function bindTimingFields({maskClockDigits,formatClockInput,EventCtor=Event}){
+    ['taskTime','taskEndTime','taskDurationPicker'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+      const field=$('#'+id);
+      if(id==='taskDurationPicker'){
+        if(Number.isFinite(TimeEngine.parseDurationInput(field.value)))updateTaskTiming('duration');
+        else syncDurationPreset();
+      }else{
+        maskClockDigits(field);
+        if(Number.isFinite(parseClockInput(field.value)))updateTaskTiming(id==='taskTime'?'start':'end');
+      }
+    }));
+    $('#taskTime').onchange=()=>{if(!formatClockInput($('#taskTime')))return;updateTaskTiming('start')};
+    $('#taskEndTime').onchange=()=>{if(!formatClockInput($('#taskEndTime')))return;updateTaskTiming('end')};
+    $('#taskDurationPicker').onchange=()=>{if(!formatDurationInput($('#taskDurationPicker')))return;updateTaskTiming('duration');syncDurationPreset()};
+    document.querySelectorAll('[data-clear-time]').forEach(button=>button.onclick=()=>{
+      const field=$('#'+button.dataset.clearTime);
+      field.value='';
+      if(field.id==='taskDurationPicker')setDurationCustomOpen(false);
+      field.dispatchEvent(new EventCtor('input',{bubbles:true}));
+    });
+  }
+
   function setDurationCustomOpen(value){durationCustomOpen=!!value}
   function getDurationCustomOpen(){return durationCustomOpen}
-  return {readDuration,formatDurationInput,updateTaskTiming,syncDurationPreset,bindDurationPresetControls,setDurationCustomOpen,getDurationCustomOpen};
+  return {readDuration,formatDurationInput,updateTaskTiming,syncDurationPreset,bindDurationPresetControls,bindTimingFields,setDurationCustomOpen,getDurationCustomOpen};
 }

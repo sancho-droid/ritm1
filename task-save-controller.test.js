@@ -129,6 +129,13 @@ assert.equal(pastSeriesDb.tasks[1].date,'2026-12-08');
 assert.equal(pastSeriesDb.occurrences['past-series@2026-12-03'].done,true,'past occurrence data is retained');
 assert.equal(pastSeriesDb.family.length,0);
 
+const missingDb={tasks:[],family:[],lists:[],occurrences:{}};
+const missing=harness(missingDb,{editing:'deleted-task'});
+assert.equal((await missing.controller.saveTask({id:'deleted-task',name:'Не должна воскреснуть',date:'2026-12-06'})).status,'missing-task');
+assert.equal(missingDb.tasks.length,0,'saving a stale editor never silently loses or recreates a deleted task');
+assert.equal(missing.persisted,0);
+assert.equal(missing.closed,0);
+
 const cancelDb={tasks:[{id:'cancel',repeat:{type:'daily'}}],family:[],lists:[],occurrences:{}};
 const cancel=harness(cancelDb,{editing:'cancel',occurrenceDate:'2026-12-06',scope:null});
 assert.equal((await cancel.controller.saveTask({id:'cancel',date:'2026-12-06'})).status,'cancelled');

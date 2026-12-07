@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readLocalState } from './js/storage/indexed-db.js';
+import { openLocalDB, readLocalState } from './js/storage/indexed-db.js';
 
 const originalIndexedDB=globalThis.indexedDB;
 
@@ -53,6 +53,39 @@ try{
   const getUndefinedClosed=installFakeIndexedDB(undefined);
   assert.equal(await readLocalState(),null,'an absent IndexedDB key remains null');
   assert.equal(getUndefinedClosed(),1);
+
+  let blockedRequest,lateConnectionClosed=0;
+  globalThis.indexedDB={
+    open(name,version){
+      assert.equal(name,'ritm-local');
+      assert.equal(version,1);
+      blockedRequest={};
+      queueMicrotask(()=>blockedRequest.onblocked?.());
+      return blockedRequest;
+    },
+  };
+  const blockedOpen=openLocalDB();
+  await assert.rejects(blockedOpen,/Открытие базы заблокировано/);
+  blockedRequest.result={
+    objectStoreNames:{contains:name=>name==='app'},
+    close(){lateConnectionClosed++},
+  };
+  blockedRequest.onsuccess();
+  assert.equal(lateConnectionClosed,1,'a connection that opens after an onblocked rejection is immediately closed');
+
+  let missingStoreClosed=0;
+  globalThis.indexedDB={
+    open(){
+      const request={};
+      queueMicrotask(()=>{
+        request.result={objectStoreNames:{contains:()=>false},close(){missingStoreClosed++}};
+        request.onsuccess?.();
+      });
+      return request;
+    },
+  };
+  await assert.rejects(openLocalDB(),/отсутствует хранилище app/);
+  assert.equal(missingStoreClosed,1,'an incompatible database connection is closed before rejection');
 }finally{
   if(originalIndexedDB===undefined)delete globalThis.indexedDB;
   else globalThis.indexedDB=originalIndexedDB;
