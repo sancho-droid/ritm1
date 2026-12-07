@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { normalizeState, validState } from './js/storage/state-normalizer.js';
+import { createSecondaryScreenRenderers } from './js/screens/secondary-screens.js';
+
+class FakeElement {
+  constructor(tag='div'){this.tagName=tag;this.children=[];this.style={};this.attributes={};this.className='';this.textContent='';this.innerHTML='';}
+  replaceChildren(...children){this.children=[...children];}
+  append(...children){this.children.push(...children);}
+  setAttribute(name,value){this.attributes[name]=value;}
+}
+const selectors=['#lists','#shelfItems','#diaryEntries','#habitItems','#childTasks','#childBalance','#childGoalTitle','#childGoalProgress','#childGoalBar','#childTaskCount','#childMoneyLog'];
+const roots=Object.fromEntries(selectors.map(selector=>[selector,new FakeElement()]));
+globalThis.document={
+  querySelector(selector){return roots[selector]||null;},
+  createElement(tag){return new FakeElement(tag);}
+};
+
+const state={
+  tasks:[],family:[null,false,{id:'family-1',name:'Event',date:'2026-02-31'}],lists:[{id:'list-1',name:'List',items:[null,false,{id:'item-1',name:'Valid item'}]}],
+  shelf:[null,false,{id:'shelf-1',name:'Valid shelf item'}],
+  diary:[null,false,{id:'diary-1',date:'broken',text:'Entry'}],
+  habits:[null,false,{id:'habit-1',name:'Walk',doneDates:'broken'}],
+  childTasks:[null,false,{id:'child-task-1',name:'Read',date:'broken'}],
+  childMoney:[null,false,{id:'money-1',kind:'in',amount:'broken',at:'broken'}],
+  childGoal:{name:'Goal',amount:'broken'}
+};
+assert.equal(validState(state),true,'malformed optional legacy records must not lock the entire application');
+const normalized=normalizeState(state);
+for(const key of ['family','lists','shelf','diary','habits','childTasks','childMoney']){
+  assert.equal(normalized[key],state[key],key+' keeps the exact original collection and records');
+}
+const screens=createSecondaryScreenRenderers({
+  getDb:()=>normalized,
+  persist:()=>{},
+  key:()=> '2026-12-07',
+  dateObj:value=>new Date(value+'T12:00:00')
+});
+assert.doesNotThrow(()=>screens.renderLists());
+assert.doesNotThrow(()=>screens.renderShelf());
+assert.doesNotThrow(()=>screens.renderDiary());
+assert.doesNotThrow(()=>screens.renderHabits());
+assert.doesNotThrow(()=>screens.renderChild());
+for(const key of ['shelf','diary','habits','childTasks','childMoney']){
+  assert.equal(normalized[key],state[key],key+' remains unchanged after rendering');
+}
+delete globalThis.document;
+console.log('secondary screens: malformed optional legacy records remain preserved and do not block boot or rendering');

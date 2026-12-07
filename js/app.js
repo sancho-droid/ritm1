@@ -97,7 +97,7 @@ $('#dragConflictChange').onclick=openDragTimeEditor;
 $('#dragConflictCancel').onclick=()=>{pendingDragMove=null;closeModal('dragConflictModal');closeModal('dragTimeModal')};
 $('#dragTimeForm').onsubmit=e=>{e.preventDefault();if(!pendingDragMove)return;const time=$('#dragTimeValue').value;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){alert('Выбери корректное время.');return}const {task,date}=pendingDragMove,conflicts=findTaskConflicts(task,date,time);if(conflicts.length){pendingDragMove.time=time;showDragConflict(task,date,time,conflicts);closeModal('dragTimeModal');return}commitDraggedTaskTime(task,date,time)};
 $('#dragTimeCancel').onclick=()=>{closeModal('dragTimeModal');if(pendingDragMove)showModal('dragConflictModal')};
-function isImportantTask(t){return String(t?.category||'').trim().toLocaleLowerCase('ru-RU')==='важное'}function hasImportantTaskOnDate(d){return tasksForDate(d).some(isImportantTask)}function countForDate(d){return tasksForDate(d).length+db.family.filter(x=>x.state==='active'&&!x.hidden&&!x.sourceTaskId&&x.date===key(d)).length}
+function isImportantTask(t){return String(t?.category||'').trim().toLocaleLowerCase('ru-RU')==='важное'}function hasImportantTaskOnDate(d){return tasksForDate(d).some(isImportantTask)}function countForDate(d){return tasksForDate(d).length+db.family.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.state==='active'&&!x.hidden&&!x.sourceTaskId&&x.date===key(d)).length}
 function renderCalendar(){$('#dayContent').classList.remove('hidden');}
 
 const {showModal,closeModal,chooseRepeatScope,chooseDeleteScope}=createModalController({getElement:id=>$('#'+id)});
@@ -202,7 +202,7 @@ $('#addBtn').onclick=()=>openTask();$('#taskDelete').onclick=()=>{if(!editing)re
 let moveSelectedDate=null,moveMonthDate=null,planningCalendarMode=false;
 
 function sameMovingOccurrence(a,b){if(movingTask?.seriesId)return a.seriesId===movingTask.seriesId&&a.occurrenceDate===movingTask.occurrenceDate;return !a.seriesId&&a.id===movingTask?.id}
-function tasksForMoveDate(date){const k=key(date),personal=tasksForDate(date),family=db.family.filter(x=>x.state==='active'&&!x.hidden&&!x.sourceTaskId&&x.date===k).map(x=>({id:'family-'+x.id,sourceId:x.id,isFamily:true,name:x.name,date:x.date,time:x.time,endTime:x.endTime||'',duration:0,scheduleMode:'fixed',category:'Семья',done:!!x.personalDone,note:'Семейное событие'}));return [...personal,...family]}
+function tasksForMoveDate(date){const k=key(date),personal=tasksForDate(date),family=db.family.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.state==='active'&&!x.hidden&&!x.sourceTaskId&&x.date===k).map(x=>({id:'family-'+x.id,sourceId:x.id,isFamily:true,name:x.name,date:x.date,time:x.time,endTime:x.endTime||'',duration:0,scheduleMode:'fixed',category:'Семья',done:!!x.personalDone,note:'Семейное событие'}));return [...personal,...family]}
 const {findTaskConflicts,findTaskConflict}=createTaskConflictDomain({key,dateObj,addDays,tasksForMoveDate,conflictInterval:TimeEngine.conflictInterval});
 function warnTaskConflict(task,date,time){const conflict=findTaskConflict(task,date,time);if(conflict)alert('Внимание: «'+task.name+'» пересекается по времени с задачей «'+conflict.task.name+'» ('+(conflict.task.time||'без времени')+'). Сохранение продолжится, но расписание будет пересекаться.')}
 const taskMoveController=createTaskMoveController({
