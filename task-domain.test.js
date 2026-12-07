@@ -35,6 +35,8 @@ assert.equal(domain.occursOn({id:'bad-date',date:'2026-02-30',repeat:{type:'dail
 assert.equal(domain.occursOn({id:'bad-weekdays',date:'2026-12-01',repeat:{type:'weekly',weekdays:{monday:true}}},'2026-12-02'),false,'malformed weekly weekday data falls back to the original date without throwing');
 assert.equal(domain.occursOn({id:'bad-weekdays-base',date:'2026-12-02',repeat:{type:'weekly',weekdays:{monday:true}}},'2026-12-02'),true,'malformed weekly data does not hide the original task date');
 assert.equal(domain.occursOn({id:'bad-interval',date:'2026-12-01',repeat:{type:'interval',every:-4}},'2026-12-03'),true,'invalid interval values safely use the established two-day default');
+assert.equal(domain.occursOn({id:'bad-end',date:'2026-12-01',repeat:{type:'daily',end:'not-a-date'}},'2026-12-03'),false,'a malformed repeat end cannot silently create an unbounded recurrence');
+assert.equal(domain.occursOn({id:'bad-end-base',date:'2026-12-01',repeat:{type:'daily',end:'not-a-date'}},'2026-12-01'),true,'a malformed repeat end keeps the original task visible');
 const items=domain.tasksForDate('2026-12-02');
 assert.equal(items.some(item=>item.seriesId==='daily'),false,'skipped occurrence is hidden');
 const once=items.find(item=>item.seriesId==='once');
