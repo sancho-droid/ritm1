@@ -169,6 +169,12 @@ assert.equal(missingOccurrenceDate.controller.moveTaskToDate({id:'dated-series',
 assert.deepEqual(missingOccurrenceDateDb.occurrences,{});
 assert.equal(missingOccurrenceDate.persisted.length,0);
 
+const malformedRepeatDb={tasks:[{id:'legacy-repeat',date:'2026-12-06',repeat:'daily',time:'08:00'}],family:[],lists:[],occurrences:{}};
+const malformedRepeat=harness(malformedRepeatDb);
+assert.equal(malformedRepeat.controller.commitDraggedTaskTime({id:'legacy-repeat@2026-12-06',seriesId:'legacy-repeat',occurrenceDate:'2026-12-06',repeat:'daily',time:'08:00'},'2026-12-06','09:00'),true,'malformed recurrence metadata is handled as a one-off task during drag-time changes');
+assert.equal(malformedRepeatDb.tasks[0].time,'09:00');
+assert.deepEqual(malformedRepeatDb.occurrences,{},'invalid recurrence metadata does not create an unnecessary occurrence record');
+
 const invalidDb={tasks:[{id:'plain',time:'09:00'}],family:[],lists:[],occurrences:{}};
 const invalid=harness(invalidDb);
 assert.equal(invalid.controller.commitDraggedTaskTime({id:'plain',time:'09:00'},'2026-12-06','bad'),false);
