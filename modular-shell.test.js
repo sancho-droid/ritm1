@@ -75,7 +75,7 @@ assert.match(taskDomain,/export function createTaskOccurrenceEditor/,'occurrence
 assert.match(sw,/\.\/js\/tasks\/task-move-controller\.js\?v=20261207-2/,'offline cache includes task move controller');
 assert.match(app,/createTaskFormSubmitController/,'application delegates task form submission');
 assert.match(taskFormSubmit,/export function createTaskFormSubmitController/,'task form submit flow is isolated');
-assert.match(sw,/\.\/js\/ui\/task-form-submit\.js\?v=20261206-1/,'offline cache includes task form submit module');
+assert.match(sw,/\.\/js\/ui\/task-form-submit\.js\?v=20261207-1/,'offline cache includes task form submit module');
 assert.match(app,/createDaySwipeController/,'application delegates day paging gestures');
 assert.match(daySwipe,/export function createDaySwipeController/,'day swipe gesture logic is isolated');
 assert.match(sw,/\.\/js\/ui\/day-swipe-controller\.js\?v=20261206-2/,'offline cache includes day swipe controller');
