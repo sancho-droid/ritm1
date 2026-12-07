@@ -20,7 +20,7 @@ export function createTaskSaveController(deps){
     const isSeriesEdit=!!(editing&&old?.repeat&&editingOccurrenceDate);
     const movedOneOffOccurrence=!!(
       editing&&old&&(!old.repeat||old.repeat.type==='none')&&editingOccurrenceDate&&
-      db.occurrences[occurrenceKey(old.id,editingOccurrenceDate)]?.movedTo
+      Object.prototype.hasOwnProperty.call(db.occurrences,occurrenceKey(old.id,editingOccurrenceDate))
     );
     const selectedOccurrence=editingOccurrenceDate||old?.date||task.date;
     const movedOccurrence=isSeriesEdit&&!!(
