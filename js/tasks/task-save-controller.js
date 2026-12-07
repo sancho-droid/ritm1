@@ -1,3 +1,9 @@
+function mergeTaskRecord(original,values,overrides={}){
+  const submitted={...values},merged={...original,...submitted,...overrides};
+  if(!Object.prototype.hasOwnProperty.call(submitted,'repeat'))delete merged.repeat;
+  return merged;
+}
+
 /** Applies task editor changes to the existing state without owning form or DOM concerns. */
 export function createTaskSaveController(deps){
   const {
@@ -43,7 +49,7 @@ export function createTaskSaveController(deps){
       const id=occurrenceKey(old.id,editingOccurrenceDate);
       const existing=db.occurrences[id]||{};
       const targetDate=task.date||existing.movedTo;
-      const updatedTask={...task,date:old.date};
+      const updatedTask=mergeTaskRecord(old,task,{date:old.date});
       db.tasks=db.tasks.map(item=>item.id===editing?updatedTask:item);
       applyOccurrenceEdit(old,editingOccurrenceDate,task);
       const occurrence=db.occurrences[id];
@@ -89,12 +95,15 @@ export function createTaskSaveController(deps){
         });
       }
       db.family=db.family.filter(item=>item?.sourceTaskId!==old.id);
-      task.id=createId();
-      task.date=selectedOccurrence<todayKey?todayKey:selectedOccurrence;
-      task.done=false;
+      const newTask=mergeTaskRecord(old,task,{
+        id:createId(),
+        date:selectedOccurrence<todayKey?todayKey:selectedOccurrence,
+        done:false,
+      });
+      Object.assign(task,newTask);
       db.tasks.push(task);
     }else if(editing){
-      db.tasks=db.tasks.map(item=>item.id===editing?task:item);
+      db.tasks=db.tasks.map(item=>item.id===editing?mergeTaskRecord(item,task):item);
     }else{
       db.tasks.push(task);
     }
