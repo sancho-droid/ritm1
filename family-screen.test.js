@@ -31,4 +31,21 @@ assert.equal(typeof renderer.render, 'function');
 latestDb = { family: [] };
 assert.equal(getSortedFamilyEvents(latestDb.family).length, 0, 'renderer receives latest state through getter');
 assert.equal(persistCalls, 0);
+class FakeNode {
+  constructor(){this.children=[];this.style={};this.textContent='';this.className='';this.disabled=false;this.onclick=null;this._innerHTML='';this.nodes={};}
+  set innerHTML(value){this._innerHTML=value;this.nodes={'.familytitle':new FakeNode(),'.state':new FakeNode(),'.toggle':new FakeNode(),'.familymeta': [new FakeNode(),new FakeNode() ],'.familyactions button:last-child':new FakeNode()};}
+  get innerHTML(){return this._innerHTML;}
+  querySelector(selector){return this.nodes[selector]||null;}
+  querySelectorAll(selector){return selector==='.familymeta'?(this.nodes['.familymeta']||[]):[];}
+  append(...items){this.children.push(...items);}
+  replaceChildren(...items){this.children=[...items];}
+}
+const familyRoot=new FakeNode(), familyCount=new FakeNode();
+globalThis.document={querySelector(selector){return selector==='#familyItems'?familyRoot:familyCount;},createElement(){return new FakeNode();}};
+latestDb={family:[null,false,[],{id:'partial',date:'broken',time:42,author:null,name:null,note:42},{id:'valid',name:'Семейное событие',date:'2026-12-01',time:'09:00',author:'Родитель'}]};
+assert.doesNotThrow(()=>renderer.render(),'family renderer safely skips malformed records and formats incomplete legacy records');
+assert.equal(familyRoot.children.length,2,'only valid object records are rendered');
+assert.equal(familyRoot.children[0].querySelector('.familytitle').textContent,'Событие без названия');
+assert.equal(familyRoot.children[0].nodes['.familymeta'][1].textContent,'Добавил(а): Автор не указан');
+delete globalThis.document;
 console.log('family screen: sorting, legacy-field safety, immutability and state binding passed');
