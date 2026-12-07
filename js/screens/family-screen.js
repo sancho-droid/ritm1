@@ -33,9 +33,9 @@ export function createFamilyScreenRenderer({ getDb, persist, labelDate }) {
         el.className = 'familyitem';
         const active = x.state === 'active';
         el.innerHTML = `<div class="familytop"><div><div class="familytitle"></div><div class="familymeta"></div><div class="familymeta"></div></div><span class="state"></span></div><div class="familyactions"><button class="toggle"></button><button class="smallbtn">Скрыть у меня</button></div>`;
-        el.querySelector('.familytitle').textContent = x.name;
-        el.querySelectorAll('.familymeta')[0].textContent = formatFamilyDate(x.date, labelDate) + (x.time ? ' · ' + x.time + (x.endTime && x.endTime !== x.time ? ' – ' + x.endTime : '') : '');
-        el.querySelectorAll('.familymeta')[1].textContent = 'Добавил(а): ' + x.author + (x.note ? ' · ' + x.note : '');
+        el.querySelector('.familytitle').textContent = typeof x.name === 'string' && x.name ? x.name : 'Событие без названия';
+        el.querySelectorAll('.familymeta')[0].textContent = formatFamilyDate(x.date, labelDate) + (typeof x.time === 'string' && x.time ? ' · ' + x.time + (typeof x.endTime === 'string' && x.endTime && x.endTime !== x.time ? ' – ' + x.endTime : '') : '');
+        el.querySelectorAll('.familymeta')[1].textContent = 'Добавил(а): ' + (typeof x.author === 'string' && x.author ? x.author : 'Автор не указан') + (typeof x.note === 'string' && x.note ? ' · ' + x.note : '');
         const badge = el.querySelector('.state');
         badge.className = 'state ' + (active ? 'active' : 'background');
         badge.textContent = active ? 'В моём плане' : 'Фоном';
