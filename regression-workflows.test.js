@@ -59,10 +59,9 @@ const move=createTaskMoveController({
   setPendingDragMove:()=>{},setSelected:value=>{selected=value},setMovingTask:()=>{},
   setPlanningCalendarMode:()=>{},closeModal:id=>closed.push(id),persist,
 });
-assert.equal(move.moveTaskToDate({
-  id:'series@2026-12-07',seriesId:'series',occurrenceDate:'2026-12-07',
-  displayDate:'2026-12-07',date:'2026-12-07',time:'09:00',duration:45,endTime:'09:45',
-},'2026-12-09','10:00'),true);
+const occurrenceToMove=domain.tasksForDate('2026-12-07').find(task=>task.seriesId==='series'&&task.occurrenceDate==='2026-12-07');
+assert.ok(occurrenceToMove,'the edited occurrence is projected with its original recurring-task metadata');
+assert.equal(move.moveTaskToDate(occurrenceToMove,'2026-12-09','10:00'),true);
 assert.deepEqual(db.occurrences['series@2026-12-07'],{
   name:'Обновлённая задача',time:'10:00',endTime:'10:45',duration:45,
   scheduleMode:'fixed',category:'Работа',icon:'',note:'изменение одного выполнения',
