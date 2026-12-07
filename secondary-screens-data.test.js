@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { safeDateSortValue, safeDateLabel, safeTimestampLabel, getHabitDoneDates, safeMoneyAmount } from './js/screens/secondary-screen-data.js';
+
+const formatter=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',year:'numeric'});
+const dateObj=value=>new Date(value+'T12:00:00');
+assert.equal(safeDateSortValue('2026-12-07'),'2026-12-07');
+assert.equal(safeDateSortValue(null),'');
+assert.notEqual(safeDateLabel('2026-12-07',dateObj,formatter),'Дата не указана');
+assert.equal(safeDateLabel('not-a-date',dateObj,formatter),'Дата не указана');
+assert.equal(safeDateLabel(null,dateObj,formatter),'Дата не указана');
+assert.notEqual(safeTimestampLabel('2026-12-07T10:00:00.000Z',formatter),'Дата не указана');
+assert.equal(safeTimestampLabel('not-a-date',formatter),'Дата не указана');
+assert.deepEqual(getHabitDoneDates({}),[]);
+assert.deepEqual(getHabitDoneDates({doneDates:['2026-12-07']}),['2026-12-07']);
+assert.equal(getHabitDoneDates({doneDates:'2026-12-07'}),null,'malformed history is marked unavailable instead of being overwritten');
+assert.equal(getHabitDoneDates({doneDates:[7]}),null);
+assert.equal(safeMoneyAmount('25'),25);
+assert.equal(safeMoneyAmount(0),0);
+assert.equal(safeMoneyAmount('not-money'),null);
+assert.equal(safeMoneyAmount(-5),null);
+console.log('secondary screen data safety: malformed legacy fields are displayed safely and preserved');
