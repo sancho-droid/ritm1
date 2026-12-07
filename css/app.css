@@ -770,7 +770,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   #dayView:not(.hidden)::after{
     content:"";
     position:absolute;
-    inset:auto 0 0;
+    inset:auto -13px 0;
     height:42px;
     z-index:10;
     pointer-events:none;
@@ -779,4 +779,5 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
       color-mix(in srgb,var(--panel) 72%,transparent) 58%,
       var(--panel) 100%);
   }
+  .quick-fab{z-index:12;}
 }
