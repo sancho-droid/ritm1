@@ -60,7 +60,7 @@ export function createQuickAddController(deps){
     const db=getDb();
     db.tasks.push(task);
     const shelfItemId=getQuickAddShelfItemId();
-    if(shelfItemId)db.shelf=(db.shelf||[]).filter(item=>item.id!==shelfItemId);
+    if(shelfItemId)db.shelf=(db.shelf||[]).filter(item=>item?.id!==shelfItemId);
     setSelected(dateObj(parsed.date));
     setQuickAddGap(null);
     setQuickAddShelfItemId(null);
