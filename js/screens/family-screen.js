@@ -22,7 +22,7 @@ export function createFamilyScreenRenderer({ getDb, persist, labelDate }) {
       const db = getDb();
       const root = document.querySelector('#familyItems');
       root.replaceChildren();
-      const items = getSortedFamilyEvents(db.family || []);
+      const items = getSortedFamilyEvents(db.family || []).filter(event => event && typeof event === 'object' && !Array.isArray(event));
       document.querySelector('#familyCount').textContent = items.length ? ' · ' + items.length : '';
       if (!items.length) {
         root.innerHTML = '<div class="empty">Пока нет семейных событий. Добавьте первое.</div>';
