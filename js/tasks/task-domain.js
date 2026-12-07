@@ -1,4 +1,12 @@
 // Task occurrence projection over the existing persisted state shape.
+function stringOccurrenceOverrides(occurrence){
+  const fields={};
+  for(const name of ['name','category','note','icon']){
+    if(typeof occurrence?.[name]==='string')fields[name]=occurrence[name];
+  }
+  return fields;
+}
+
 export function createTaskDomain({getDb,key,dateObj}){
   function occurrenceKey(taskId,date){return taskId+'@'+date}
   function isValidDateKey(value){
@@ -39,7 +47,7 @@ export function createTaskDomain({getDb,key,dateObj}){
       if(occurrence?.skipped)return;
       if(occursOn(task,dateString)||occurrence?.movedFrom||occurrence?.preserved){
         if(occurrence?.movedTo&&occurrence.movedTo!==dateString)return;
-        out.push({...task,...(occurrence?.name?{name:occurrence.name}:{}),...(occurrence?.category?{category:occurrence.category}:{}),...(occurrence?.note?{note:occurrence.note}:{}),...(occurrence?.icon?{icon:occurrence.icon}:{}),id:task.id+'@'+dateString,seriesId:task.id,occurrenceDate:dateString,displayDate:dateString,done:occurrence?.done??(!task.repeat||task.repeat.type==='none'?!!task.done:false),doneAt:occurrence?.doneAt??task.doneAt,actualTime:occurrence?.actualTime??task.actualTime,completionKind:occurrence?.completionKind??task.completionKind,freeOrder:occurrence?.freeOrder??task.freeOrder,plannedTime:occurrence?.plannedTime??task.plannedTime,plannedEndTime:occurrence?.plannedEndTime??task.plannedEndTime,plannedDuration:occurrence?.plannedDuration??task.plannedDuration,time:occurrence?.time??task.time,endTime:occurrence?.endTime??task.endTime,duration:occurrence?.duration??task.duration,scheduleMode:occurrence?.scheduleMode??task.scheduleMode??'fixed'});
+        out.push({...task,...stringOccurrenceOverrides(occurrence),id:task.id+'@'+dateString,seriesId:task.id,occurrenceDate:dateString,displayDate:dateString,done:occurrence?.done??(!task.repeat||task.repeat.type==='none'?!!task.done:false),doneAt:occurrence?.doneAt??task.doneAt,actualTime:occurrence?.actualTime??task.actualTime,completionKind:occurrence?.completionKind??task.completionKind,freeOrder:occurrence?.freeOrder??task.freeOrder,plannedTime:occurrence?.plannedTime??task.plannedTime,plannedEndTime:occurrence?.plannedEndTime??task.plannedEndTime,plannedDuration:occurrence?.plannedDuration??task.plannedDuration,time:occurrence?.time??task.time,endTime:occurrence?.endTime??task.endTime,duration:occurrence?.duration??task.duration,scheduleMode:occurrence?.scheduleMode??task.scheduleMode??'fixed'});
       }
     });
     const projectedOccurrences=new Set(out.map(item=>item.seriesId+'@'+item.occurrenceDate));
@@ -49,7 +57,7 @@ export function createTaskDomain({getDb,key,dateObj}){
         const occurrenceId=taskId+'@'+sourceDate;
         if(task&&!projectedOccurrences.has(occurrenceId)){
           projectedOccurrences.add(occurrenceId);
-          out.push({...task,id:taskId+'@'+sourceDate,seriesId:taskId,occurrenceDate:sourceDate,displayDate:dateString,done:!!occurrence.done,doneAt:occurrence.doneAt??task.doneAt,actualTime:occurrence.actualTime??task.actualTime,completionKind:occurrence.completionKind??task.completionKind,freeOrder:occurrence.freeOrder??task.freeOrder,plannedTime:occurrence.plannedTime??task.plannedTime,plannedEndTime:occurrence.plannedEndTime??task.plannedEndTime,plannedDuration:occurrence.plannedDuration??task.plannedDuration,time:occurrence.time??task.time,endTime:occurrence.endTime??task.endTime,duration:occurrence.duration??task.duration,...(occurrence.name?{name:occurrence.name}:{}),...(occurrence.category?{category:occurrence.category}:{}),...(occurrence.icon?{icon:occurrence.icon}:{}),...(occurrence.note?{note:occurrence.note}:{})});
+          out.push({...task,id:taskId+'@'+sourceDate,seriesId:taskId,occurrenceDate:sourceDate,displayDate:dateString,done:!!occurrence.done,doneAt:occurrence.doneAt??task.doneAt,actualTime:occurrence.actualTime??task.actualTime,completionKind:occurrence.completionKind??task.completionKind,freeOrder:occurrence.freeOrder??task.freeOrder,plannedTime:occurrence.plannedTime??task.plannedTime,plannedEndTime:occurrence.plannedEndTime??task.plannedEndTime,plannedDuration:occurrence.plannedDuration??task.plannedDuration,time:occurrence.time??task.time,endTime:occurrence.endTime??task.endTime,duration:occurrence.duration??task.duration,...stringOccurrenceOverrides(occurrence)});
         }
       }
     });
