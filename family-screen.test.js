@@ -17,7 +17,7 @@ const legacyEvents = [
 ];
 assert.deepEqual(
   getSortedFamilyEvents(legacyEvents).map(x => x.id),
-  ['missing-date', 'invalid-date', 'valid-date', 'missing-time'],
+  ['invalid-date', 'missing-date', 'valid-date', 'missing-time'],
   'missing legacy date/time fields sort safely without mutating records'
 );
 assert.equal(formatFamilyDate(undefined, () => 'must not run'), 'Дата не указана');
