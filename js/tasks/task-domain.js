@@ -1,19 +1,32 @@
 // Task occurrence projection over the existing persisted state shape.
 export function createTaskDomain({getDb,key,dateObj}){
   function occurrenceKey(taskId,date){return taskId+'@'+date}
+  function isValidDateKey(value){
+    if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;
+    const [year,month,day]=value.split('-').map(Number),parsed=new Date(year,month-1,day);
+    return parsed.getFullYear()===year&&parsed.getMonth()===month-1&&parsed.getDate()===day;
+  }
   function occursOn(task,date){
-    if(date<task.date)return false;
+    const taskDate=task?.date;
+    if(!isValidDateKey(taskDate)||!isValidDateKey(date)||date<taskDate)return false;
     const repeat=task.repeat;
-    if(!repeat||repeat.type==='none')return date===task.date;
-    if(repeat.end&&date>repeat.end)return false;
-    const start=dateObj(task.date),current=dateObj(date),days=Math.round((current-start)/86400000);
+    if(!repeat||repeat.type==='none')return date===taskDate;
+    if(isValidDateKey(repeat.end)&&date>repeat.end)return false;
+    const start=dateObj(taskDate),current=dateObj(date),days=Math.round((current-start)/86400000);
     if(days<0)return false;
     if(repeat.type==='daily')return true;
-    if(repeat.type==='weekly')return (repeat.weekdays||[]).includes(current.getDay());
+    if(repeat.type==='weekly'){
+      const weekdays=repeat.weekdays;
+      if(!Array.isArray(weekdays))return date===taskDate;
+      return weekdays.some(day=>Number.isInteger(day)&&day>=0&&day<=6&&day===current.getDay());
+    }
     if(repeat.type==='monthly'){const last=new Date(current.getFullYear(),current.getMonth()+1,0).getDate();return current.getDate()===Math.min(start.getDate(),last)}
     if(repeat.type==='yearly'){const last=new Date(current.getFullYear(),start.getMonth()+1,0).getDate();return current.getMonth()===start.getMonth()&&current.getDate()===Math.min(start.getDate(),last)}
-    if(repeat.type==='interval')return days%(repeat.every||2)===0;
-    return date===task.date;
+    if(repeat.type==='interval'){
+      const configured=Number(repeat.every),interval=Number.isInteger(configured)&&configured>0?configured:2;
+      return days%interval===0;
+    }
+    return date===taskDate;
   }
   function tasksForDate(date){
     const db=getDb(),dateString=key(date),out=[],taskById=new Map();
