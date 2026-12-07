@@ -9,7 +9,7 @@ export function createTaskDeletionController(deps){
     const db=getDb(),id=item.seriesId||item.id;
     db.tasks=db.tasks.filter(task=>task.id!==id);
     Object.keys(db.occurrences||{}).forEach(occurrence=>{if(occurrence.startsWith(id+'@'))delete db.occurrences[occurrence]});
-    db.family=db.family.filter(event=>event.sourceTaskId!==id);
+    db.family=db.family.filter(event=>event?.sourceTaskId!==id);
     setDeletingTask(null);
     if(item.fromEditor)closeModal('taskModal');
     persist();
@@ -57,7 +57,7 @@ export function createTaskDeletionController(deps){
           if(source>yesterday||value.movedTo>yesterday)db.occurrences[id]={...value,skipped:true,movedTo:null};
         }
       });
-      db.family=db.family.filter(event=>event.sourceTaskId!==task.id);
+      db.family=db.family.filter(event=>event?.sourceTaskId!==task.id);
     }
     setDeletingTask(null);
     if(item.fromEditor)closeModal('taskModal');
