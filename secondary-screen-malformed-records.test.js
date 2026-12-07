@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { normalizeState, validState } from './js/storage/state-normalizer.js';
-import { createSecondaryScreenRenderers } from './js/screens/secondary-screens.js';
+import { createSecondaryScreenRenderers, safeShelfItems } from './js/screens/secondary-screens.js';
 
 class FakeElement {
   constructor(tag='div'){this.tagName=tag;this.children=[];this.style={};this.attributes={};this.className='';this.textContent='';this.innerHTML='';}
@@ -25,6 +25,8 @@ const state={
   childGoal:{name:'Goal',amount:'broken'}
 };
 assert.equal(validState(state),true,'malformed optional legacy records must not lock the entire application');
+assert.deepEqual(safeShelfItems(state.shelf),[state.shelf[2]],'shelf picker receives only object records without mutating the stored collection');
+assert.equal(state.shelf.length,3,'safe shelf projection preserves malformed legacy entries in storage');
 const normalized=normalizeState(state);
 for(const key of ['family','lists','shelf','diary','habits','childTasks','childMoney']){
   assert.equal(normalized[key],state[key],key+' keeps the exact original collection and records');
