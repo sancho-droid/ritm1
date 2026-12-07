@@ -78,6 +78,10 @@ assert.equal(repeatDb.occurrences['series@2026-12-07'].name,'Изменённо�
 assert.equal(repeatDb.occurrences['series@2026-12-07'].movedFrom,true);
 assert.equal(repeatDb.occurrences['series@2026-12-07'].movedTo,'2026-12-10');
 assert.equal(repeatDb.family.length,1,'editing one occurrence does not remove the series family projection');
+const returnedOccurrence={...occurrenceEdit,date:'2026-12-07'};
+assert.equal((await single.controller.saveTask(returnedOccurrence)).status,'saved');
+assert.equal(repeatDb.occurrences['series@2026-12-07'].movedTo,undefined,'returning a moved recurring occurrence to its source date clears its move target');
+assert.equal(repeatDb.occurrences['series@2026-12-07'].movedFrom,undefined,'returning a moved recurring occurrence clears its moved-from marker');
 
 const truncateDb={
   tasks:[{id:'future-series',name:'Серия',date:'2026-12-08',repeat:{type:'daily'}}],
