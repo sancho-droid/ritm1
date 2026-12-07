@@ -18,4 +18,7 @@ let attempt=0;
 const resilient=createSerializedStateWriter(async value=>{attempt++;if(attempt===1)throw new Error('simulated IndexedDB failure');return value.version});
 await assert.rejects(resilient({version:1}),/simulated IndexedDB failure/);
 assert.equal(await resilient({version:2}),2,'failed write does not block later snapshots');
+const invalid=createSerializedStateWriter(async value=>value);
+await assert.rejects(invalid({value:1n}),/BigInt/,'snapshot serialization failures are reported asynchronously');
+assert.deepEqual(await invalid({version:3}),{version:3},'serialization failure does not poison later writes');
 console.log('serialized state writes: all assertions passed');

@@ -48,10 +48,16 @@ export function createStorageLifecycleController({
     }
     render();
     afterRender();
-    writeStateSnapshot(getDb()).catch(error=>{
+    const reportWriteError=error=>{
       logger.error('Не удалось сохранить снимок состояния Ритма:',error);
       alertUser('Не удалось сохранить изменения в локальную базу. Проверьте свободное место и обновите страницу.');
-    });
+    };
+    try{
+      Promise.resolve(writeStateSnapshot(getDb())).catch(reportWriteError);
+    }catch(error){
+      // A snapshot may fail before a Promise exists (for example JSON serialization).
+      reportWriteError(error);
+    }
   }
 
   return {bootStorage,persist};
