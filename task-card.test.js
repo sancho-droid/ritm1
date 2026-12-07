@@ -41,4 +41,12 @@ const familyCard=renderer({id:'family-1',sourceId:'family-1',isFamily:true,name:
 familyCard.querySelector('.check').onclick();
 assert.equal(db.family[2].personalDone,true,'family completion skips malformed legacy records while finding the matching event');
 assert.equal(persisted,2);
-console.log('task card renderer: structure, time range, completion and malformed family assertions passed');
+
+const malformedRepeatTask={id:'legacy-repeat',name:'Старое повторение',repeat:'daily',done:false};
+db.tasks.push(malformedRepeatTask);
+const malformedRepeatCard=renderer({...malformedRepeatTask,id:'legacy-repeat@2026-12-02',seriesId:'legacy-repeat',occurrenceDate:'2026-12-02'});
+malformedRepeatCard.querySelector('.check').onclick();
+assert.equal(malformedRepeatTask.done,true,'malformed recurrence metadata completes the original one-off task');
+assert.equal(db.occurrences['legacy-repeat@2026-12-02'],undefined,'invalid recurrence data does not create an occurrence completion record');
+assert.equal(persisted,3);
+console.log('task card renderer: structure, time range, completion and malformed legacy assertions passed');
