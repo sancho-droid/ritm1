@@ -37,6 +37,7 @@ assert.match(serviceWorker, /'\.\/time-engine\.js\?v=20261202-3'/, 'service work
 assert.match(html, /\.planner-date-sticky\{[^}]*background:linear-gradient\(to bottom/, 'the planner header uses a single continuous gradient instead of layered blur');
 assert.doesNotMatch(html, /\.planner-date-sticky::before\{|\.planner-date-sticky::after\{|backdrop-filter:blur\(/, 'the planner header has no extra blur layers or pseudo-element bands');
 assert.match(html, /#dayContent\{[^}]*isolation:isolate/, 'scroll content stays in a lower stacking context than the glass header');
+assert.match(html, /#dayView:not\(\.hidden\)::after\{[^}]*pointer-events:none;[^}]*background:linear-gradient\(to bottom/, 'the mobile schedule has a non-interactive bottom fade matching the fixed header treatment');
 assert.match(html, /\.week-day\{[^}]*background:var\(--panel2\)/, 'weekday buttons retain their own opaque surfaces above the glass backdrop');
 assert.match(html, /\.timed-schedule-list \.task\{grid-template-columns:52px minmax\(0,1fr\) auto\}/);
 assert.match(html, /\.timed-schedule-list \.taskbody\{grid-column:2\}/);

@@ -18,11 +18,11 @@ assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
 // Keep the integrity assertion aligned with the current progress-spacing cache generation.
-assert.match(sw, /const CACHE = 'ritm-v1226-oneoff-task-move'/, 'storage readiness update increments the Service Worker cache generation');
+assert.match(sw, /const CACHE = 'ritm-v1227-bottom-schedule-fade'/, 'storage readiness update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
-assert.ok(html.includes('./css/app.css?v=20261205-13'), 'HTML loads the current stylesheet version');
+assert.ok(html.includes('./css/app.css?v=20261207-4'), 'HTML loads the current stylesheet version');
 assert.ok(html.includes('./js/app.js?v=20261206-12'), 'HTML loads the measured-header application version');
-assert.ok(sw.includes("'./css/app.css?v=20261205-13'"), 'Service Worker precaches the current stylesheet URL');
+assert.ok(sw.includes("'./css/app.css?v=20261207-4'"), 'Service Worker precaches the current stylesheet URL');
 assert.ok(sw.includes("'./js/app.js?v=20261206-12'"), 'Service Worker precaches the measured-header application version');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261204-5'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
