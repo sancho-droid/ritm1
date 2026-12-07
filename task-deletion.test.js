@@ -24,14 +24,14 @@ const ordinary={id:'ordinary',name:'Обычная'};
 const ordinaryDb={
   tasks:[ordinary,{id:'keep'}],
   occurrences:{'ordinary@2026-12-02':{done:true},'keep@2026-12-02':{done:false}},
-  family:[{id:'family-linked',sourceTaskId:'ordinary'},{id:'family-keep',sourceTaskId:'keep'}],
+  family:[null,false,{id:'family-linked',sourceTaskId:'ordinary'},{id:'family-keep',sourceTaskId:'keep'}],
 };
 const ordinaryController=makeController(ordinaryDb);
 ordinaryController.controller.askDelete({id:'ordinary',fromEditor:true});
 assert.equal(ordinaryController.scopeCalls,0,'non-repeating deletion never asks for a repeat scope');
 assert.deepEqual(ordinaryDb.tasks.map(task=>task.id),['keep']);
 assert.deepEqual(Object.keys(ordinaryDb.occurrences),['keep@2026-12-02']);
-assert.deepEqual(ordinaryDb.family.map(event=>event.id),['family-keep']);
+assert.deepEqual(ordinaryDb.family,[null,false,{id:'family-keep',sourceTaskId:'keep'}],'single deletion preserves malformed family records');
 assert.equal(ordinaryController.deletingTask,null);
 assert.deepEqual(ordinaryController.closed,['taskModal']);
 assert.equal(ordinaryController.persisted,1);
@@ -72,7 +72,7 @@ const pastDb={tasks:[pastTask],occurrences:{
   'past-series@2026-11-30':{done:true},
   'past-series@2026-12-03':{done:false},
   'past-series@2026-11-29':{movedTo:'2026-12-04'},
-},family:[{id:'family',sourceTaskId:'past-series'}]};
+},family:[null,false,{id:'family',sourceTaskId:'past-series'}]};
 const pastController=makeController(pastDb);
 pastController.controller.deleteRepeatScope({seriesId:'past-series'},'3');
 assert.deepEqual(pastController.preserved,[{task:pastTask,until:'2026-12-01'}]);
@@ -81,14 +81,14 @@ assert.equal(pastDb.occurrences['past-series@2026-11-30'].skipped,undefined);
 assert.equal(pastDb.occurrences['past-series@2026-12-03'].skipped,true);
 assert.equal(pastDb.occurrences['past-series@2026-12-03'].movedTo,null);
 assert.equal(pastDb.occurrences['past-series@2026-11-29'].skipped,true,'moved future execution is also blocked');
-assert.equal(pastDb.family.length,0);
+assert.deepEqual(pastDb.family,[null,false],'ending a recurring series preserves malformed family records');
 
-const futureDb={tasks:[{id:'future-series',date:'2026-12-03',repeat:{type:'daily'}}],occurrences:{'future-series@2026-12-04':{done:true}},family:[{id:'future-family',sourceTaskId:'future-series'}]};
+const futureDb={tasks:[{id:'future-series',date:'2026-12-03',repeat:{type:'daily'}}],occurrences:{'future-series@2026-12-04':{done:true}},family:[null,false,{id:'future-family',sourceTaskId:'future-series'}]};
 const futureController=makeController(futureDb);
 futureController.controller.deleteRepeatScope({seriesId:'future-series'},'3');
 assert.equal(futureDb.tasks.length,0,'future-only series is removed');
 assert.equal(Object.keys(futureDb.occurrences).some(id=>id.startsWith('future-series@')),false);
-assert.equal(futureDb.family.length,0);
+assert.deepEqual(futureDb.family,[null,false],'deleting a future-only series preserves malformed family records');
 
 const repeatDb={tasks:[{id:'ask-series',date:'2026-11-30',repeat:{type:'daily'}}],occurrences:{},family:[]};
 const repeatController=makeController(repeatDb,{scope:'1'});
