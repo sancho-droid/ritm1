@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { safeDateSortKey, formatSafeDate, safeHabitDates } from './js/screens/secondary-screens.js';
+import { safeDateSortKey, formatSafeDate, safeHabitDates, safeMoneyAmount, formatMoneyAmount } from './js/screens/secondary-screens.js';
 
 assert.equal(safeDateSortKey('2026-12-07'), '2026-12-07');
 assert.equal(safeDateSortKey(undefined), '');
@@ -20,7 +20,7 @@ assert.equal(safeMoneyAmount(null),null);
 assert.equal(safeMoneyAmount(true),null);
 assert.equal(safeMoneyAmount(-5),null);
 assert.equal(safeMoneyAmount('not-a-number'),null);
-assert.equal(formatMoneyAmount({kind:'in',amount:125}),' +125 ₽'.trim());
+assert.equal(formatMoneyAmount({kind:'in',amount:125}),'+125 ₽');
 assert.equal(formatMoneyAmount({kind:'out',amount:125}),'−125 ₽');
 assert.equal(formatMoneyAmount({kind:'unknown',amount:125}),'Тип операции недоступен');
 assert.equal(formatMoneyAmount({kind:'in',amount:null}),'Сумма недоступна');
