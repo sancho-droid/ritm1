@@ -82,7 +82,7 @@ assert.match(sw,/\.\/js\/ui\/day-swipe-controller\.js\?v=20261206-2/,'offline ca
 assert.match(app,/createStorageLifecycleController/,'application delegates boot and persistence to storage lifecycle');
 assert.match(storageLifecycle,/export function createStorageLifecycleController/,'storage lifecycle is isolated');
 assert.match(sw,/\.\/js\/storage\/lifecycle-controller\.js\?v=20261206-1/,'offline cache includes storage lifecycle controller');
-assert.match(sw,/\.\/js\/tasks\/task-deletion\.js\?v=20261202-1/,'offline cache includes task deletion controller');
+assert.match(sw,/\.\/js\/tasks\/task-deletion\.js\?v=20261207-1/,'offline cache includes task deletion controller');
 assert.match(taskFormController,/export function createTaskFormController/,'task editor hydration is isolated');
 assert.match(sw,/\.\/js\/ui\/task-form-controller\.js\?v=20261202-1/,'offline cache includes task form controller');
 assert.match(taskFormTime,/setDurationCustomOpen\(false\)/,'task time controller closes the custom-duration field when cleared');
@@ -165,7 +165,7 @@ assert.match(sw,/\.\/js\/storage\/indexed-db\.js\?v=20261202-1/,'offline cache i
 assert.match(sw,/\.\/js\/storage\/state-normalizer\.js\?v=20261202-4/,'offline cache includes state normalizer');
 assert.match(sw,/\.\/js\/tasks\/task-domain\.js\?v=20261207-1/,'offline cache includes task module');
 assert.match(sw,/\.\/js\/tasks\/task-completion\.js\?v=20261202-1/,'offline cache includes task completion module');
-assert.match(sw,/\.\/js\/tasks\/task-card\.js\?v=20261203-1/,'offline cache includes task card module');
+assert.match(sw,/\.\/js\/tasks\/task-card\.js\?v=20261207-1/,'offline cache includes task card module');
 assert.match(sw,/\.\/js\/tasks\/task-drag\.js\?v=20261204-5/,'offline cache includes task drag module');
 assert.match(sw,/\.\/js\/calendar\/date-utils\.js\?v=20261202-2/,'offline cache includes calendar date utilities');
 assert.match(sw,/\.\/js\/calendar\/calendar-ui\.js\?v=20261205-1/,'offline cache includes calendar UI');
