@@ -202,6 +202,7 @@ assert.match(app,/familyScreen\.render\(\)/,'family tab delegates to its extract
 assert.match(familyScreen,/export function createFamilyScreenRenderer/,'family screen renderer is isolated');
 assert.match(familyScreen,/export function getSortedFamilyEvents/,'family event ordering is independently testable');
 assert.match(sw,/\.\/js\/screens\/family-screen\.js\?v=20261202-1/,'offline cache includes family screen module');
+assert.match(sw,/\.\/js\/screens\/secondary-screens\.js\?v=20261207-3/,'offline cache includes updated secondary screens module');
 for (const name of ['renderShelf','renderLists','renderDiary','renderHabits','renderChild']) {
   assert.ok(!app.includes('function '+name+'('), name+' extracted from app.js');
   assert.ok(secondaryScreens.includes('function '+name+'('), name+' exists in screen module');
