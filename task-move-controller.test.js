@@ -82,6 +82,15 @@ const oneOffMove=harness(oneOffMoveDb);
 assert.equal(oneOffMove.controller.moveTaskToDate({...oneOffMoveDb.tasks[0],id:'one-off@2026-12-06',seriesId:'one-off',occurrenceDate:'2026-12-06'},'2026-12-10','10:00'),true,'a projected non-repeating task can still move to another date');
 assert.deepEqual(oneOffMoveDb.occurrences['one-off@2026-12-06'],{movedTo:'2026-12-10',movedFrom:true,time:'10:00',endTime:'10:30'});
 assert.equal(oneOffMoveDb.tasks[0].date,'2026-12-06','the original one-off task keeps its template date');
+const movedOneOffProjection={...oneOffMoveDb.tasks[0],id:'one-off@2026-12-06',seriesId:'one-off',occurrenceDate:'2026-12-06',displayDate:'2026-12-10',time:'10:00',duration:30,endTime:'10:30'};
+assert.equal(oneOffMove.controller.commitDraggedTaskTime(movedOneOffProjection,'2026-12-10','11:00'),true,'dragging a moved one-off updates its occurrence snapshot');
+assert.equal(oneOffMoveDb.occurrences['one-off@2026-12-06'].time,'11:00');
+assert.equal(oneOffMoveDb.occurrences['one-off@2026-12-06'].endTime,'11:30');
+assert.equal(oneOffMoveDb.tasks[0].time,'08:00','dragging a moved one-off does not rewrite the source task template');
+assert.equal(oneOffMove.controller.commitDraggedTaskWithoutTime(movedOneOffProjection),true,'unscheduling a moved one-off updates its occurrence snapshot');
+assert.equal(oneOffMoveDb.occurrences['one-off@2026-12-06'].time,'');
+assert.equal(oneOffMoveDb.occurrences['one-off@2026-12-06'].endTime,'');
+assert.equal(oneOffMoveDb.tasks[0].time,'08:00','unscheduling a moved one-off does not rewrite the source task template');
 
 const unscheduledDb={
   tasks:[{id:'series',repeat:{type:'daily'},time:'08:00',endTime:'08:30'}],
