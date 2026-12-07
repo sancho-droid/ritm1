@@ -1,3 +1,8 @@
+function isRecurringTask(task){
+  const type=task?.repeat?.type;
+  return ['daily','weekly','monthly','yearly','interval'].includes(type);
+}
+
 /** Persists the visible order of unscheduled task cards. */
 export function createTaskOrderController({getDb,occurrenceKey,persist}){
   return function persistUnscheduledOrder(list){
@@ -10,7 +15,7 @@ export function createTaskOrderController({getDb,occurrenceKey,persist}){
         const date=task.occurrenceDate||task.displayDate||task.date;
         const occurrence=occurrenceKey(task.seriesId,date);
         const storedOccurrence=db.occurrences[occurrence];
-        if((original?.repeat&&original.repeat.type!=='none')||storedOccurrence){
+        if(isRecurringTask(original)||storedOccurrence){
           db.occurrences[occurrence]={...(storedOccurrence||{}),freeOrder:index};
         }else if(original)original.freeOrder=index;
       }else{
