@@ -1,3 +1,9 @@
+function mergeTaskRecord(original,values,overrides={}){
+  const submitted={...values},merged={...original,...submitted,...overrides};
+  if(!Object.prototype.hasOwnProperty.call(submitted,'repeat'))delete merged.repeat;
+  return merged;
+}
+
 /** Applies task editor changes to the existing state without owning form or DOM concerns. */
 export function createTaskSaveController(deps){
   const {
@@ -18,6 +24,10 @@ export function createTaskSaveController(deps){
     }
 
     const isSeriesEdit=!!(editing&&old?.repeat&&editingOccurrenceDate);
+    const movedOneOffOccurrence=!!(
+      editing&&old&&(!old.repeat||old.repeat.type==='none')&&editingOccurrenceDate&&
+      Object.prototype.hasOwnProperty.call(db.occurrences,occurrenceKey(old.id,editingOccurrenceDate))
+    );
     const selectedOccurrence=editingOccurrenceDate||old?.date||task.date;
     const movedOccurrence=isSeriesEdit&&!!(
       db.occurrences[occurrenceKey(old.id,selectedOccurrence)]?.movedTo||
@@ -35,12 +45,32 @@ export function createTaskSaveController(deps){
       if(conflicts.length)return {status:'conflict',conflicts};
     }
 
-    if(isSeriesEdit&&scope==='1'){
+    if(movedOneOffOccurrence){
+      const id=occurrenceKey(old.id,editingOccurrenceDate);
+      const existing=db.occurrences[id]||{};
+      const targetDate=task.date||existing.movedTo;
+      const updatedTask=mergeTaskRecord(old,task,{date:old.date});
+      db.tasks=db.tasks.map(item=>item.id===editing?updatedTask:item);
+      applyOccurrenceEdit(old,editingOccurrenceDate,task);
+      const occurrence=db.occurrences[id];
+      if(targetDate===old.date){
+        delete occurrence.movedTo;
+        delete occurrence.movedFrom;
+      }else{
+        occurrence.movedFrom=true;
+        occurrence.movedTo=targetDate;
+      }
+    }else if(isSeriesEdit&&scope==='1'){
       applyOccurrenceEdit(old,selectedOccurrence,task);
       if(movedOccurrence){
         const occurrence=db.occurrences[occurrenceKey(old.id,selectedOccurrence)];
-        occurrence.movedFrom=true;
-        occurrence.movedTo=task.date||occurrence.movedTo;
+        if(task.date===selectedOccurrence){
+          delete occurrence.movedFrom;
+          delete occurrence.movedTo;
+        }else{
+          occurrence.movedFrom=true;
+          occurrence.movedTo=task.date||occurrence.movedTo;
+        }
       }
     }else if(isSeriesEdit&&scope==='2'){
       const bounds=weekBounds(selectedOccurrence),todayKey=key(getNow());
@@ -65,12 +95,15 @@ export function createTaskSaveController(deps){
         });
       }
       db.family=db.family.filter(item=>item?.sourceTaskId!==old.id);
-      task.id=createId();
-      task.date=selectedOccurrence<todayKey?todayKey:selectedOccurrence;
-      task.done=false;
+      const newTask=mergeTaskRecord(old,task,{
+        id:createId(),
+        date:selectedOccurrence<todayKey?todayKey:selectedOccurrence,
+        done:false,
+      });
+      Object.assign(task,newTask);
       db.tasks.push(task);
     }else if(editing){
-      db.tasks=db.tasks.map(item=>item.id===editing?task:item);
+      db.tasks=db.tasks.map(item=>item.id===editing?mergeTaskRecord(item,task):item);
     }else{
       db.tasks.push(task);
     }

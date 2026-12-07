@@ -68,7 +68,7 @@ assert.match(taskDeletion,/export function createTaskDeletionController/,'single
 assert.match(app,/createTaskSaveController/,'application uses the extracted task save controller');
 assert.match(taskFormSubmit,/taskSaveController\.saveTask\(task,\{allowOverlap\}\)/,'form submit delegates state transitions to the task save controller');
 assert.match(taskSave,/export function createTaskSaveController/,'task save state transitions are isolated');
-assert.match(sw,/\.\/js\/tasks\/task-save-controller\.js\?v=20261207-1/,'offline cache includes task save controller');
+assert.match(sw,/\.\/js\/tasks\/task-save-controller\.js\?v=20261207-2/,'offline cache includes task save controller');
 assert.match(app,/createTaskMoveController/,'application uses the extracted task move controller');
 assert.match(taskMove,/export function createTaskMoveController/,'task move state transitions are isolated');
 assert.match(taskDomain,/export function createTaskOccurrenceEditor/,'occurrence edits and historical snapshots are isolated in Tasks');
