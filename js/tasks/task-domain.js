@@ -11,6 +11,7 @@ export function createTaskDomain({getDb,key,dateObj}){
     if(!isValidDateKey(taskDate)||!isValidDateKey(date)||date<taskDate)return false;
     const repeat=task.repeat;
     if(!repeat||repeat.type==='none')return date===taskDate;
+    if(repeat.end!==undefined&&repeat.end!==null&&repeat.end!==''&&!isValidDateKey(repeat.end))return date===taskDate;
     if(isValidDateKey(repeat.end)&&date>repeat.end)return false;
     const start=dateObj(taskDate),current=dateObj(date),days=Math.round((current-start)/86400000);
     if(days<0)return false;
