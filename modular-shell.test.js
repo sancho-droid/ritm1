@@ -188,7 +188,7 @@ assert.match(screenRouter,/export function createScreenRouter/,'top-level screen
 assert.match(screenRouter,/saveCalendarView\(key\(selected\)\)/,'screen router preserves calendar view state persistence');
 assert.match(sw,/\.\/js\/screens\/screen-router\.js\?v=20261202-1/,'offline cache includes screen router');
 assert.match(quickAddController,/export function createQuickAddController/,'quick-add dialog lifecycle is isolated');
-assert.match(sw,/\.\/js\/screens\/quick-add-controller\.js\?v=20261202-1/,'offline cache includes quick-add controller');
+assert.match(sw,/\.\/js\/screens\/quick-add-controller\.js\?v=20261207-1/,'offline cache includes quick-add controller');
 assert.match(quickAddPreview,/export function createQuickAddPreviewRenderer/,'quick-add preview composition is isolated');
 assert.match(quickAddPreview,/quick-parse-choices/,'ambiguous quick-add input retains explicit choice controls');
 assert.match(sw,/\.\/js\/screens\/quick-add-preview\.js\?v=20261202-1/,'offline cache includes quick-add preview renderer');
