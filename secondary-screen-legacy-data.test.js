@@ -14,9 +14,9 @@ assert.equal(formatSafeDate('not-a-date'), 'Дата не указана');
 assert.equal(formatSafeDate('2026-02-31'), 'Дата не указана');
 assert.equal(formatSafeDate(''), 'Дата не указана');
 
-assert.deepEqual(safeHabitDates(['2026-12-07', null, 42]), ['2026-12-07']);
+assert.equal(safeHabitDates(['2026-12-07', null, 42]), null,'malformed habit history is not filtered into a writable replacement');
 assert.deepEqual(safeHabitDates(undefined), []);
-assert.deepEqual(safeHabitDates('2026-12-07'), []);
+assert.equal(safeHabitDates('2026-12-07'), null);
 assert.equal(safeMoneyAmount(125),125);
 assert.equal(safeMoneyAmount('125'),125,'legacy numeric strings remain supported');
 assert.equal(safeMoneyAmount(''),null);
