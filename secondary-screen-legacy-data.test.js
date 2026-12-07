@@ -13,5 +13,17 @@ assert.equal(formatSafeDate(''), 'Дата не указана');
 assert.deepEqual(safeHabitDates(['2026-12-07', null, 42]), ['2026-12-07']);
 assert.deepEqual(safeHabitDates(undefined), []);
 assert.deepEqual(safeHabitDates('2026-12-07'), []);
+assert.equal(safeMoneyAmount(125),125);
+assert.equal(safeMoneyAmount('125'),125,'legacy numeric strings remain supported');
+assert.equal(safeMoneyAmount(''),null);
+assert.equal(safeMoneyAmount(null),null);
+assert.equal(safeMoneyAmount(true),null);
+assert.equal(safeMoneyAmount(-5),null);
+assert.equal(safeMoneyAmount('not-a-number'),null);
+assert.equal(formatMoneyAmount({kind:'in',amount:125}),' +125 ₽'.trim());
+assert.equal(formatMoneyAmount({kind:'out',amount:125}),'−125 ₽');
+assert.equal(formatMoneyAmount({kind:'unknown',amount:125}),'Тип операции недоступен');
+assert.equal(formatMoneyAmount({kind:'in',amount:null}),'Сумма недоступна');
+
 
 console.log('secondary screen legacy-data guards passed');
