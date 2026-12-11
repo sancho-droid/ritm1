@@ -52,6 +52,7 @@ assert.doesNotMatch(html, /\.timed-schedule-list \.task-time-range\{display:none
 assert.match(html, /justify-self:stretch;align-self:center[^}]*text-align:center/, 'time rail labels are centered in the same column as the current-time bead');
 assert.match(html, /\.timed-schedule-list>\.task>\.task-time-rail\{width:calc\(100% \+ 1px\)\}/, 'regular-task time labels are centered in the full frame-to-card gutter on desktop');
 assert.match(html, /\.timed-schedule-list>\.overlap-task-group>\.task-time-rail\{width:calc\(100% \+ 6px\)\}/, 'overlap-group time labels are centered in the full frame-to-card gutter on desktop');
+assert.match(html, /\.schedule-list \.overlap-task-group>\.task \.taskbody\{grid-column:2;grid-row:1;width:calc\(100% \+ 15px\);height:auto!important;min-height:58px;margin-left:-5px/, 'overlap task cards extend to the same horizontal edge as regular timed cards');
 assert.match(html, /\.timed-schedule-list>\.task>\.task-time-rail,[\s\S]*?width:calc\(100% \+ 14px\);[\s\S]*?margin-left:-14px/, 'mobile time rail includes the panel border and padding in the frame-to-card gutter');
 assert.match(html, /\.timed-schedule-list>\.overlap-task-group>\.task-time-rail\{[\s\S]*?width:calc\(100% \+ 14px\);[\s\S]*?margin-left:-14px/, 'overlap time rail uses the same frame-edge reference on mobile');
 assert.match(html, /range\.className='task-time-range'/, 'task card still renders its planned time range');
@@ -69,6 +70,7 @@ assert.match(html, /TimeEngine\.prepareTimeScalePosition\(cachedAnchors\)/, 'the
 assert.match(html, /if \(cachedAnchors\.length < 2\)/, 'the live bead stays hidden when fewer than two measurable time anchors exist');
 assert.match(html, /TimeEngine\.timeScaleOverlapGroups\(timed, now\)/,
   'overlapping tasks are grouped before they are rendered');
+assert.match(html, /\.schedule-list \.overlap-task-group>\.task \.task-time-rail\{display:block\}/, 'every overlapping task keeps its own start-time label');
 assert.match(html, /groupEl\.className='overlap-task-group'/,
   'overlapping tasks are rendered in a shared visual group');
 assert.match(html, /groupEl\.style\.setProperty\('--overlap-count',String\(group\.indices\.length\)\)/,
