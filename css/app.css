@@ -666,6 +666,9 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 /* Requested schedule proportions: widen cards only; keep their height and vertical rhythm unchanged. */
 .timed-schedule-list .taskbody{width:calc(100% + 15px);margin-left:-5px}
 .timed-schedule-list .tasktools{position:relative;left:5px}
+/* Timed rows must fit their cards; do not leave empty space from the old minimum row height. */
+.timed-schedule-list>.task{min-height:0}
+.timed-schedule-list .overlap-task-group>.task{min-height:0}
 /* The current-time bead belongs to the scrolling content, so native momentum scrolling moves it with the cards. */
 #dayContent{position:relative}
 .current-time-bead{position:absolute;z-index:10000;width:48px;min-width:48px;height:22px;padding:0 4px}
