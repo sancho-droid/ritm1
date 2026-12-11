@@ -141,6 +141,22 @@ export function timeScaleOverlapGroups(tasks,now=new Date()){
       heapPush(activeLaneHeap,{end,lane:0},compareActive);
     }
   }
+  // Inside an overlap group, completed tasks rise above tasks that are still active.
+  // Keep each lane paired with its task so geometry and time labels stay consistent.
+  for(const group of groups){
+    const ordered=group.indices.map((index,position)=>({index,lane:group.lanes[position],position,task:tasks[index]}));
+    ordered.sort((a,b)=>{
+      const doneOrder=Number(!!b.task?.done)-Number(!!a.task?.done);
+      if(doneOrder)return doneOrder;
+      if(a.task?.done&&b.task?.done){
+        const completedOrder=String(b.task?.doneAt||'').localeCompare(String(a.task?.doneAt||''));
+        if(completedOrder)return completedOrder;
+      }
+      return a.position-b.position;
+    });
+    group.indices=ordered.map(item=>item.index);
+    group.lanes=ordered.map(item=>item.lane);
+  }
   return groups.map(({laneEnds,...group})=>group);
 }
 

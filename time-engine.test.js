@@ -303,8 +303,8 @@ assert.deepEqual(timeScaleOverlapGroups([
   {id:'completed',time:'13:00',duration:120,done:true,doneAt:'2026-11-24T12:15:00',actualTime:'12:15'},
   {id:'active',time:'12:10',duration:60}
 ],overlapNow),[
-  {start:730,end:790,indices:[1,0],lanes:[0,1],laneCount:2}
-],'completed tasks use their effective completion clock as a point event');
+  {start:730,end:790,indices:[0,1],lanes:[1,0],laneCount:2}
+],'completed tasks rise above active tasks inside their overlap group while retaining their assigned lanes');
 assert.deepEqual(timeScaleOverlapGroups([
   {id:'fixed-short',time:'12:00',duration:60},
   {id:'parallel-long',time:'12:30',duration:180,scheduleMode:'parallel'}
@@ -415,6 +415,12 @@ function legacyTimeScaleOverlapGroups(tasks,now=new Date()){
   entries.sort((a,b)=>a.start-b.start||a.index-b.index);
   const groups=[];
   for(const entry of entries){const {index,start,end}=entry,last=groups[groups.length-1];if(last&&start<last.end){let lane=last.laneEnds.findIndex(laneEnd=>laneEnd<=start);if(lane<0){lane=last.laneEnds.length;last.laneEnds.push(end);}else last.laneEnds[lane]=end;last.start=Math.min(last.start,start);last.end=Math.max(last.end,end);last.indices.push(index);last.lanes.push(lane);last.laneCount=last.laneEnds.length;}else groups.push({start,end,indices:[index],lanes:[0],laneCount:1,laneEnds:[end]});}
+  for(const group of groups){
+    const ordered=group.indices.map((index,position)=>({index,lane:group.lanes[position],position,task:tasks[index]}));
+    ordered.sort((a,b)=>Number(!!b.task?.done)-Number(!!a.task?.done)||a.position-b.position);
+    group.indices=ordered.map(item=>item.index);
+    group.lanes=ordered.map(item=>item.lane);
+  }
   return groups.map(({laneEnds,...group})=>group);
 }
 let overlapSeed=246813579;const overlapRandom=()=>{overlapSeed=(overlapSeed*1664525+1013904223)>>>0;return overlapSeed/4294967296;};
