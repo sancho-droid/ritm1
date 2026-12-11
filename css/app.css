@@ -252,7 +252,7 @@ input,select,textarea{font-size:16px}
 .schedule-list .taskhead{flex-wrap:nowrap;min-width:0}
 .schedule-list .tasktitle{flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .schedule-list .overlap-task-group>.task .tasktitle{min-width:0}
-.schedule-list .overlap-task-group>.task-time-rail{grid-column:1;grid-row:1 / span var(--overlap-count,2);align-self:start;padding-top:10px}
+.schedule-list .overlap-task-group>.task-time-rail{visibility:hidden;grid-column:1;grid-row:1 / span var(--overlap-count,2);align-self:start;padding-top:10px}
 .schedule-list .overlap-task-group>.task .taskbody.done{opacity:.55}
 .schedule-day-boundary{display:flex;align-items:center;justify-content:center;width:52px;min-height:20px;flex:0 0 52px;color:var(--muted);font-size:11px;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none;user-select:none}
 .schedule-day-boundary-start,.schedule-day-boundary-end{align-self:flex-start}.day-boundary-warning{padding:5px 2px;color:var(--muted)}
