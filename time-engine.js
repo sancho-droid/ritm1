@@ -54,7 +54,7 @@ function localDateTime(dateKey,minutes){
   return new Date(year,month-1,day,Math.floor(minutes/60),minutes%60).getTime();
 }
 
-/** Time shown in the left schedule rail: planned start, except genuine early completion. */
+/** Time shown in the left rail: actual completion clock when a task ends before its planned end. */
 export function timelineTimeForTask(task,now=new Date()){
   const planned=parseClock(task?.time);
   if(planned===null)return null;
@@ -63,12 +63,18 @@ export function timelineTimeForTask(task,now=new Date()){
   if(actual===null)return task.time;
   const taskDate=task?.displayDate||task?.occurrenceDate||task?.date;
   const scheduledAt=taskDate?localDateTime(taskDate,planned):NaN;
+  const scheduledEndAt=Number.isFinite(scheduledAt)?scheduledAt+durationOf(task)*60000:NaN;
   const completedAt=Date.parse(task?.doneAt||'');
-  const completedBeforeSchedule=Number.isFinite(completedAt)&&Number.isFinite(scheduledAt)
-    ? completedAt<scheduledAt
-    : task?.completionKind==='early'||(!task?.completionKind&&actual<planned);
+  let completedBeforePlannedEnd=false;
+  if(Number.isFinite(completedAt)&&Number.isFinite(scheduledEndAt)){
+    completedBeforePlannedEnd=completedAt<scheduledEndAt;
+  }else{
+    const elapsed=(actual-planned+DAY_MINUTES)%DAY_MINUTES;
+    completedBeforePlannedEnd=task?.completionKind==='early'||(!task?.completionKind&&actual<planned)
+      ||(elapsed>=0&&elapsed<durationOf(task));
+  }
   const completionIsPast=!Number.isFinite(completedAt)||completedAt<=now.getTime();
-  return completedBeforeSchedule&&completionIsPast?task.actualTime:task.time;
+  return completedBeforePlannedEnd&&completionIsPast?task.actualTime:task.time;
 }
 
 /** Fixed full-day bounds for the visible timed-task area: 00:00 through 23:59. */

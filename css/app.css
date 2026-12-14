@@ -784,3 +784,11 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   }
   .quick-fab{z-index:12;}
 }
+
+/* Compact timed rows: override legacy card minimums and margins at the schedule level. */
+.timed-schedule-list{gap:4px!important}
+.timed-schedule-list>.task{min-height:0!important;margin:0!important}
+.timed-schedule-list>.task>.taskbody{min-height:0!important;margin:0!important}
+.timed-schedule-list>.overlap-task-group{margin:0!important}
+.timed-schedule-list>.overlap-task-group>.task{min-height:0!important;margin:0!important}
+.timed-schedule-list>.overlap-task-group>.task>.taskbody{min-height:0!important;margin:0!important}

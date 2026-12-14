@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createTaskCompletionDomain } from './js/tasks/task-completion.js';
 import {DAY_START_MINUTES,DAY_END_MINUTES,parseClock,parseDurationInput,formatClock,durationOf,overnightContinuation,sortChronologically,intervalsFor,freeIntervals,findNextFreeGap,freeTimeAnchorIndex,conflicts,orderTimedTasksForDisplay,freeGapsForDay,timelineTimeForTask,timeScaleBounds,timeScaleRatio,timeScalePosition,prepareTimeScalePosition,timeScaleTaskAnchors,timeScaleOverlapGroups,timeScaleMinuteAtPosition,} from './time-engine.js';
 assert.equal(parseClock('00:00'),0);assert.equal(parseClock('19:09'),1149);assert.equal(parseClock('23:59'),1439);assert.equal(parseClock('24:00'),null);assert.equal(parseClock('9:00'),null);assert.equal(parseClock('bad'),null);assert.equal(formatClock(1149),'19:09');assert.equal(formatClock(1440),'23:59');
 assert.deepEqual(sortChronologically([{id:'a',time:'20:15'},{id:'b',time:'17:20'},{id:'c',time:'19:00'},{id:'d',time:''}]).map(x=>x.time),['17:20','19:00','20:15','']);assert.deepEqual(sortChronologically([{id:'z',time:'09:00'},{id:'a',time:'09:00'}]).map(x=>x.id),['z','a']);
@@ -199,11 +200,30 @@ const earlyRailTask={time:'12:00',duration:60,done:true,doneAt:'2026-11-23T08:30
 assert.equal(timelineTimeForTask(earlyRailTask,railNow),'08:30');
 assert.equal(earlyRailTask.time,'12:00','left rail must not rewrite the planned card time');
 assert.equal(timelineTimeForTask({...earlyRailTask,done:false},railNow),'12:00','cancelled completion returns to planned time');
-assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T12:00:00',actualTime:'12:00',completionKind:'on-time-or-late'},railNow),'12:00','on-time completion keeps planned time');
-assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T12:15:00',actualTime:'12:15',completionKind:'on-time-or-late'},railNow),'12:00','late completion keeps planned time');
+assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T12:30:00',actualTime:'12:30',completionKind:'early'},new Date(2026,10,23,12,31)),'12:30','completion after task start but before planned end displays the actual completion clock');
+assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T13:00:00',actualTime:'13:00',completionKind:'on-time-or-late'},railNow),'12:00','completion at the planned end keeps the planned task time');
+assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T13:15:00',actualTime:'13:15',completionKind:'on-time-or-late'},railNow),'12:00','completion after the planned end keeps the planned task time');
 assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T11:30:00',actualTime:'11:30',completionKind:'early'},railNow),'12:00','future completion timestamp is not shown yet');
 assert.equal(timelineTimeForTask({time:'',done:true,actualTime:'08:30'},railNow),null,'untimed task has no rail label');
 assert.equal(timelineTimeForTask({time:'12:00',done:true,actualTime:'08:30',completionKind:'early'},railNow),'08:30','legacy early completion without doneAt remains supported');
+
+const completionDomain=createTaskCompletionDomain({
+  parseClock,
+  durationOf,
+  dateObj:value=>new Date(value+'T00:00:00'),
+});
+const completedMidTask={date:'2026-11-23',time:'12:00',duration:90};
+completionDomain.applyTaskCompletion(completedMidTask,true,new Date(2026,10,23,12,30));
+assert.equal(completedMidTask.actualTime,'12:30','checking a task before its planned end stores the current clock');
+assert.equal(completedMidTask.completionKind,'early','completion before the planned end is classified as early');
+assert.equal(timelineTimeForTask(completedMidTask,new Date(2026,10,23,12,31)),'12:30','the timeline uses the actual completion clock for a task completed mid-slot');
+completionDomain.applyTaskCompletion(completedMidTask,false,new Date(2026,10,23,12,35));
+assert.equal(completedMidTask.doneAt,null,'unchecking clears the completion timestamp');
+assert.equal(completedMidTask.actualTime,undefined,'unchecking clears the actual completion clock');
+const completedLateTask={date:'2026-11-23',time:'12:00',duration:90};
+completionDomain.applyTaskCompletion(completedLateTask,true,new Date(2026,10,23,13,45));
+assert.equal(completedLateTask.completionKind,'on-time-or-late','completion after planned end is not classified as early');
+assert.equal(timelineTimeForTask(completedLateTask,new Date(2026,10,23,13,46)),'12:00','completion after planned end retains planned time');
 assert.equal(timelineTimeForTask({...earlyRailTask,displayDate:'2026-11-23',occurrenceDate:'2026-11-22'},railNow),'08:30','moved occurrence uses its displayed date, not its source occurrence key');
 assert.deepEqual(
   timeScaleBounds([
