@@ -1,5 +1,5 @@
 // Completion state transitions are isolated from rendering and persistence.
-export function createTaskCompletionDomain({parseClock,dateObj}){
+export function createTaskCompletionDomain({parseClock,dateObj,durationOf}){
   function applyTaskCompletion(target,done,now=new Date()){
     if(!target||!!target.done===done)return;
     target.done=done;
@@ -11,9 +11,11 @@ export function createTaskCompletionDomain({parseClock,dateObj}){
       const scheduledAt=scheduled!==null&&scheduledDate
         ?new Date(scheduledDate.getFullYear(),scheduledDate.getMonth(),scheduledDate.getDate(),Math.floor(scheduled/60),scheduled%60).getTime()
         :NaN;
-      const completedEarly=Number.isFinite(scheduledAt)&&now.getTime()<scheduledAt;
+      const plannedDuration=typeof durationOf==='function'?Math.max(1,Number(durationOf(target))||1):Math.max(1,Number(target.duration)||1);
+      const scheduledEndAt=Number.isFinite(scheduledAt)?scheduledAt+plannedDuration*60000:NaN;
+      const completedBeforePlannedEnd=Number.isFinite(scheduledEndAt)&&now.getTime()<scheduledEndAt;
       target.actualTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-      target.completionKind=completedEarly?'early':'on-time-or-late';
+      target.completionKind=completedBeforePlannedEnd?'early':'on-time-or-late';
     }else{
       target.doneAt=null;
       delete target.actualTime;
