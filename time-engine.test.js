@@ -200,7 +200,7 @@ const earlyRailTask={time:'12:00',duration:60,done:true,doneAt:'2026-11-23T08:30
 assert.equal(timelineTimeForTask(earlyRailTask,railNow),'08:30');
 assert.equal(earlyRailTask.time,'12:00','left rail must not rewrite the planned card time');
 assert.equal(timelineTimeForTask({...earlyRailTask,done:false},railNow),'12:00','cancelled completion returns to planned time');
-assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T12:30:00',actualTime:'12:30',completionKind:'early'},railNow),'12:30','completion after task start but before planned end displays the actual completion clock');
+assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T12:30:00',actualTime:'12:30',completionKind:'early'},new Date(2026,10,23,12,31)),'12:30','completion after task start but before planned end displays the actual completion clock');
 assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T13:00:00',actualTime:'13:00',completionKind:'on-time-or-late'},railNow),'12:00','completion at the planned end keeps the planned task time');
 assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T13:15:00',actualTime:'13:15',completionKind:'on-time-or-late'},railNow),'12:00','completion after the planned end keeps the planned task time');
 assert.equal(timelineTimeForTask({...earlyRailTask,doneAt:'2026-11-23T11:30:00',actualTime:'11:30',completionKind:'early'},railNow),'12:00','future completion timestamp is not shown yet');
