@@ -5,7 +5,7 @@ import { readLocalState, writeLocalState } from './storage.js?v=20261202-2';
 import { validState, normalizeState } from './storage/state-normalizer.js?v=20261202-4';
 import { dateKey as key, createDateUtils } from './calendar/date-utils.js?v=20261202-2';
 import { createTaskDomain, createTaskConflictDomain, createTaskOccurrenceEditor } from './tasks/task-domain.js?v=20261207-2';
-import { createTaskCompletionDomain } from './tasks/task-completion.js?v=20261202-1';
+import { createTaskCompletionDomain } from './tasks/task-completion.js?v=20261214-1';
 import { createTaskCardRenderer } from './tasks/task-card.js?v=20261207-2';
 import { createTaskDragController } from './tasks/task-drag.js?v=20261204-5';
 import { createGestureArbiter } from './ui/gesture-arbiter.js?v=20261203-1';
@@ -67,7 +67,7 @@ const taskVisuals=createTaskVisuals({getDb:()=>db});
 const {renderTaskIcon,categoryColor}=taskVisuals;
 const persistUnscheduledOrder=createTaskOrderController({getDb:()=>db,occurrenceKey,persist});
 const openTaskActionMenu=createTaskActionMenu({document,setTimeout,openTask,openMove,askDelete});
-const {applyTaskCompletion}=createTaskCompletionDomain({parseClock:TimeEngine.parseClock,dateObj});
+const {applyTaskCompletion}=createTaskCompletionDomain({parseClock:TimeEngine.parseClock,dateObj,durationOf:TimeEngine.durationOf});
 const gestureArbiter=createGestureArbiter();
 const taskDrag=createTaskDragController({
   document,window,TimeEngine,gestureArbiter,collectTimelineAnchors,
