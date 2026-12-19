@@ -792,3 +792,20 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 .timed-schedule-list>.overlap-task-group{margin:0!important}
 .timed-schedule-list>.overlap-task-group>.task{min-height:0!important;margin:0!important}
 .timed-schedule-list>.overlap-task-group>.task>.taskbody{min-height:0!important;margin:0!important}
+
+
+/* Mobile task-list visual refresh.
+   Paint and horizontal width only: keep task-body padding, borders' 1px box,
+   row heights, timeline anchors, overlap layout and all interaction surfaces intact. */
+@media(max-width:600px){
+  .timed-schedule-list>.task>.taskbody,
+  .timed-schedule-list>.overlap-task-group>.task>.taskbody,
+  .unscheduled-list .schedule-task>.taskbody{
+    width:calc(100% - 8px)!important;
+    margin-left:0!important;
+    background:transparent!important;
+    border-color:transparent!important;
+    border-radius:8px!important;
+    box-shadow:none!important;
+  }
+}
