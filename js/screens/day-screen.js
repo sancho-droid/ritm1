@@ -92,6 +92,7 @@ export function createDayScreenRenderer(deps){
       if(gap)list.append(renderFreeGap(gap,expandedFreeGapKey===gap.id));
     });
 
+    list.querySelector('.schedule-task')?.classList.add('first-schedule-card');
     scheduleRoot.append(list);
     const unscheduled=$('#unscheduled');
     unscheduled.replaceChildren();
@@ -106,6 +107,7 @@ export function createDayScreenRenderer(deps){
         card.style.removeProperty('height');
         freeList.append(card);
       });
+      freeList.querySelector('.schedule-task')?.classList.add('first-schedule-card');
       unscheduled.append(freeList);
       unscheduled.classList.remove('hidden');
       divider.classList.remove('hidden');
