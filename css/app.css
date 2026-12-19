@@ -819,11 +819,13 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     width:calc(100% - 3px)!important;
     margin-left:-5px!important;
     border:0!important;
-    border-bottom:1px solid var(--line)!important;
+    border-top:1px solid var(--line)!important;
     border-radius:0!important;
     background:transparent!important;
     box-shadow:none!important;
   }
+  .timed-schedule-list .first-schedule-card>.taskbody,
+  .unscheduled-list .first-schedule-card>.taskbody{border-top:0!important}
   .timed-schedule-list .tag,
-  .unscheduled-list .tag{transform:translateX(-20px)}
+  .unscheduled-list .tag{transform:translateX(20px)}
 }
