@@ -19,7 +19,7 @@ assert.ok(css.includes('margin-left:-5px!important'), 'mobile task cards extend 
 const dayScreen=readFileSync('js/screens/day-screen.js','utf8');
 assert.ok(dayScreen.includes("card.classList.add('first-schedule-card')"), 'first timed task is marked so its top separator is omitted');
 assert.ok(dayScreen.includes("if(index===0)card.classList.add('first-schedule-card')"), 'first unscheduled task is marked so its top separator is omitted');
-assert.ok(css.includes('right:-15px!important'), 'mobile task categories shift 20px left from their previous position');
+assert.ok(css.includes('right:-15px!important'), 'mobile task categories shift another 5px left');
 assert.ok(css.includes('left:47px;right:33px;')&&css.includes('margin:0 33px 0 47px!important;'),'free-time separators align with the task divider axis');
 assert.ok(dayScreen.includes("firstFreeGap.classList.add('first-schedule-item')")&&css.includes('.timed-schedule-list>.first-schedule-item::before{display:none!important;'),'a free-time interval at the start of the list has no top separator');
 assert.ok(css.includes('right:-5px;')&&css.includes('right:-15px!important'),'task dividers extend 5px right while categories shift 5px left');
