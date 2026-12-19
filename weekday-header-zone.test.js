@@ -19,7 +19,8 @@ assert.ok(css.includes('margin-left:-5px!important'), 'mobile task cards extend 
 const dayScreen=readFileSync('js/screens/day-screen.js','utf8');
 assert.ok(dayScreen.includes("card.classList.add('first-schedule-card')"), 'first timed task is marked so its top separator is omitted');
 assert.ok(dayScreen.includes("if(index===0)card.classList.add('first-schedule-card')"), 'first unscheduled task is marked so its top separator is omitted');
-assert.ok(css.includes('translateX(20px)'), 'mobile task categories shift 40px right from the previous position');
+assert.ok(css.includes('translateX(60px)'), 'mobile task categories shift another 40px right');
+assert.ok(css.includes('.free-time-compact{border-top:1px solid var(--line)!important;}')&&css.includes('.free-time-gap::before{border-top:1px solid var(--line)!important;}'),'free-time intervals receive a top separator');
 assert.match(css,/#dayContent\{[\s\S]*?position:absolute;[\s\S]*?inset:0 auto 0 0;[\s\S]*?isolation:isolate;[\s\S]*?padding:calc\(var\(--ritm-planner-header-height,104px\) \+ 8px\)[\s\S]*?overflow-y:auto;/,'the schedule scroll viewport extends behind the header while retaining its own native scroll surface');
 assert.match(app,/new ResizeObserver\(syncPlannerHeaderHeight\)/,'header height is measured rather than hardcoded for different screen widths');
 assert.match(app,/plannerDayView\.style\.setProperty\('--ritm-planner-header-height'/,'measured header height reserves the initial content position');
