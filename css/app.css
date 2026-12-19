@@ -903,7 +903,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   .unscheduled-list .schedule-task>.taskbody{position:relative!important}
   .schedule-list .tag,
   .unscheduled-list .tag{
-    position:absolute!important;right:-50px!important;top:50%!important;
+    position:absolute!important;right:-30px!important;top:50%!important;
     transform:translateY(-50%)!important;max-width:82px!important;
   }
 }
