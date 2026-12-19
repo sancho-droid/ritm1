@@ -90,5 +90,5 @@ console.log('project integrity: app entry, offline entry cache, storage contract
 assert.ok(css.includes('grid-template-rows:auto auto!important;') && css.includes('grid-row:1 / span 2!important'), 'mobile task check and category align to the center of the title and time-range block');
 assert.ok(css.includes('white-space:nowrap!important') && css.includes('text-overflow:ellipsis!important'), 'mobile task titles remain on one line without overflowing');
 assert.ok(css.includes('grid-column:3!important;grid-row:2!important'), 'task time range is positioned directly below the title');
-assert.ok(css.includes('right:-50px!important'), 'mobile category shifts 10px left from the previous 60px offset');
+assert.ok(css.includes('right:-30px!important'), 'mobile category shifts 10px left from the previous 60px offset');
 assert.ok(css.includes('left:31px;right:31px;') && css.includes('margin:0 31px!important'), 'free-time separators use the same inset length as task dividers');
