@@ -22,7 +22,7 @@ assert.match(sw, /const CACHE = 'ritm-v1241-divider-align'/, 'storage readiness 
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
 assert.ok(html.includes('./css/app.css?v=20261219-9'), 'HTML loads the refreshed mobile stylesheet version');
 assert.ok(html.includes('./js/app.js?v=20261214-1'), 'HTML loads the measured-header application version');
-assert.ok(sw.includes("'./css/app.css?v=20261219-8'"), 'Service Worker precaches the refreshed mobile stylesheet URL');
+assert.ok(sw.includes("'./css/app.css?v=20261219-9'"), 'Service Worker precaches the refreshed mobile stylesheet URL');
 assert.ok(sw.includes("'./js/app.js?v=20261214-1'"), 'Service Worker precaches the measured-header application version');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261204-5'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
