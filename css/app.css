@@ -827,5 +827,12 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   .timed-schedule-list .first-schedule-card>.taskbody,
   .unscheduled-list .first-schedule-card>.taskbody{border-top:0!important}
   .timed-schedule-list .tag,
-  .unscheduled-list .tag{transform:translateX(20px)}
+  .unscheduled-list .tag{transform:translateX(60px)}
+}
+
+
+/* Add a quiet top separator to each free-time interval, matching the task-card dividers. */
+@media(max-width:600px){
+  .timed-schedule-list .free-time-compact{border-top:1px solid var(--line)!important;}
+  .timed-schedule-list .free-time-gap::before{border-top:1px solid var(--line)!important;}
 }
