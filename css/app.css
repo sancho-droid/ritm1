@@ -836,3 +836,62 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   .timed-schedule-list .free-time-compact{border-top:1px solid var(--line)!important;}
   .timed-schedule-list .free-time-gap::before{border-top:1px solid var(--line)!important;}
 }
+
+
+/* Mobile schedule row alignment: title and range share a two-line block. */
+@media(max-width:600px){
+  .timed-schedule-list>.task>.taskbody,
+  .timed-schedule-list>.overlap-task-group>.task>.taskbody,
+  .unscheduled-list .schedule-task>.taskbody{
+    display:grid!important;
+    grid-template-columns:22px auto minmax(0,1fr) auto!important;
+    grid-template-rows:auto auto!important;
+    column-gap:7px!important;
+    row-gap:1px!important;
+    align-items:center!important;
+  }
+  .schedule-list .taskhead{display:contents!important}
+  .schedule-list .check{
+    grid-column:1!important;grid-row:1 / span 2!important;
+    align-self:center!important;justify-self:center!important;
+  }
+  .schedule-list .task-icon{grid-column:2!important;grid-row:1!important;align-self:center!important}
+  .schedule-list .tasktitle{
+    grid-column:3!important;grid-row:1!important;
+    display:block!important;min-width:0!important;width:100%!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+    -webkit-line-clamp:unset!important;font-size:12px!important;line-height:1.25!important;
+  }
+  .schedule-list .taskmeta{
+    grid-column:3!important;grid-row:2!important;
+    margin:0!important;min-width:0!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;font-size:11px!important;line-height:1.2!important;
+  }
+  .schedule-list .tag{
+    grid-column:4!important;grid-row:1 / span 2!important;
+    align-self:center!important;justify-self:end!important;
+    width:auto!important;min-width:0!important;max-width:82px!important;
+    transform:translateX(50px)!important;
+  }
+  .unscheduled-list .taskbody{
+    display:grid!important;grid-template-columns:22px auto minmax(0,1fr) auto!important;
+    grid-template-rows:auto!important;align-items:center!important;
+  }
+  .unscheduled-list .taskhead{display:contents!important}
+  .unscheduled-list .check{grid-column:1!important;grid-row:1!important;align-self:center!important}
+  .unscheduled-list .task-icon{grid-column:2!important;grid-row:1!important}
+  .unscheduled-list .tasktitle{grid-column:3!important;grid-row:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
+  .unscheduled-list .tag{grid-column:4!important;grid-row:1!important;transform:translateX(50px)!important;width:auto!important;min-width:0!important}
+  .timed-schedule-list .free-time-compact{
+    position:relative!important;border-top:0!important;
+  }
+  .timed-schedule-list .free-time-compact::before{
+    content:"";position:absolute;top:0;left:31px;right:31px;
+    border-top:1px solid var(--line);pointer-events:none;
+  }
+  .timed-schedule-list .free-time-gap::before{
+    grid-column:1 / -1!important;grid-row:1 / span 2!important;
+    margin:0 31px!important;background:transparent!important;
+    border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;
+  }
+}
