@@ -13,10 +13,10 @@ assert.match(css,/\.planner-date-sticky \.week-day\{background:transparent;\}/,'
 assert.match(css,/\.planner-date-sticky \.week-day\.selected\{background:var\(--accent\);/,'selected weekday buttons retain their full accent fill above the header gradient');
 assert.match(css,/\.planner-date-sticky \.week-day\.today:not\(\.selected\)\{border-color:var\(--accent\);box-shadow:none;\}/,'the unselected current weekday uses only its thin accent border');
 assert.ok(calendar.includes("dateString===key(getSelected())?' selected':'')+(dateString===key(getToday())?' today':'')"),'the weekday strip renders current-day and selected-day states independently');
-assert.match(css,/border-bottom:1px solid var\\(--line\\)/,'mobile task cards retain visible separators');
+assert.ok(css.includes('border-bottom:1px solid var(--line)'), 'mobile task cards retain visible separators');
 assert.ok(css.includes('gap:2px!important'), 'mobile task rows use the tighter vertical gap');
 assert.ok(css.includes('margin-left:-5px!important'), 'mobile task cards extend 5px to the left');
-assert.match(css,/translateX\\(-20px\\)/,'mobile task categories shift 20px left');
+assert.ok(css.includes('translateX(-20px)'), 'mobile task categories shift 20px left');
 assert.match(css,/#dayContent\{[\s\S]*?position:absolute;[\s\S]*?inset:0 auto 0 0;[\s\S]*?isolation:isolate;[\s\S]*?padding:calc\(var\(--ritm-planner-header-height,104px\) \+ 8px\)[\s\S]*?overflow-y:auto;/,'the schedule scroll viewport extends behind the header while retaining its own native scroll surface');
 assert.match(app,/new ResizeObserver\(syncPlannerHeaderHeight\)/,'header height is measured rather than hardcoded for different screen widths');
 assert.match(app,/plannerDayView\.style\.setProperty\('--ritm-planner-header-height'/,'measured header height reserves the initial content position');
