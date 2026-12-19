@@ -810,7 +810,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   }
 }
 
-/* Mobile task-card refinement: restore separators, tighten row gaps and adjust alignment. */
+/* Mobile task-card refinement: top separators, category alignment and compact rows. */
 @media(max-width:600px){
   .timed-schedule-list{gap:2px!important}
   .timed-schedule-list>.task>.taskbody,
@@ -819,11 +819,13 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     width:calc(100% - 3px)!important;
     margin-left:-5px!important;
     border:0!important;
-    border-bottom:1px solid var(--line)!important;
+    border-top:1px solid var(--line)!important;
     border-radius:0!important;
     background:transparent!important;
     box-shadow:none!important;
   }
+  .timed-schedule-list .first-schedule-card>.taskbody,
+  .unscheduled-list .first-schedule-card>.taskbody{border-top:0!important}
   .timed-schedule-list .tag,
-  .unscheduled-list .tag{transform:translateX(-20px)}
+  .unscheduled-list .tag{transform:translateX(20px)}
 }

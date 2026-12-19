@@ -44,6 +44,13 @@ export function createDayScreenRenderer(deps){
     if(firstGap)list.append(renderFreeGap(firstGap,expandedFreeGapKey===firstGap.id));
 
     const renderedGroups=new Set();
+    let hasTimedCard=false;
+    const markFirstTimedCard=card=>{
+      if(!hasTimedCard){
+        card.classList.add('first-schedule-card');
+        hasTimedCard=true;
+      }
+    };
     const appendOverlapGroup=group=>{
       const groupEl=document.createElement('div');
       groupEl.className='overlap-task-group';
@@ -57,6 +64,7 @@ export function createDayScreenRenderer(deps){
       group.indices.forEach(taskIndex=>{
         const task=timed[taskIndex],card=taskCard(task);
         card.classList.add('schedule-task','overlap-task-card');
+        markFirstTimedCard(card);
         if(task.done)card.classList.add('completed-schedule-task');
         card.style.removeProperty('height');
         card.style.removeProperty('min-height');
@@ -86,6 +94,7 @@ export function createDayScreenRenderer(deps){
       }
       const card=taskCard(task);
       card.classList.add('schedule-task');
+      markFirstTimedCard(card);
       if(task.done)card.classList.add('completed-schedule-task');
       list.append(card);
       const gap=renderIndex.freeGapByAfterIndex.get(index);
@@ -99,9 +108,10 @@ export function createDayScreenRenderer(deps){
     if(free.length){
       const freeList=document.createElement('div');
       freeList.className='schedule-list unscheduled-list';
-      free.forEach(task=>{
+      free.forEach((task,index)=>{
         const card=taskCard(task);
         card.classList.add('schedule-task','unscheduled-task');
+        if(index===0)card.classList.add('first-schedule-card');
         card.style.removeProperty('top');
         card.style.removeProperty('height');
         freeList.append(card);

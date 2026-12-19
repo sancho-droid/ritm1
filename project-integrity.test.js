@@ -18,9 +18,9 @@ assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
 // Keep the integrity assertion aligned with the current progress-spacing cache generation.
-assert.match(sw, /const CACHE = 'ritm-v1235-task-card-spacing'/, 'storage readiness update increments the Service Worker cache generation');
+assert.match(sw, /const CACHE = 'ritm-v1236-task-card-separator-top'/, 'storage readiness update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
-assert.ok(html.includes('./css/app.css?v=20261219-3'), 'HTML loads the refreshed mobile stylesheet version');
+assert.ok(html.includes('./css/app.css?v=20261219-4'), 'HTML loads the refreshed mobile stylesheet version');
 assert.ok(html.includes('./js/app.js?v=20261214-1'), 'HTML loads the measured-header application version');
 assert.ok(sw.includes("'./css/app.css?v=20261219-3'"), 'Service Worker precaches the refreshed mobile stylesheet URL');
 assert.ok(sw.includes("'./js/app.js?v=20261214-1'"), 'Service Worker precaches the measured-header application version');
