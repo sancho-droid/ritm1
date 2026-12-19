@@ -895,3 +895,15 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;
   }
 }
+
+/* Keep category outside the title's text track so long names can stay on one line. */
+@media(max-width:600px){
+  .timed-schedule-list>.task>.taskbody,
+  .timed-schedule-list>.overlap-task-group>.task>.taskbody,
+  .unscheduled-list .schedule-task>.taskbody{position:relative!important}
+  .schedule-list .tag,
+  .unscheduled-list .tag{
+    position:absolute!important;right:-50px!important;top:50%!important;
+    transform:translateY(-50%)!important;max-width:82px!important;
+  }
+}
