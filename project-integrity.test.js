@@ -18,11 +18,11 @@ assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
 // Keep the integrity assertion aligned with the current progress-spacing cache generation.
-assert.match(sw, /const CACHE = 'ritm-v1238-mobile-task-row-alignment'/, 'storage readiness update increments the Service Worker cache generation');
+assert.match(sw, /const CACHE = 'ritm-v1239-category-left20'/, 'storage readiness update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
-assert.ok(html.includes('./css/app.css?v=20261219-6'), 'HTML loads the refreshed mobile stylesheet version');
+assert.ok(html.includes('./css/app.css?v=20261219-7'), 'HTML loads the refreshed mobile stylesheet version');
 assert.ok(html.includes('./js/app.js?v=20261214-1'), 'HTML loads the measured-header application version');
-assert.ok(sw.includes("'./css/app.css?v=20261219-6'"), 'Service Worker precaches the refreshed mobile stylesheet URL');
+assert.ok(sw.includes("'./css/app.css?v=20261219-7'"), 'Service Worker precaches the refreshed mobile stylesheet URL');
 assert.ok(sw.includes("'./js/app.js?v=20261214-1'"), 'Service Worker precaches the measured-header application version');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261204-5'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
@@ -90,5 +90,5 @@ console.log('project integrity: app entry, offline entry cache, storage contract
 assert.ok(css.includes('grid-template-rows:auto auto!important;') && css.includes('grid-row:1 / span 2!important'), 'mobile task check and category align to the center of the title and time-range block');
 assert.ok(css.includes('white-space:nowrap!important') && css.includes('text-overflow:ellipsis!important'), 'mobile task titles remain on one line without overflowing');
 assert.ok(css.includes('grid-column:3!important;grid-row:2!important'), 'task time range is positioned directly below the title');
-assert.ok(css.includes('right:-50px!important'), 'mobile category shifts 10px left from the previous 60px offset');
+assert.ok(css.includes('right:-30px!important'), 'mobile category shifts 10px left from the previous 60px offset');
 assert.ok(css.includes('left:31px;right:31px;') && css.includes('margin:0 31px!important'), 'free-time separators use the same inset length as task dividers');
