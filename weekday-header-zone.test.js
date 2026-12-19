@@ -25,6 +25,6 @@ assert.match(app,/new ResizeObserver\(syncPlannerHeaderHeight\)/,'header height 
 assert.match(app,/plannerDayView\.style\.setProperty\('--ritm-planner-header-height'/,'measured header height reserves the initial content position');
 assert.match(html,/class="planner-date-sticky"[\s\S]*?id="dayContent"/,'the existing DOM order and independent header/content elements are preserved');
 assert.ok(html.includes('./css/app.css?v=20261219-4')&&html.includes('./js/app.js?v=20261214-1'),'HTML loads the refreshed stylesheet and header measurement');
-assert.ok(sw.includes('ritm-v1236-task-card-separator-top')&&sw.includes('./css/app.css?v=20261219-3')&&sw.includes('./js/app.js?v=20261214-1'),'service worker refreshes both updated assets');
+assert.ok(sw.includes('ritm-v1236-task-card-separator-top')&&sw.includes('./css/app.css?v=20261219-4')&&sw.includes('./js/app.js?v=20261214-1'),'service worker refreshes both updated assets');
 assert.match(css,/#dayContent\{[\s\S]*?touch-action:pan-y/,'native vertical touch scrolling remains enabled');
 console.log('paper-layer header: anchored glass, measured overlap, fade edge and native scrolling passed');
