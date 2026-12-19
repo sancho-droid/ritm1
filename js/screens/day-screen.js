@@ -41,7 +41,11 @@ export function createDayScreenRenderer(deps){
       setExpandedFreeGapKey(null);
     }
     const firstGap=renderIndex.freeGapByAfterIndex.get(-1);
-    if(firstGap)list.append(renderFreeGap(firstGap,expandedFreeGapKey===firstGap.id));
+    if(firstGap){
+      const firstFreeGap=renderFreeGap(firstGap,expandedFreeGapKey===firstGap.id);
+      firstFreeGap.classList.add('first-schedule-item');
+      list.append(firstFreeGap);
+    }
 
     const renderedGroups=new Set();
     let hasTimedCard=false;

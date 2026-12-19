@@ -30,6 +30,7 @@ const selected=new Date(2026,11,2);
 const personal={id:'task-1',name:'Личная',time:'09:00'};
 const family={id:'family-1',name:'Семейная встреча',date:'2026-12-02',time:'11:00',state:'active',personalDone:true};
 let expandedDate=null,expandedKey='stale-gap',modelInput=null,mounted=null;
+const firstGapElement=new FakeElement('button');
 const gap={id:'gap-first',start:'06:00',end:'09:00',duration:180};
 const renderer=createDayScreenRenderer({
   $:selector=>roots.get(selector),document,TimeEngine:{formatClock:minute=>`${minute}`},
@@ -43,7 +44,7 @@ const renderer=createDayScreenRenderer({
   renderCalendar(){},renderWeekStrip(){},
   getExpandedFreeGapDate:()=>expandedDate,setExpandedFreeGapDate:value=>{expandedDate=value},
   getExpandedFreeGapKey:()=>expandedKey,setExpandedFreeGapKey:value=>{expandedKey=value},
-  renderFreeGap:(value,isExpanded)=>{assert.equal(value,gap);assert.equal(isExpanded,false);return new FakeElement('button')},
+  renderFreeGap:(value,isExpanded)=>{assert.equal(value,gap);assert.equal(isExpanded,false);return firstGapElement},
   taskCard:task=>{const card=new FakeElement('article');card._task=task;return card},
   currentTimeBead:{mount:(list,divider)=>{mounted={list,divider}}},
 });
@@ -65,6 +66,7 @@ assert.equal(schedule.className,'schedule-list timed-schedule-list');
 assert.equal(schedule.dataset.timeStart,undefined,'the timed list has no artificial boundary spacer metadata');
 assert.equal(schedule.dataset.timeEnd,undefined);
 assert.equal(schedule.children[0].tagName,'button','first free gap precedes timed tasks');
+assert.equal(firstGapElement.classList.contains('first-schedule-item'),true,'a free-time interval at the start of the list is marked to hide its top separator');
 assert.equal(schedule.children[1]._task,personal);
 assert.equal(schedule.children.some(child=>child.textContent==='00:00'||child.textContent==='23:59'),false,'full-day boundaries are not rendered as visible labels');
 const unscheduled=roots.get('#unscheduled');

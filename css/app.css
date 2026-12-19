@@ -819,22 +819,29 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     width:calc(100% - 3px)!important;
     margin-left:-5px!important;
     border:0!important;
-    border-top:1px solid var(--line)!important;
+    border-top:0!important;
     border-radius:0!important;
     background:transparent!important;
     box-shadow:none!important;
   }
-  .timed-schedule-list .first-schedule-card>.taskbody,
-  .unscheduled-list .first-schedule-card>.taskbody{border-top:0!important}
+  .timed-schedule-list>.task>.taskbody::before,
+  .timed-schedule-list>.overlap-task-group>.task>.taskbody::before,
+  .unscheduled-list .schedule-task>.taskbody::before{
+    content:"";position:absolute;top:0;left:0;right:-5px;
+    border-top:1px solid var(--line);pointer-events:none;
+  }
+  .timed-schedule-list .first-schedule-card>.taskbody::before,
+  .unscheduled-list .first-schedule-card>.taskbody::before{display:none!important}
   .timed-schedule-list .tag,
   .unscheduled-list .tag{transform:translateX(60px)}
 }
 
 
-/* Add a quiet top separator to each free-time interval, matching the task-card dividers. */
+/* Free-time separators share the task-divider axis and stop before the task tools. */
 @media(max-width:600px){
-  .timed-schedule-list .free-time-compact{border-top:1px solid var(--line)!important;}
+  .timed-schedule-list .free-time-compact{border-top:0!important;}
   .timed-schedule-list .free-time-gap::before{border-top:1px solid var(--line)!important;}
+  .timed-schedule-list>.first-schedule-item::before{display:none!important;border-top:0!important;}
 }
 
 
@@ -886,12 +893,12 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     position:relative!important;border-top:0!important;
   }
   .timed-schedule-list .free-time-compact::before{
-    content:"";position:absolute;top:0;left:31px;right:31px;
+    content:"";position:absolute;top:0;left:47px;right:33px;
     border-top:1px solid var(--line);pointer-events:none;
   }
   .timed-schedule-list .free-time-gap::before{
     grid-column:1 / -1!important;grid-row:1 / span 2!important;
-    margin:0 31px!important;background:transparent!important;
+    margin:0 33px 0 47px!important;background:transparent!important;
     border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;
   }
 }
@@ -903,7 +910,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   .unscheduled-list .schedule-task>.taskbody{position:relative!important}
   .schedule-list .tag,
   .unscheduled-list .tag{
-    position:absolute!important;right:-20px!important;top:50%!important;
+    position:absolute!important;right:-15px!important;top:50%!important;
     transform:translateY(-50%)!important;max-width:82px!important;
   }
 }
