@@ -51,7 +51,7 @@ export function createDayScreenRenderer(deps){
     let hasTimedCard=false;
     const markFirstTimedCard=card=>{
       if(!hasTimedCard){
-        card.classList.add('first-schedule-card');
+        if(!firstGap)card.classList.add('first-schedule-card');
         hasTimedCard=true;
       }
     };
