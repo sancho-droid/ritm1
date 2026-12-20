@@ -928,6 +928,6 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 
 /* Free-time divider: shorten the right edge by 5px and preserve separators after a leading free-time row. */
 @media(max-width:600px){
-  .timed-schedule-list .free-time-compact::before{right:16px!important;}
-  .timed-schedule-list .free-time-gap::before{margin-right:16px!important;}
+  .timed-schedule-list .free-time-compact::before{right:19px!important;}
+  .timed-schedule-list .free-time-gap::before{margin-right:19px!important;}
 }
