@@ -914,3 +914,13 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
     transform:translateY(-50%)!important;max-width:82px!important;
   }
 }
+
+
+/* Follow-up divider alignment: extend task rules and align free-time rule starts. */
+@media(max-width:600px){
+  .timed-schedule-list>.task>.taskbody::before,
+  .timed-schedule-list>.overlap-task-group>.task>.taskbody::before,
+  .unscheduled-list .schedule-task>.taskbody::before{right:-20px!important;}
+  .timed-schedule-list .free-time-compact::before{left:42px!important;}
+  .timed-schedule-list .free-time-gap::before{margin-left:42px!important;}
+}
