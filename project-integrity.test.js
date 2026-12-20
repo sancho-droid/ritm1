@@ -18,11 +18,11 @@ assert.ok(appEntry, 'HTML has exactly the expected module application entry');
 assert.equal((html.match(/js\/app\.js\?v=/g) || []).length, 1, 'HTML loads the app module once');
 assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worker precaches the exact application entry URL');
 // Keep the integrity assertion aligned with the current progress-spacing cache generation.
-assert.match(sw, /const CACHE = 'ritm-v1248-free-time-divider-right-3px'/, 'storage readiness update increments the Service Worker cache generation');
+assert.match(sw, /const CACHE = 'ritm-v1249-divider-right-19px'/, 'storage readiness update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
-assert.ok(html.includes('./css/app.css?v=20261220-6'), 'HTML loads the refreshed mobile stylesheet version');
+assert.ok(html.includes('./css/app.css?v=20261220-7'), 'HTML loads the refreshed mobile stylesheet version');
 assert.ok(html.includes('./js/app.js?v=20261220-2'), 'HTML loads the measured-header application version');
-assert.ok(sw.includes("'./css/app.css?v=20261220-6'"), 'Service Worker precaches the refreshed mobile stylesheet URL');
+assert.ok(sw.includes("'./css/app.css?v=20261220-7'"), 'Service Worker precaches the refreshed mobile stylesheet URL');
 assert.ok(sw.includes("'./js/app.js?v=20261220-2'"), 'Service Worker precaches the measured-header application version');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261204-5'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
@@ -91,4 +91,4 @@ assert.ok(css.includes('grid-template-rows:auto auto!important;') && css.include
 assert.ok(css.includes('white-space:nowrap!important') && css.includes('text-overflow:ellipsis!important'), 'mobile task titles remain on one line without overflowing');
 assert.ok(css.includes('grid-column:3!important;grid-row:2!important'), 'task time range is positioned directly below the title');
 assert.ok(css.includes('right:-15px!important'), 'mobile category shifts another 5px left');
-assert.ok(css.includes('right:-5px;')&&css.includes('left:43px;right:18px;')&&css.includes('margin:0 18px 0 43px!important;'), 'task and free-time separators share identical left and right endpoints');
+assert.ok(css.includes('right:-5px;')&&css.includes('right:-19px!important;')&&css.includes('left:43px!important;right:19px!important;')&&css.includes('margin-left:43px!important;margin-right:19px!important;'), 'task and free-time separators share identical left and right endpoints');
