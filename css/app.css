@@ -920,7 +920,7 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
 @media(max-width:600px){
   .timed-schedule-list>.task>.taskbody::before,
   .timed-schedule-list>.overlap-task-group>.task>.taskbody::before,
-  .unscheduled-list .schedule-task>.taskbody::before{right:-20px!important;}
+  .unscheduled-list .schedule-task>.taskbody::before{right:-21px!important;}
    .timed-schedule-list .free-time-compact::before{left:43px!important;right:19px!important;}
    .timed-schedule-list .free-time-gap::before{margin-left:43px!important;margin-right:19px!important;}
 }

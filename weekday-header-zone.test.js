@@ -22,12 +22,12 @@ assert.ok(dayScreen.includes("if(index===0)card.classList.add('first-schedule-ca
 assert.ok(css.includes('right:-15px!important'), 'mobile task categories shift another 5px left');
 assert.ok(css.includes('left:43px!important;right:19px!important;')&&css.includes('margin-left:43px!important;margin-right:19px!important;'),'free-time separators align with the task divider axis');
 assert.ok(dayScreen.includes("firstFreeGap.classList.add('first-schedule-item')")&&css.includes('.timed-schedule-list>.first-schedule-item::before{display:none!important;'),'a free-time interval at the start of the list has no top separator');
-assert.ok(css.includes('right:-5px;')&&css.includes('right:-20px!important;')&&css.includes('right:-15px!important'),'task dividers extend 5px right while categories shift 5px left');
+assert.ok(css.includes('right:-5px;')&&css.includes('right:-21px!important;')&&css.includes('right:-15px!important'),'task dividers extend 5px right while categories shift 5px left');
 assert.match(css,/#dayContent\{[\s\S]*?position:absolute;[\s\S]*?inset:0 auto 0 0;[\s\S]*?isolation:isolate;[\s\S]*?padding:calc\(var\(--ritm-planner-header-height,104px\) \+ 8px\)[\s\S]*?overflow-y:auto;/,'the schedule scroll viewport extends behind the header while retaining its own native scroll surface');
 assert.match(app,/new ResizeObserver\(syncPlannerHeaderHeight\)/,'header height is measured rather than hardcoded for different screen widths');
 assert.match(app,/plannerDayView\.style\.setProperty\('--ritm-planner-header-height'/,'measured header height reserves the initial content position');
 assert.match(html,/class="planner-date-sticky"[\s\S]*?id="dayContent"/,'the existing DOM order and independent header/content elements are preserved');
-assert.ok(html.includes('./css/app.css?v=20261220-8')&&html.includes('./js/app.js?v=20261220-2'),'HTML loads the refreshed stylesheet and header measurement');
-assert.ok(sw.includes('ritm-v1250-task-divider-right-20px')&&sw.includes('./css/app.css?v=20261220-8')&&sw.includes('./js/app.js?v=20261220-2'),'service worker refreshes both updated assets');
+assert.ok(html.includes('./css/app.css?v=20261220-9')&&html.includes('./js/app.js?v=20261220-2'),'HTML loads the refreshed stylesheet and header measurement');
+assert.ok(sw.includes('ritm-v1251-task-divider-right-21px')&&sw.includes('./css/app.css?v=20261220-9')&&sw.includes('./js/app.js?v=20261220-2'),'service worker refreshes both updated assets');
 assert.match(css,/#dayContent\{[\s\S]*?touch-action:pan-y/,'native vertical touch scrolling remains enabled');
 console.log('paper-layer header: anchored glass, measured overlap, fade edge and native scrolling passed');
