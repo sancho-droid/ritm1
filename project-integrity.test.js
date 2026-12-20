@@ -91,4 +91,4 @@ assert.ok(css.includes('grid-template-rows:auto auto!important;') && css.include
 assert.ok(css.includes('white-space:nowrap!important') && css.includes('text-overflow:ellipsis!important'), 'mobile task titles remain on one line without overflowing');
 assert.ok(css.includes('grid-column:3!important;grid-row:2!important'), 'task time range is positioned directly below the title');
 assert.ok(css.includes('right:-15px!important'), 'mobile category shifts another 5px left');
-assert.ok(css.includes('right:-5px;')&&css.includes('left:43px;right:18px;')&&css.includes('margin:0 18px 0 43px!important;'), 'task and free-time separators share aligned endpoints, with task separators extended 5px right');
+assert.ok(css.includes('right:-5px;')&&css.includes('left:43px;right:18px;')&&css.includes('margin:0 18px 0 43px!important;'), 'task and free-time separators share identical left and right endpoints');
