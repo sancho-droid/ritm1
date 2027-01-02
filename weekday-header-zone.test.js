@@ -8,7 +8,7 @@ const sw=readFileSync('sw.js','utf8');
 const calendar=readFileSync('js/calendar/calendar-ui.js','utf8');
 
 assert.match(css,/\.planner-date-sticky\{[\s\S]*?position:absolute!important;[\s\S]*?background:linear-gradient\(to bottom,[\s\S]*?transparent 100%\)!important;/,'the planner header uses one continuous background gradient with no blur layers');
-assert.doesNotMatch(css,/\.planner-date-sticky::before\{|\.planner-date-sticky::after\{|backdrop-filter:blur\(/,'the planner header has no separate blur or edge overlays');
+assert.doesNotMatch(css,/\.planner-date-sticky::before\{|\.planner-date-sticky::after\{|\.planner-date-sticky\{[^}]*backdrop-filter:blur\(/,'the planner header has no separate blur or edge overlays');
 assert.match(css,/\.planner-date-sticky \.week-day\{background:transparent;\}/,'weekday buttons reveal the single gradient behind the header');
 assert.match(css,/\.planner-date-sticky \.week-day\.selected\{background:var\(--accent\);/,'selected weekday buttons retain their full accent fill above the header gradient');
 assert.match(css,/\.planner-date-sticky \.week-day\.today:not\(\.selected\)\{border-color:var\(--accent\);box-shadow:none;\}/,'the unselected current weekday uses only its thin accent border');
@@ -27,7 +27,7 @@ assert.match(css,/#dayContent\{[\s\S]*?position:absolute;[\s\S]*?inset:0 auto 0 
 assert.match(app,/new ResizeObserver\(syncPlannerHeaderHeight\)/,'header height is measured rather than hardcoded for different screen widths');
 assert.match(app,/plannerDayView\.style\.setProperty\('--ritm-planner-header-height'/,'measured header height reserves the initial content position');
 assert.match(html,/class="planner-date-sticky"[\s\S]*?id="dayContent"/,'the existing DOM order and independent header/content elements are preserved');
-assert.ok(html.includes('./css/app.css?v=20270102-3')&&html.includes('./js/app.js?v=20261220-2'),'HTML loads the refreshed stylesheet and header measurement');
-assert.ok(sw.includes('ritm-v1254-task-divider-right-24px')&&sw.includes('./css/app.css?v=20270102-3')&&sw.includes('./js/app.js?v=20261220-2'),'service worker refreshes both updated assets');
+assert.ok(html.includes('./css/app.css?v=20270102-4')&&html.includes('./js/app.js?v=20261220-2'),'HTML loads the refreshed stylesheet and header measurement');
+assert.ok(sw.includes('ritm-v1255-floating-dock-fixed-frame')&&sw.includes('./css/app.css?v=20270102-4')&&sw.includes('./js/app.js?v=20261220-2'),'service worker refreshes both updated assets');
 assert.match(css,/#dayContent\{[\s\S]*?touch-action:pan-y/,'native vertical touch scrolling remains enabled');
 console.log('paper-layer header: anchored glass, measured overlap, fade edge and native scrolling passed');
