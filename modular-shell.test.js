@@ -47,7 +47,7 @@ assert.doesNotMatch(html,/<style\s*>/,'HTML no longer embeds the stylesheet');
 assert.doesNotMatch(html,/<script type="module">/,'HTML no longer embeds the application script');
 assert.ok(css.length>50000,'stylesheet extraction preserves substantial styling content');
 assert.ok(app.length+taskDrag.length+taskActionMenu.length+taskOrder.length+taskTime.length+taskDeletion.length+taskSave.length+taskMove.length+taskFormSubmit.length+daySwipe.length+storageLifecycle.length+timeInput.length+taskFormTime.length+taskFormController.length+dayScreen.length+freeGap.length+quickAddPreview.length+quickAddController.length+screenRouter.length>70000,'application and extracted interaction modules preserve substantial logic content');
-assert.match(app,/from '\.\.\/time-engine\.js\?v=20270102-1'/,'application resolves the time engine from the new js/ directory');
+assert.match(app,/from '\.\.\/time-engine\.js\?v=20261202-3'/,'application resolves the time engine from the new js/ directory');
 assert.match(app,/from '\.\.\/quick-add-parser\.js\?v=20261128-3'/,'application resolves the quick-add parser from the new js/ directory');
 assert.match(app,/from '\.\.\/state-write-queue\.js\?v=20261128-3'/,'application resolves the write queue from the new js/ directory');
 assert.match(app,/from '\.\/storage\.js\?v=20261202-2'/,'application imports the storage adapter');
