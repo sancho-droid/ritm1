@@ -20,9 +20,9 @@ assert.ok(sw.includes(`'./${appEntry[1].replace(/^\.\//, '')}'`), 'Service Worke
 // Keep the integrity assertion aligned with the current progress-spacing cache generation.
 assert.match(sw, /const CACHE = 'ritm-v1255-floating-dock-fixed-frame'/, 'storage readiness update increments the Service Worker cache generation');
 assert.ok(sw.includes("'./js/ui/gesture-arbiter.js?v=20261203-1'"), 'Service Worker precaches the shared gesture arbiter');
-assert.ok(html.includes('./css/app.css?v=20270102-3'), 'HTML loads the refreshed mobile stylesheet version');
+assert.ok(html.includes('./css/app.css?v=20270102-4'), 'HTML loads the refreshed mobile stylesheet version');
 assert.ok(html.includes('./js/app.js?v=20261220-2'), 'HTML loads the measured-header application version');
-assert.ok(sw.includes("'./css/app.css?v=20270102-3'"), 'Service Worker precaches the refreshed mobile stylesheet URL');
+assert.ok(sw.includes("'./css/app.css?v=20270102-4'"), 'Service Worker precaches the refreshed mobile stylesheet URL');
 assert.ok(sw.includes("'./js/app.js?v=20261220-2'"), 'Service Worker precaches the measured-header application version');
 assert.ok(sw.includes("'./js/timeline/current-time-bead.js?v=20261204-5'"), 'Service Worker precaches the current-time marker module');
 assert.ok(css.includes('html,body{height:100%;overflow:hidden;overscroll-behavior:none}'), 'mobile document scrolling is disabled');
