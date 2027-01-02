@@ -59,6 +59,10 @@ assert.match(app,/from '\.\/calendar\/calendar-ui\.js\?v=20261205-1'/,'applicati
 assert.match(app,/from '\.\/calendar\/move-calendar-ui\.js\?v=20261202-1'/,'application imports move calendar UI');
 assert.match(app,/from '\.\/ui\/mobile-keyboard\.js\?v=20261202-3'/,'application imports mobile keyboard UI');
 assert.match(keyboardUI,/export function installMobileKeyboardUi/,'mobile keyboard behavior is isolated');
+assert.match(keyboardUI,/dock\.getBoundingClientRect\(\)\.top/,'planner frame height is measured to the floating dock top edge');
+assert.match(keyboardUI,/new ResizeObserver\(scheduleSync\)/,'planner frame height is recalculated when mobile layout geometry changes');
+assert.match(css,/left:10px;right:10px;bottom:calc\(8px \+ env\(safe-area-inset-bottom\)\)/,'mobile navigation is inset from the screen edges as a floating dock');
+assert.match(css,/border-radius:28px/,'mobile navigation uses a fully rounded dock surface');
 assert.match(app,/createModalController/,'application uses the extracted modal controller');
 assert.match(app,/createTaskFormUi/,'application uses the extracted task form UI helpers');
 assert.match(app,/createTaskFormTimeController/,'application uses task form time synchronization');
