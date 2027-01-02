@@ -35,7 +35,7 @@ assert.match(html, /const seed=\{tasks:\[\],family:\[\],lists:\[\]\}/, 'a fresh 
 assert.match(html, /import \* as TimeEngine from '\.\.\/time-engine\.js\?v=20261202-3'/);
 assert.match(serviceWorker, /'\.\/time-engine\.js\?v=20261202-3'/, 'service worker precaches the versioned module URL used by the app');
 assert.match(html, /\.planner-date-sticky\{[^}]*background:linear-gradient\(to bottom/, 'the planner header uses a single continuous gradient instead of layered blur');
-assert.doesNotMatch(html, /\.planner-date-sticky::before\{|\.planner-date-sticky::after\{|backdrop-filter:blur\(/, 'the planner header has no extra blur layers or pseudo-element bands');
+assert.doesNotMatch(html, /\.planner-date-sticky::before\{|\.planner-date-sticky::after\{|\.planner-date-sticky\{[^}]*backdrop-filter:blur\(/, 'the planner header has no extra blur layers or pseudo-element bands');
 assert.match(html, /#dayContent\{[^}]*isolation:isolate/, 'scroll content stays in a lower stacking context than the glass header');
 assert.match(html, /#dayView:not\(\.hidden\)::after\{[^}]*pointer-events:none;[^}]*background:linear-gradient\(to bottom/, 'the mobile schedule has a non-interactive bottom fade matching the fixed header treatment');
 assert.match(html, /#dayView:not\(\.hidden\)::after\{[^}]*inset:auto -13px 0/, 'the bottom fade reaches both inner edges of the mobile schedule frame');

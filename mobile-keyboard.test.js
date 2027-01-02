@@ -16,6 +16,7 @@ assert.equal(calls,2,'the scheduler resets after each completed frame');
 const original={window:globalThis.window,document:globalThis.document,getComputedStyle:globalThis.getComputedStyle,requestAnimationFrame:globalThis.requestAnimationFrame};
 const values=new Map();
 const rootStyle={
+  getPropertyValue(name){return values.get(name)||''},
   setProperty(name,value){values.set(name,value)},
   removeProperty(name){values.delete(name)},
 };
@@ -36,7 +37,7 @@ const field={
 };
 const button={disabled:false,readOnly:false,isContentEditable:false,matches:()=>false,closest:()=>null};
 const panel={getBoundingClientRect:()=>({top:100})};
-const dock={getBoundingClientRect:()=>({height:60})};
+const dock={getBoundingClientRect:()=>({top:440,height:60})};
 const top={},tabs={};
 const docRoot={style:rootStyle};
 const document={

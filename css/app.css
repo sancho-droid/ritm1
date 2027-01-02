@@ -931,3 +931,23 @@ body.keyboard-open .mobile-dock,body.keyboard-open .quick-fab{display:none!impor
   .timed-schedule-list .free-time-compact::before{right:19px!important;}
   .timed-schedule-list .free-time-gap::before{margin-right:19px!important;}
 }
+
+
+/* Floating iPhone-style dock and a schedule frame measured against its actual top edge. */
+@media(max-width:600px){
+  .mobile-dock{
+    position:fixed;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));
+    z-index:100;padding:6px;border:1px solid var(--line);border-radius:28px;
+    background:color-mix(in srgb,var(--panel) 94%,transparent);
+    box-shadow:0 8px 28px #0003;
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  }
+  .mobile-dock button{
+    min-width:0;min-height:60px;padding:4px 1px;border-radius:20px;
+    font-size:10px;gap:2px;
+  }
+  .mobile-dock button span{font-size:21px;line-height:1.15}
+  .mobile-dock button.active{background:var(--soft);color:var(--accent)}
+  .quick-fab{bottom:calc(96px + env(safe-area-inset-bottom))}
+}

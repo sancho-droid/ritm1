@@ -13,7 +13,7 @@ export function syncMobileKeyboardUi(){
   const keyboardVisible=mobile&&editable&&!!vv&&(window.innerHeight-vv.height>120);
   document.body.classList.toggle('keyboard-open',keyboardVisible);
   const top=document.querySelector('.top'),tabs=document.querySelector('#mainTabs'),dock=document.querySelector('#mobileDock'),panel=document.querySelector('main.panel');
-  if(mobile&&top&&tabs&&panel){const panelTop=Math.ceil(panel.getBoundingClientRect().top),dockHeight=dock&&getComputedStyle(dock).display!=='none'?Math.ceil(dock.getBoundingClientRect().height):0;root.style.setProperty('--ritm-day-panel-height',Math.max(180,Math.floor(viewportHeight-panelTop-dockHeight-8))+'px')}else root.style.removeProperty('--ritm-day-panel-height');
+  if(mobile&&top&&tabs&&panel){const panelTop=Math.ceil(panel.getBoundingClientRect().top),dockVisible=!!dock&&getComputedStyle(dock).display!=='none',dockTop=dockVisible?Math.floor(dock.getBoundingClientRect().top):Math.floor(viewportHeight),panelHeight=Math.max(0,dockTop-panelTop-8),nextHeight=panelHeight+'px';if(root.style.getPropertyValue('--ritm-day-panel-height')!==nextHeight)root.style.setProperty('--ritm-day-panel-height',nextHeight)}else root.style.removeProperty('--ritm-day-panel-height');
   if(keyboardVisible){
     const modal=active.closest('.modalback.show'),modalHeight=Math.max(160,Math.floor(viewportHeight-16));
     root.style.setProperty('--ritm-visual-viewport-height',Math.floor(viewportHeight)+'px');root.style.setProperty('--ritm-visual-viewport-top',Math.floor(viewportTop)+'px');root.style.setProperty('--ritm-modal-max-height',modalHeight+'px');root.style.setProperty('--ritm-task-modal-max-height',modalHeight+'px');
@@ -37,5 +37,9 @@ export function installMobileKeyboardUi(){
   window.addEventListener('resize',scheduleSync);
   if(window.visualViewport){window.visualViewport.addEventListener('resize',scheduleSync);window.visualViewport.addEventListener('scroll',scheduleSync)}
   window.addEventListener('orientationchange',scheduleSync);
-  syncMobileKeyboardUi();
+  window.addEventListener('pageshow',scheduleSync);
+  window.addEventListener('load',scheduleSync);
+  const observeLayout=()=>{const targets=['.app','.top','#mainTabs','#mobileDock','main.panel'].map(selector=>document.querySelector(selector)).filter(Boolean);if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleSync);targets.forEach(target=>observer.observe(target))}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{observeLayout();scheduleSync()},{once:true});else observeLayout();
+  syncMobileKeyboardUi();scheduleSync();
 }
